@@ -1,0 +1,32 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./core/layout/shell/shell.component').then((m) => m.ShellComponent),
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'today' },
+      { path: 'today', loadChildren: () => import('./features/today/today.routes').then((m) => m.TODAY_ROUTES) },
+      {
+        path: 'planning',
+        loadChildren: () => import('./features/planning/planning.routes').then((m) => m.PLANNING_ROUTES),
+      },
+      {
+        path: 'activity',
+        loadChildren: () => import('./features/activity/activity.routes').then((m) => m.ACTIVITY_ROUTES),
+      },
+      {
+        path: 'profile',
+        loadChildren: () => import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+      },
+    ],
+  },
+  { path: 'login', loadChildren: () => import('./features/auth/login/login.routes').then((m) => m.LOGIN_ROUTES) },
+  {
+    path: 'register',
+    loadChildren: () => import('./features/auth/register/register.routes').then((m) => m.REGISTER_ROUTES),
+  },
+  { path: '**', redirectTo: '' },
+];

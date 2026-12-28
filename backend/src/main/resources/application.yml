@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: wodalu
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:wodalu}
+    username: ${DB_USER:wodalu}
+    password: ${DB_PASSWORD:wodalu}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+wodalu:
+  app:
+    name: Wodalu
+    identifier: com.wodalu.app
+    subtitle: "WOD, scores et réservations"
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-minutes: 15
+  encryption:
+    data-key: ${DATA_ENCRYPTION_KEY}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    password-reset: ${ADMIN_PASSWORD_RESET:false}
+  timezone: ${APP_TIMEZONE:Europe/Zurich}
+
+logging:
+  level:
+    com.wodalu: INFO

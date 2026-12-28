@@ -1,0 +1,18 @@
+<div class="shell">
+  <main class="shell__content">
+    <router-outlet />
+  </main>
+
+  <nav class="tab-bar" aria-label="Navigation principale">
+    @for (tab of tabs; track tab.path) {
+      <a
+        class="tab-bar__item"
+        [routerLink]="tab.path"
+        routerLinkActive="tab-bar__item--active"
+      >
+        <span class="tab-bar__dot"></span>
+        <span class="tab-bar__label">{{ tab.label }}</span>
+      </a>
+    }
+  </nav>
+</div>
