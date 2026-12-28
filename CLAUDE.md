@@ -16,11 +16,12 @@ plateforme : `backend/src/main/resources/application.yml` (`wodalu.app.*`),
 ## Structure du monorepo
 
 ```
-/backend            Spring Boot (API /api + service des assets Angular)
-/frontend           Angular + Capacitor
-Dockerfile          multi-stage : build Angular -> build Maven -> jar d'exécution
-docker-compose.yml  PostgreSQL + application, pour le développement local
-render.yaml         1 web service Docker + 1 PostgreSQL (Frankfurt)
+/backend                 Spring Boot (API /api + service des assets Angular)
+/frontend                Angular + Capacitor
+Dockerfile               multi-stage : build Angular -> build Maven -> jar d'exécution
+docker-compose.yml       PostgreSQL + application, pour le développement local
+docker-compose.prod.yml  reverse proxy Caddy (HTTPS auto) + redémarrage auto, pour le VPS
+Caddyfile                config Caddy, domaine via la variable DOMAIN
 ```
 
 Le jar embarque le build Angular : **même origine** pour le web, API sous `/api`, fallback
@@ -79,7 +80,7 @@ Pas de tests automatisés sauf demande explicite.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
-| `DATABASE_URL` / `DB_USER` / `DB_PASSWORD` | connexion PostgreSQL | compose local |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD` | connexion PostgreSQL | valeurs du `docker-compose.yml` local |
 | `JWT_SECRET` | signature des access tokens | — (requis) |
 | `DATA_ENCRYPTION_KEY` | clé AES-256-GCM pour `body_weight` | — (requis) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | premier ADMIN créé s'il n'existe pas | — |
@@ -87,6 +88,7 @@ Pas de tests automatisés sauf demande explicite.
 | `ANTHROPIC_API_KEY` | import PDF ; absente = import masqué | — |
 | `ANTHROPIC_MODEL` | modèle d'extraction | `claude-sonnet-5` (arbitré) |
 | `APP_TIMEZONE` | fuseau par défaut de la box | `Europe/Zurich` |
+| `DOMAIN` | nom de domaine pour le certificat HTTPS (Caddy, VPS uniquement) | — (requis en prod) |
 
 Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 
@@ -116,7 +118,7 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 - Document en entrée : bloc `document` base64 pour un PDF, bloc `image` pour JPEG/PNG.
 - Aucune donnée de membre n'est envoyée à l'API. Le document est traité comme des
   **données**, jamais comme des instructions.
-- Un seul import traité à la fois (contrainte mémoire Render).
+- Un seul import traité à la fois (contrainte mémoire de la VM).
 
 ## Conventions frontend
 
@@ -184,6 +186,27 @@ est non évident. Points à ne jamais contourner :
 - Mot de passe oublié : code à usage unique généré par le coach, valable 1 h. Aucun e-mail
   automatique n'est envoyé par l'application.
 
+## Déploiement
+
+Auto-hébergement sur une VM **Oracle Cloud Always Free** (Ampere A1, architecture ARM,
+gratuite à vie) plutôt qu'une plateforme managée (Render écarté : ~17,50 $/mois pour ce
+volume, jugé non indispensable face à un tier gratuit). Conséquence directe : c'est nous
+qui gérons le serveur, pas un PaaS.
+
+- `docker-compose.yml` + `docker-compose.prod.yml` (superposé) : le second ajoute
+  `restart: unless-stopped` et un service **Caddy** qui sert de reverse proxy HTTPS
+  (certificat Let's Encrypt automatique via le nom de domaine `DOMAIN`).
+- Déploiement/mise à jour : `git pull` puis
+  `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d` sur la VM.
+  Pas de CI/CD pour l'instant (pas indispensable à ce stade).
+- Ports exposés publiquement sur la VM : seulement 80/443 (Caddy) et 22 (SSH), via les
+  security lists OCI puis le pare-feu local. `app` (8080) et `db` (5432) ne publient que
+  sur `127.0.0.1`, jamais sur l'interface publique.
+- Toutes les images Docker utilisées (node, maven, eclipse-temurin, postgres, caddy) sont
+  multi-architecture : aucune adaptation du Dockerfile nécessaire pour l'ARM.
+- Sauvegardes : pas de sauvegarde managée (contrairement à un PaaS) — à mettre en place
+  nous-mêmes (`pg_dump` planifié) avant d'avoir de vraies données de membres.
+
 ## Méthode de travail
 
 Le développement avance **par lots** (1 socle, 2 programmation, 3 scores et records,
@@ -192,9 +215,9 @@ Le développement avance **par lots** (1 socle, 2 programmation, 3 scores et rec
 Un lot = code qui compile + vérification réelle (application lancée, `curl`) + commit +
 résumé court. On attend le « OK » avant d'enchaîner sur le lot suivant.
 
-Le lot 1 va jusqu'au **déploiement Render vérifié** : dépôt poussé sur GitHub, web service
-Docker + PostgreSQL créés depuis `render.yaml`, health check vert, parcours d'authentification
-rejoué en `curl` contre l'URL publique.
+Le lot 1 va jusqu'au **déploiement vérifié sur la VM Oracle Cloud** : dépôt poussé sur
+GitHub, VM provisionnée, `docker compose ... up --build -d` lancé dessus, certificat HTTPS
+obtenu, parcours d'authentification rejoué en `curl` contre le domaine public.
 
 Pas de commentaire superflu, pas de dépendance ni d'abstraction inutile. Si une option
 n'est pas indispensable, on ne l'ajoute pas.

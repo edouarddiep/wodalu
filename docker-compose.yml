@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: wodalu
       POSTGRES_PASSWORD: wodalu
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - wodalu_db_data:/var/lib/postgresql
     healthcheck:
@@ -21,7 +21,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       DB_HOST: db
       DB_PORT: 5432
