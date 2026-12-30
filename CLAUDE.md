@@ -19,8 +19,9 @@ plateforme : `backend/src/main/resources/application.yml` (`wodalu.app.*`),
 /backend                 Spring Boot (API /api + service des assets Angular)
 /frontend                Angular + Capacitor
 Dockerfile               multi-stage : build Angular -> build Maven -> jar d'exécution
-docker-compose.yml       PostgreSQL + application, pour le développement local
-docker-compose.prod.yml  reverse proxy Caddy (HTTPS auto) + redémarrage auto, pour le VPS
+docker-compose.yml       PostgreSQL + application, pour le développement local (une seule machine)
+docker-compose.db.yml    PostgreSQL seul, pour la VM dédiée à la base en production
+docker-compose.app.yml   application + reverse proxy Caddy (HTTPS auto), pour la VM applicative
 Caddyfile                config Caddy, domaine via la variable DOMAIN
 ```
 
@@ -188,22 +189,34 @@ est non évident. Points à ne jamais contourner :
 
 ## Déploiement
 
-Auto-hébergement sur une VM **Oracle Cloud Always Free** (Ampere A1, architecture ARM,
-gratuite à vie) plutôt qu'une plateforme managée (Render écarté : ~17,50 $/mois pour ce
-volume, jugé non indispensable face à un tier gratuit). Conséquence directe : c'est nous
-qui gérons le serveur, pas un PaaS.
+Auto-hébergement sur Oracle Cloud Always Free plutôt qu'une plateforme managée (Render
+écarté : ~17,50 $/mois pour ce volume, jugé non indispensable face à un tier gratuit).
+Conséquence directe : c'est nous qui gérons les serveurs, pas un PaaS.
 
-- `docker-compose.yml` + `docker-compose.prod.yml` (superposé) : le second ajoute
-  `restart: unless-stopped` et un service **Caddy** qui sert de reverse proxy HTTPS
-  (certificat Let's Encrypt automatique via le nom de domaine `DOMAIN`).
-- Déploiement/mise à jour : `git pull` puis
-  `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d` sur la VM.
-  Pas de CI/CD pour l'instant (pas indispensable à ce stade).
-- Ports exposés publiquement sur la VM : seulement 80/443 (Caddy) et 22 (SSH), via les
-  security lists OCI puis le pare-feu local. `app` (8080) et `db` (5432) ne publient que
-  sur `127.0.0.1`, jamais sur l'interface publique.
+Topologie à **2 VM** (`VM.Standard.E2.1.Micro`, x86_64, 1 Go de RAM chacune) plutôt qu'une
+seule VM `VM.Standard.A1.Flex` (ARM) : la capacité Always Free ARM sur la région Zurich
+s'est révélée indisponible (des centaines de tentatives automatiques sur plusieurs heures,
+erreur `Out of host capacity`). Avec seulement 1 Go par VM, impossible de faire tenir
+PostgreSQL + l'application + Caddy ensemble ; d'où la séparation :
+
+- **`wodalu-db-vps`** : PostgreSQL seul (`docker-compose.db.yml`), port 5432 ouvert
+  uniquement depuis le CIDR interne du VCN (jamais depuis l'internet public).
+- **`wodalu-app-vps`** : application + Caddy (`docker-compose.app.yml`), `DB_HOST` pointe
+  vers l'IP privée de `wodalu-db-vps`. Caddy obtient son certificat HTTPS automatiquement
+  via Let's Encrypt (nom de domaine dans `DOMAIN`).
+- Déploiement/mise à jour : `git pull` puis sur chaque VM
+  `docker compose -f docker-compose.db.yml up --build -d` (VM base) ou
+  `docker compose -f docker-compose.app.yml up --build -d` (VM app). Pas de CI/CD pour
+  l'instant (pas indispensable à ce stade).
+- Ports exposés publiquement : seulement 80/443 (Caddy, sur `wodalu-app-vps`) et 22 (SSH,
+  sur les deux VM), via les security lists OCI **et** le pare-feu local (`iptables`,
+  préconfiguré par Oracle pour ne laisser passer que SSH — à ouvrir explicitement pour
+  80/443/5432). `app` (8080) ne publie que sur `127.0.0.1` de sa VM.
+- `mem_limit` fixé sur chaque conteneur (400 Mo PostgreSQL, 700 Mo application, 100 Mo
+  Caddy) : sur 1 Go par VM, `-XX:MaxRAMPercentage` doit avoir une limite de cgroup réelle
+  pour calculer un tas JVM raisonnable.
 - Toutes les images Docker utilisées (node, maven, eclipse-temurin, postgres, caddy) sont
-  multi-architecture : aucune adaptation du Dockerfile nécessaire pour l'ARM.
+  multi-architecture : aucune adaptation du Dockerfile nécessaire selon l'architecture CPU.
 - Sauvegardes : pas de sauvegarde managée (contrairement à un PaaS) — à mettre en place
   nous-mêmes (`pg_dump` planifié) avant d'avoir de vraies données de membres.
 
@@ -215,9 +228,10 @@ Le développement avance **par lots** (1 socle, 2 programmation, 3 scores et rec
 Un lot = code qui compile + vérification réelle (application lancée, `curl`) + commit +
 résumé court. On attend le « OK » avant d'enchaîner sur le lot suivant.
 
-Le lot 1 va jusqu'au **déploiement vérifié sur la VM Oracle Cloud** : dépôt poussé sur
-GitHub, VM provisionnée, `docker compose ... up --build -d` lancé dessus, certificat HTTPS
-obtenu, parcours d'authentification rejoué en `curl` contre le domaine public.
+Le lot 1 va jusqu'au **déploiement vérifié sur les VM Oracle Cloud** : dépôt poussé sur
+GitHub, les deux VM provisionnées, `docker compose ... up --build -d` lancé sur chacune,
+certificat HTTPS obtenu, parcours d'authentification rejoué en `curl` contre le domaine
+public.
 
 Pas de commentaire superflu, pas de dépendance ni d'abstraction inutile. Si une option
 n'est pas indispensable, on ne l'ajoute pas.
