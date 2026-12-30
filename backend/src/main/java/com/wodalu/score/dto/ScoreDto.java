@@ -1,0 +1,44 @@
+package com.wodalu.score.dto;
+
+import com.wodalu.score.Level;
+import com.wodalu.score.Score;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public record ScoreDto(
+        Long id,
+        Long userId,
+        String userDisplayName,
+        Long blockId,
+        Long benchmarkId,
+        LocalDate performedOn,
+        Level level,
+        Integer timeSeconds,
+        boolean capped,
+        Integer rounds,
+        Integer reps,
+        BigDecimal loadKg,
+        String note,
+        long sortValue,
+        boolean personalRecord) {
+
+    public static ScoreDto from(Score score, boolean personalRecord) {
+        return new ScoreDto(
+                score.getId(),
+                score.getUser().getId(),
+                score.getUser().getDisplayName(),
+                score.getBlock() != null ? score.getBlock().getId() : null,
+                score.getBenchmark() != null ? score.getBenchmark().getId() : null,
+                score.getPerformedOn(),
+                score.getLevel(),
+                score.getTimeSeconds(),
+                score.isCapped(),
+                score.getRounds(),
+                score.getReps(),
+                score.getLoadKg(),
+                score.getNote(),
+                score.getSortValue(),
+                personalRecord);
+    }
+}

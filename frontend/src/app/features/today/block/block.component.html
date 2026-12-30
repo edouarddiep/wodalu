@@ -37,11 +37,29 @@
     }
   </ul>
 
-  @if (block().format !== 'FREE') {
-    @if (!showTimer()) {
-      <button type="button" class="button-secondary" (click)="toggleTimer()">Afficher le timer</button>
-    } @else {
-      <app-timer [config]="timerConfig" />
+  <div class="block__actions">
+    @if (block().format !== 'FREE') {
+      <button type="button" class="button-secondary" (click)="toggleTimer()">
+        {{ showTimer() ? 'Masquer le timer' : 'Afficher le timer' }}
+      </button>
     }
+    @if (block().scoreType !== 'NONE') {
+      <button type="button" class="button-secondary" (click)="toggleScoreEntry()">
+        {{ showScoreEntry() ? 'Masquer la saisie' : 'Saisir mon score' }}
+      </button>
+      <button type="button" class="button-secondary" (click)="toggleLeaderboard()">
+        {{ showLeaderboard() ? 'Masquer le classement' : 'Voir le classement' }}
+      </button>
+    }
+  </div>
+
+  @if (showTimer()) {
+    <app-timer [config]="timerConfig" />
+  }
+  @if (showScoreEntry() && block().id) {
+    <app-score-entry [block]="block()" />
+  }
+  @if (showLeaderboard() && block().id) {
+    <app-leaderboard [blockId]="block().id!" [scoreType]="block().scoreType" />
   }
 </article>

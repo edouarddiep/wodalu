@@ -3,6 +3,8 @@
     <router-outlet />
   </main>
 
+  <a class="shell__fab" routerLink="/quick-add" aria-label="Ajouter un score, un PR ou un benchmark">+</a>
+
   <nav class="tab-bar" aria-label="Navigation principale">
     @for (tab of tabs; track tab.path) {
       <a

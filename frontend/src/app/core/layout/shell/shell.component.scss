@@ -10,6 +10,23 @@
   padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 }
 
+.shell__fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-3));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+}
+
 .tab-bar {
   position: fixed;
   inset-inline: 0;

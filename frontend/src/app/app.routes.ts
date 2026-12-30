@@ -28,6 +28,10 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/coach/day-editor/day-editor.routes').then((m) => m.DAY_EDITOR_ROUTES),
       },
+      {
+        path: 'quick-add',
+        loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
+      },
     ],
   },
   { path: 'login', loadChildren: () => import('./features/auth/login/login.routes').then((m) => m.LOGIN_ROUTES) },

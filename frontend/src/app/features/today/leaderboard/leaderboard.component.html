@@ -1,0 +1,17 @@
+<div class="leaderboard">
+  <div class="leaderboard__filters">
+    <button type="button" class="button-secondary" (click)="sexFilter.set(undefined)">Tous</button>
+    <button type="button" class="button-secondary" (click)="sexFilter.set('F')">F</button>
+    <button type="button" class="button-secondary" (click)="sexFilter.set('M')">M</button>
+  </div>
+  <ol class="leaderboard__list">
+    @for (entry of entries(); track entry.score.id) {
+      <li class="leaderboard__row">
+        <span class="leaderboard__rank">{{ entry.rank }}</span>
+        <span class="leaderboard__name">{{ entry.score.userDisplayName }}</span>
+        <span class="leaderboard__level">{{ entry.score.level }}</span>
+        <span class="leaderboard__value">{{ formatValue(entry) }}</span>
+      </li>
+    }
+  </ol>
+</div>

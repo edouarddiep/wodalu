@@ -1,0 +1,103 @@
+<div class="score-entry">
+  <div class="score-entry__level">
+    <label>
+      <input type="radio" name="level" value="RX_PLUS" [checked]="level() === 'RX_PLUS'" (change)="level.set('RX_PLUS')" />
+      Rx+
+    </label>
+    <label>
+      <input type="radio" name="level" value="RX" [checked]="level() === 'RX'" (change)="level.set('RX')" />
+      Rx
+    </label>
+    <label>
+      <input type="radio" name="level" value="SCALED" [checked]="level() === 'SCALED'" (change)="level.set('SCALED')" />
+      Scaled
+    </label>
+  </div>
+
+  @switch (block().scoreType) {
+    @case ('FOR_TIME') {
+      @if (!capped()) {
+        <div class="score-entry__time">
+          <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+          <span>:</span>
+          <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+          <span>:</span>
+          <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+        </div>
+      } @else {
+        <div class="form-field">
+          <label>Répétitions effectuées (temps limite atteint)</label>
+          <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+        </div>
+      }
+      <label class="score-entry__capped">
+        <input type="checkbox" [ngModel]="capped()" (ngModelChange)="capped.set($event)" />
+        Temps limite atteint (non terminé)
+      </label>
+    }
+    @case ('AMRAP') {
+      <div class="score-entry__row">
+        <div class="form-field">
+          <label>Tours complets</label>
+          <input type="number" min="0" [ngModel]="rounds()" (ngModelChange)="rounds.set($event)" />
+        </div>
+        <div class="form-field">
+          <label>Répétitions en plus</label>
+          <input type="number" min="0" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+        </div>
+      </div>
+    }
+    @case ('LOAD') {
+      @if (sets().length > 0) {
+        <ul class="score-entry__sets">
+          @for (set of sets(); track set.setNumber; let i = $index) {
+            <li>
+              <span>Série {{ set.setNumber }} ({{ set.reps }} reps)</span>
+              <input
+                type="number"
+                placeholder="kg"
+                [ngModel]="set.loadKg"
+                (ngModelChange)="updateSetLoad(i, $event)"
+              />
+              <label>
+                <input type="checkbox" [ngModel]="set.success" (ngModelChange)="updateSetSuccess(i, $event)" />
+                réussi
+              </label>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="form-field">
+          <label>Charge (kg)</label>
+          <input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" />
+        </div>
+      }
+    }
+    @case ('REPS') {
+      <div class="form-field">
+        <label>Répétitions</label>
+        <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+      </div>
+    }
+    @case ('CALORIES') {
+      <div class="form-field">
+        <label>Calories</label>
+        <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+      </div>
+    }
+  }
+
+  <div class="form-field">
+    <label>Note (optionnel)</label>
+    <input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" />
+  </div>
+
+  @if (savedMessage(); as msg) {
+    <p class="score-entry__success">{{ msg }}</p>
+  }
+  @if (errorMessage(); as err) {
+    <p class="form-error">{{ err }}</p>
+  }
+
+  <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer mon score</button>
+</div>

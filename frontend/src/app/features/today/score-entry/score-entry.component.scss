@@ -1,0 +1,77 @@
+.score-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.score-entry__level {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 0.9rem;
+}
+
+.score-entry__time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 1.5rem;
+  font-weight: 700;
+
+  input {
+    width: 60px;
+    text-align: center;
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+.score-entry__capped {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.score-entry__row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.score-entry__sets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.9rem;
+  }
+
+  input[type='number'] {
+    width: 70px;
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+.score-entry__success {
+  color: var(--color-primary);
+  font-weight: 600;
+  margin: 0;
+}

@@ -1,0 +1,172 @@
+package com.wodalu.score;
+
+import com.wodalu.movement.Benchmark;
+import com.wodalu.program.Block;
+import com.wodalu.program.BlockItem;
+import com.wodalu.program.BlockRepository;
+import com.wodalu.score.dto.LeaderboardEntryDto;
+import com.wodalu.score.dto.SaveBenchmarkScoreRequest;
+import com.wodalu.score.dto.SaveScoreRequest;
+import com.wodalu.score.dto.ScoreDto;
+import com.wodalu.user.AppUser;
+import com.wodalu.user.Sex;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class ScoreService {
+
+    private static final Map<Level, Integer> LEVEL_RANK = Map.of(Level.RX_PLUS, 0, Level.RX, 1, Level.SCALED, 2);
+
+    private final ScoreRepository scoreRepository;
+    private final BlockRepository blockRepository;
+    private final SortValueCalculator sortValueCalculator;
+    private final LiftRecordService liftRecordService;
+    private final SuggestedLoadService suggestedLoadService;
+
+    public ScoreService(ScoreRepository scoreRepository, BlockRepository blockRepository,
+                         SortValueCalculator sortValueCalculator, LiftRecordService liftRecordService,
+                         SuggestedLoadService suggestedLoadService) {
+        this.scoreRepository = scoreRepository;
+        this.blockRepository = blockRepository;
+        this.sortValueCalculator = sortValueCalculator;
+        this.liftRecordService = liftRecordService;
+        this.suggestedLoadService = suggestedLoadService;
+    }
+
+    @Transactional
+    public ScoreDto saveForBlock(Long blockId, AppUser user, SaveScoreRequest request) {
+        Block block = blockRepository.findById(blockId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bloc introuvable"));
+
+        Score score = scoreRepository.findByBlockIdAndUser(blockId, user)
+                .orElseGet(() -> new Score(user, block, block.getBenchmark(), request.performedOn(), request.level()));
+
+        score.setPerformedOn(request.performedOn());
+        score.setLevel(request.level());
+        score.setTimeSeconds(request.timeSeconds());
+        score.setCapped(request.capped());
+        score.setRounds(request.rounds());
+        score.setReps(request.reps());
+        score.setLoadKg(request.loadKg());
+        score.setNote(request.note());
+        score.setBenchmark(block.getBenchmark());
+
+        List<ScoreSet> newSets = buildScoreSets(block, request.sets());
+        score.replaceScoreSets(newSets);
+
+        boolean personalRecord = detectPersonalRecords(user, newSets);
+
+        score.setSortValue(sortValueCalculator.compute(block.getScoreType(), score, block));
+        Score saved = scoreRepository.save(score);
+        scoreRepository.flush();
+
+        liftRecordService.createFromScoreSets(user, saved.getScoreSets(), request.performedOn());
+
+        return ScoreDto.from(saved, personalRecord);
+    }
+
+    @Transactional(readOnly = true)
+    public ScoreDto getMineForBlock(Long blockId, AppUser user) {
+        return scoreRepository.findByBlockIdAndUser(blockId, user)
+                .map(score -> ScoreDto.from(score, false))
+                .orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LeaderboardEntryDto> leaderboardForBlock(Long blockId, Sex sexFilter, AppUser currentUser) {
+        List<Score> scores = scoreRepository.findAllByBlockIdOrderBySortValueDesc(blockId);
+        return rankAndFilter(scores, sexFilter, currentUser);
+    }
+
+    @Transactional
+    public ScoreDto saveForBenchmark(Benchmark benchmark, AppUser user, SaveBenchmarkScoreRequest request) {
+        Score score = new Score(user, null, benchmark, request.performedOn(), request.level());
+        score.setTimeSeconds(request.timeSeconds());
+        score.setCapped(request.capped());
+        score.setRounds(request.rounds());
+        score.setReps(request.reps());
+        score.setLoadKg(request.loadKg());
+        score.setNote(request.note());
+        score.setSortValue(sortValueCalculator.compute(benchmark.getScoreType(), score, null));
+        return ScoreDto.from(scoreRepository.save(score), false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LeaderboardEntryDto> leaderboardForBenchmark(Long benchmarkId, Sex sexFilter, AppUser currentUser) {
+        List<Score> scores = scoreRepository.findAllByBenchmarkIdOrderBySortValueDesc(benchmarkId);
+        return rankAndFilter(scores, sexFilter, currentUser);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ScoreDto> historyForBenchmark(Long benchmarkId, AppUser user) {
+        return scoreRepository.findAllByBenchmarkIdAndUserOrderByPerformedOnDesc(benchmarkId, user).stream()
+                .map(score -> ScoreDto.from(score, false))
+                .toList();
+    }
+
+    private List<ScoreSet> buildScoreSets(Block block, List<SaveScoreRequest.ScoreSetRequest> requests) {
+        List<ScoreSet> sets = new ArrayList<>();
+        if (requests == null) {
+            return sets;
+        }
+        for (SaveScoreRequest.ScoreSetRequest r : requests) {
+            BlockItem item = block.getItems().stream()
+                    .filter(i -> i.getId().equals(r.blockItemId()))
+                    .findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Item introuvable dans ce bloc : " + r.blockItemId()));
+            sets.add(new ScoreSet(item, r.setNumber(), r.reps(), r.loadKg(), r.success()));
+        }
+        return sets;
+    }
+
+    private boolean detectPersonalRecords(AppUser user, List<ScoreSet> sets) {
+        boolean anyPr = false;
+        for (ScoreSet set : sets) {
+            if (!set.isSuccess() || set.getLoadKg() == null) {
+                continue;
+            }
+            BlockItem item = set.getBlockItem();
+            if (item.getMovement() != null) {
+                anyPr |= suggestedLoadService.isPersonalRecord(user, item.getMovement(), set.getReps(), set.getLoadKg());
+            } else if (item.getComplex() != null) {
+                anyPr |= suggestedLoadService.isPersonalRecord(user, item.getComplex(), set.getLoadKg());
+            }
+        }
+        return anyPr;
+    }
+
+    private List<LeaderboardEntryDto> rankAndFilter(List<Score> scores, Sex sexFilter, AppUser currentUser) {
+        List<Score> ranked = scores.stream()
+                .sorted(Comparator.<Score>comparingInt(s -> LEVEL_RANK.get(s.getLevel()))
+                        .thenComparing(Score::getSortValue, Comparator.reverseOrder()))
+                .toList();
+
+        List<LeaderboardEntryDto> result = new ArrayList<>();
+        int rank = 0;
+        Score previous = null;
+        for (int i = 0; i < ranked.size(); i++) {
+            Score current = ranked.get(i);
+            boolean sameAsPrevious = previous != null
+                    && previous.getLevel() == current.getLevel()
+                    && previous.getSortValue() == current.getSortValue();
+            rank = sameAsPrevious ? rank : i + 1;
+            previous = current;
+
+            boolean isMe = current.getUser().getId().equals(currentUser.getId());
+            boolean matchesFilter = sexFilter == null || current.getUser().getSex() == sexFilter;
+            if (matchesFilter || isMe) {
+                result.add(new LeaderboardEntryDto(rank, ScoreDto.from(current, false)));
+            }
+        }
+        return result;
+    }
+}

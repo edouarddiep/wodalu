@@ -8,6 +8,7 @@ import com.wodalu.movement.Movement;
 import com.wodalu.movement.MovementRepository;
 import com.wodalu.program.dto.ProgramDayDto;
 import com.wodalu.program.dto.SaveProgramDayRequest;
+import com.wodalu.score.ScoreRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,13 +26,16 @@ public class ProgramDayService {
     private final MovementRepository movementRepository;
     private final ComplexRepository complexRepository;
     private final BenchmarkRepository benchmarkRepository;
+    private final ScoreRepository scoreRepository;
 
     public ProgramDayService(ProgramDayRepository programDayRepository, MovementRepository movementRepository,
-                              ComplexRepository complexRepository, BenchmarkRepository benchmarkRepository) {
+                              ComplexRepository complexRepository, BenchmarkRepository benchmarkRepository,
+                              ScoreRepository scoreRepository) {
         this.programDayRepository = programDayRepository;
         this.movementRepository = movementRepository;
         this.complexRepository = complexRepository;
         this.benchmarkRepository = benchmarkRepository;
+        this.scoreRepository = scoreRepository;
     }
 
     @Transactional(readOnly = true)
@@ -47,11 +51,39 @@ public class ProgramDayService {
         ProgramDay day = programDayRepository.findByDate(date).orElseGet(() -> new ProgramDay(date));
         if (day.getId() == null) {
             day = programDayRepository.save(day);
+        } else {
+            guardAgainstOverwritingScoredDay(day);
         }
         day.setCoachNote(request.coachNote());
+        clearBlocksAndFlush(day);
         day.replaceBlocks(buildBlocks(request.blocks()));
         programDayRepository.flush();
         return ProgramDayDto.from(day);
+    }
+
+    /**
+     * Règle : un jour qui a déjà des scores n'est jamais écrasé. L'édition complète
+     * (remplacement de tous les blocs) n'est permise que tant qu'aucun score n'existe ;
+     * au-delà, seule une édition fine bloc par bloc serait sûre (hors scope actuel).
+     */
+    private void guardAgainstOverwritingScoredDay(ProgramDay day) {
+        if (scoreRepository.existsByBlock_ProgramDay_Id(day.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ce jour a déjà des scores enregistrés, sa programmation ne peut plus être remplacée entièrement");
+        }
+    }
+
+    /**
+     * orphanRemoval + contrainte unique sur la position : si on ajoute les nouveaux
+     * blocs avant que Hibernate ait supprimé les anciens, l'insertion entre en
+     * conflit avec eux sur (program_day_id, position). On force donc la suppression
+     * à son propre flush, avant de recréer la liste.
+     */
+    private void clearBlocksAndFlush(ProgramDay day) {
+        if (!day.getBlocks().isEmpty()) {
+            day.getBlocks().clear();
+            programDayRepository.flush();
+        }
     }
 
     @Transactional
@@ -74,9 +106,12 @@ public class ProgramDayService {
         ProgramDay target = programDayRepository.findByDate(targetDate).orElseGet(() -> new ProgramDay(targetDate));
         if (target.getId() == null) {
             target = programDayRepository.save(target);
+        } else {
+            guardAgainstOverwritingScoredDay(target);
         }
         target.setCoachNote(source.getCoachNote());
         target.setStatus(ProgramDayStatus.DRAFT);
+        clearBlocksAndFlush(target);
         target.replaceBlocks(copyBlocks(source.getBlocks()));
         programDayRepository.flush();
         return target;

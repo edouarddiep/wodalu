@@ -1,0 +1,28 @@
+package com.wodalu.score;
+
+import com.wodalu.user.AppUser;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ScoreRepository extends JpaRepository<Score, Long> {
+
+    Optional<Score> findByBlockIdAndUser(Long blockId, AppUser user);
+
+    @Query("select s from Score s where s.block.id = :blockId order by s.sortValue desc")
+    List<Score> findAllByBlockIdOrderBySortValueDesc(@Param("blockId") Long blockId);
+
+    @Query("select s from Score s where s.benchmark.id = :benchmarkId order by s.sortValue desc")
+    List<Score> findAllByBenchmarkIdOrderBySortValueDesc(@Param("benchmarkId") Long benchmarkId);
+
+    List<Score> findAllByUserOrderByPerformedOnDesc(AppUser user);
+
+    @Query("select s from Score s where s.benchmark.id = :benchmarkId and s.user = :user order by s.performedOn desc")
+    List<Score> findAllByBenchmarkIdAndUserOrderByPerformedOnDesc(@Param("benchmarkId") Long benchmarkId,
+                                                                   @Param("user") AppUser user);
+
+    boolean existsByBlock_ProgramDay_Id(Long programDayId);
+}

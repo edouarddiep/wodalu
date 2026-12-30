@@ -1,0 +1,119 @@
+<header class="page-header quick-add__header">
+  <h1>Ajouter</h1>
+  <button type="button" class="button-secondary" (click)="close()">Fermer</button>
+</header>
+
+@if (!mode()) {
+  <div class="quick-add__choices">
+    <button type="button" class="button-secondary" (click)="selectMode('movement')">PR sur un mouvement</button>
+    <button type="button" class="button-secondary" (click)="selectMode('complex')">PR sur un complexe</button>
+    <button type="button" class="button-secondary" (click)="selectMode('benchmark')">Score sur un benchmark</button>
+  </div>
+} @else {
+  <div class="quick-add__form">
+    @if (mode() === 'movement') {
+      <div class="form-field">
+        <label>Mouvement</label>
+        <select [ngModel]="movementId()" (ngModelChange)="movementId.set($event)">
+          <option [ngValue]="null">—</option>
+          @for (m of movements(); track m.id) {
+            <option [ngValue]="m.id">{{ m.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Répétitions (1 à 10)</label>
+        <input type="number" min="1" max="10" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+      </div>
+      <div class="form-field">
+        <label>Charge (kg)</label>
+        <input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" />
+      </div>
+    }
+
+    @if (mode() === 'complex') {
+      <div class="form-field">
+        <label>Complexe</label>
+        <select [ngModel]="complexId()" (ngModelChange)="complexId.set($event)">
+          <option [ngValue]="null">—</option>
+          @for (c of complexes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Charge (kg)</label>
+        <input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" />
+      </div>
+    }
+
+    @if (mode() === 'benchmark') {
+      <div class="form-field">
+        <label>Benchmark</label>
+        <select [ngModel]="benchmarkId()" (ngModelChange)="benchmarkId.set($event)">
+          <option [ngValue]="null">—</option>
+          @for (b of benchmarks(); track b.id) {
+            <option [ngValue]="b.id">{{ b.name }}</option>
+          }
+        </select>
+      </div>
+      @if (selectedBenchmark(); as benchmark) {
+        @switch (benchmark.scoreType) {
+          @case ('FOR_TIME') {
+            <div class="quick-add__time">
+              <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+            </div>
+          }
+          @case ('AMRAP') {
+            <div class="form-field">
+              <label>Tours</label>
+              <input type="number" min="0" [ngModel]="rounds()" (ngModelChange)="rounds.set($event)" />
+            </div>
+            <div class="form-field">
+              <label>Répétitions en plus</label>
+              <input type="number" min="0" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+            </div>
+          }
+          @case ('LOAD') {
+            <div class="form-field">
+              <label>Charge (kg)</label>
+              <input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" />
+            </div>
+          }
+          @default {
+            <div class="form-field">
+              <label>Répétitions / calories</label>
+              <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+            </div>
+          }
+        }
+      }
+      <div class="form-field">
+        <label>Niveau</label>
+        <select [ngModel]="level()" (ngModelChange)="level.set($event)">
+          <option value="RX_PLUS">Rx+</option>
+          <option value="RX">Rx</option>
+          <option value="SCALED">Scaled</option>
+        </select>
+      </div>
+    }
+
+    <div class="form-field">
+      <label>Date</label>
+      <input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" />
+    </div>
+
+    @if (message(); as msg) {
+      <p class="quick-add__success">{{ msg }}</p>
+    }
+    @if (errorMessage(); as err) {
+      <p class="form-error">{{ err }}</p>
+    }
+
+    <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer</button>
+  </div>
+}

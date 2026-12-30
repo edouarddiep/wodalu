@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { Block } from '../../../core/program/program.model';
 import { TimerComponent } from '../../../core/timer/timer.component';
 import { TimerConfig } from '../../../core/timer/timer.model';
+import { ScoreEntryComponent } from '../score-entry/score-entry.component';
+import { LeaderboardComponent } from '../leaderboard/leaderboard.component';
 
 const BLOCK_TYPE_LABELS: Record<Block['type'], string> = {
   WARMUP: 'Échauffement',
@@ -14,7 +16,7 @@ const BLOCK_TYPE_LABELS: Record<Block['type'], string> = {
 @Component({
   selector: 'app-block',
   standalone: true,
-  imports: [TimerComponent],
+  imports: [TimerComponent, ScoreEntryComponent, LeaderboardComponent],
   templateUrl: './block.component.html',
   styleUrl: './block.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +25,8 @@ export class BlockComponent {
   readonly block = input.required<Block>();
 
   protected readonly showTimer = signal(false);
+  protected readonly showScoreEntry = signal(false);
+  protected readonly showLeaderboard = signal(false);
 
   protected get typeLabel(): string {
     return BLOCK_TYPE_LABELS[this.block().type];
@@ -42,5 +46,13 @@ export class BlockComponent {
 
   protected toggleTimer(): void {
     this.showTimer.update((value) => !value);
+  }
+
+  protected toggleScoreEntry(): void {
+    this.showScoreEntry.update((value) => !value);
+  }
+
+  protected toggleLeaderboard(): void {
+    this.showLeaderboard.update((value) => !value);
   }
 }
