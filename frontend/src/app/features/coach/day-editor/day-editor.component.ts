@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Benchmark, Complex, Movement } from '../../../core/catalogue/catalogue.model';
+import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-staging.service';
 import { ProgramService } from '../../../core/program/program.service';
 import { BlockFormat, BlockType, ProgramDay } from '../../../core/program/program.model';
 
@@ -22,6 +24,8 @@ export class DayEditorComponent {
   private readonly fb = inject(FormBuilder);
   private readonly programService = inject(ProgramService);
   private readonly catalogueService = inject(CatalogueService);
+  private readonly stagingService = inject(PdfImportStagingService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly blockTypes = BLOCK_TYPES;
   protected readonly blockFormats = BLOCK_FORMATS;
@@ -48,6 +52,10 @@ export class DayEditorComponent {
     this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
     this.catalogueService.listComplexes().subscribe((page) => this.complexes.set(page.content));
     this.catalogueService.listBenchmarks().subscribe((page) => this.benchmarks.set(page.content));
+    const queryDate = this.route.snapshot.queryParamMap.get('date');
+    if (queryDate) {
+      this.date.set(queryDate);
+    }
     this.loadDay();
   }
 
@@ -69,22 +77,32 @@ export class DayEditorComponent {
   }
 
   protected loadDay(): void {
-    this.loading.set(true);
     this.message.set(null);
     this.errorMessage.set(null);
+
+    const staged = this.stagingService.consume(this.date());
+    if (staged) {
+      this.applyDay(staged);
+      this.message.set('Pré-rempli depuis un import PDF — vérifiez puis enregistrez.');
+      return;
+    }
+
+    this.loading.set(true);
     this.programService.getDay(this.date()).subscribe({
-      next: (day) => {
-        this.loading.set(false);
-        this.dayStatus.set(day.status);
-        this.blocks.clear();
-        day.blocks.forEach((block) => this.blocks.push(this.buildBlockGroup(block)));
-        this.form.patchValue({ coachNote: day.coachNote ?? '' });
-      },
+      next: (day) => this.applyDay(day),
       error: () => {
         this.loading.set(false);
         this.errorMessage.set('Impossible de charger ce jour');
       },
     });
+  }
+
+  private applyDay(day: ProgramDay): void {
+    this.loading.set(false);
+    this.dayStatus.set(day.status);
+    this.blocks.clear();
+    day.blocks.forEach((block) => this.blocks.push(this.buildBlockGroup(block)));
+    this.form.patchValue({ coachNote: day.coachNote ?? '' });
   }
 
   protected addBlock(): void {

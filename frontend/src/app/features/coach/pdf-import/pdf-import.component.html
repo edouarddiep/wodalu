@@ -1,0 +1,90 @@
+<header class="page-header">
+  <h1>Importer un PDF</h1>
+</header>
+
+@if (!enabled()) {
+  <p class="editor-message">Import PDF non configuré sur ce serveur.</p>
+} @else {
+  <label class="file-picker">
+    <span>Choisir un document (PDF, JPEG, PNG)</span>
+    <input type="file" accept="application/pdf,image/jpeg,image/png" (change)="onFileSelected($event)" />
+  </label>
+
+  @if (uploading()) {
+    <p class="editor-message">Analyse du document en cours…</p>
+  }
+
+  @if (errorMessage(); as error) {
+    <p class="form-error">{{ error }}</p>
+  }
+
+  @if (preview(); as result) {
+    @for (day of result.days; track $index) {
+      <section class="imported-day">
+        <div class="imported-day__header">
+          <label>
+            Date
+            <input type="date" [value]="dayDates()[$index]" (change)="onDateChange($index, $any($event.target).value)" />
+          </label>
+          <button type="button" class="button-primary" (click)="sendToEditor($index)">
+            Envoyer vers l'éditeur du jour
+          </button>
+        </div>
+
+        @for (block of day.blocks; track $index) {
+          <article class="imported-block">
+            <header>
+              <span class="imported-block__type">{{ block.type ?? '?' }}</span>
+              <h3>{{ block.title }}</h3>
+              <span class="imported-block__format">{{ block.format ?? '?' }} · {{ block.scoreType ?? '?' }}</span>
+            </header>
+
+            @if (block.benchmarkName) {
+              <p class="imported-block__benchmark">
+                Benchmark : {{ block.benchmarkName }}
+                @if (!block.benchmarkId) {
+                  (non reconnu)
+                }
+              </p>
+            }
+
+            @if (block.description) {
+              <p class="imported-block__description">{{ block.description }}</p>
+            }
+
+            @if (block.items.length > 0) {
+              <ul class="imported-items">
+                @for (item of block.items; track $index) {
+                  <li [class.imported-items__item--unmatched]="!item.movementId">
+                    {{ item.movementName ?? item.movementNameRaw }}
+                    @if (item.reps) {
+                      — {{ item.reps }} reps
+                    }
+                    @if (!item.movementId) {
+                      <span class="warning-badge">mouvement non reconnu</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (block.ambiguities.length > 0) {
+              <ul class="ambiguities">
+                @for (ambiguity of block.ambiguities; track $index) {
+                  <li class="warning-badge">{{ ambiguity }}</li>
+                }
+              </ul>
+            }
+
+            @if (block.sourceText) {
+              <details class="source-text">
+                <summary>Texte source @if (block.page) { (page {{ block.page }}) }</summary>
+                <p>{{ block.sourceText }}</p>
+              </details>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+}

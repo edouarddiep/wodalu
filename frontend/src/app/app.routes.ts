@@ -29,6 +29,12 @@ export const routes: Routes = [
           import('./features/coach/day-editor/day-editor.routes').then((m) => m.DAY_EDITOR_ROUTES),
       },
       {
+        path: 'coach/pdf-import',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () =>
+          import('./features/coach/pdf-import/pdf-import.routes').then((m) => m.PDF_IMPORT_ROUTES),
+      },
+      {
         path: 'quick-add',
         loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
       },
