@@ -6,6 +6,7 @@ import {
   LeaderboardEntry,
   LiftRecordDto,
   PrResult,
+  SaveCustomScoreRequest,
   SaveScoreRequest,
   ScoreDto,
   SuggestedLoadResult,
@@ -48,6 +49,10 @@ export class ScoreService {
 
   addBenchmarkScore(benchmarkId: number, request: Partial<SaveScoreRequest>): Observable<ScoreDto> {
     return this.http.post<ScoreDto>(`${this.baseUrl}/benchmarks/${benchmarkId}/scores`, request);
+  }
+
+  addCustomScore(request: SaveCustomScoreRequest): Observable<ScoreDto> {
+    return this.http.post<ScoreDto>(`${this.baseUrl}/scores/custom`, request);
   }
 
   movementHistory(movementId: number): Observable<LiftRecordDto[]> {

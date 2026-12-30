@@ -1,10 +1,12 @@
 package com.wodalu.score.dto;
 
+import com.wodalu.program.BlockFormat;
 import com.wodalu.score.Level;
 import com.wodalu.score.Score;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public record ScoreDto(
         Long id,
@@ -12,6 +14,8 @@ public record ScoreDto(
         String userDisplayName,
         Long blockId,
         Long benchmarkId,
+        String customTitle,
+        BlockFormat customFormat,
         LocalDate performedOn,
         Level level,
         Integer timeSeconds,
@@ -21,7 +25,8 @@ public record ScoreDto(
         BigDecimal loadKg,
         String note,
         long sortValue,
-        boolean personalRecord) {
+        boolean personalRecord,
+        List<SubstitutionDto> substitutions) {
 
     public static ScoreDto from(Score score, boolean personalRecord) {
         return new ScoreDto(
@@ -30,6 +35,8 @@ public record ScoreDto(
                 score.getUser().getDisplayName(),
                 score.getBlock() != null ? score.getBlock().getId() : null,
                 score.getBenchmark() != null ? score.getBenchmark().getId() : null,
+                score.getCustomTitle(),
+                score.getCustomFormat(),
                 score.getPerformedOn(),
                 score.getLevel(),
                 score.getTimeSeconds(),
@@ -39,6 +46,7 @@ public record ScoreDto(
                 score.getLoadKg(),
                 score.getNote(),
                 score.getSortValue(),
-                personalRecord);
+                personalRecord,
+                score.getSubstitutions().stream().map(SubstitutionDto::from).toList());
     }
 }

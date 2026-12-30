@@ -13,7 +13,7 @@
   --color-text: var(--color-ocean-950);
   --color-text-muted: #5b6f76;
   --color-border: #e4dcc9;
-  --color-primary: var(--color-ocean-700);
+  --color-primary: var(--color-ocean-950);
   --color-primary-contrast: #ffffff;
   --color-accent: var(--color-coral-500);
   --color-accent-contrast: #ffffff;
@@ -41,7 +41,7 @@
     --color-text: var(--color-sand-050);
     --color-text-muted: #9fb3ba;
     --color-border: var(--color-ocean-700);
-    --color-primary: #4f93a8;
+    --color-primary: var(--color-sand-050);
     --color-primary-contrast: var(--color-ocean-950);
     --color-accent: var(--color-coral-500);
     --color-accent-contrast: var(--color-ocean-950);
@@ -56,7 +56,7 @@
   --color-text: var(--color-sand-050);
   --color-text-muted: #9fb3ba;
   --color-border: var(--color-ocean-700);
-  --color-primary: #4f93a8;
+  --color-primary: var(--color-sand-050);
   --color-primary-contrast: var(--color-ocean-950);
   --color-accent: var(--color-coral-500);
   --color-accent-contrast: var(--color-ocean-950);
@@ -93,11 +93,13 @@ input {
   justify-content: center;
   min-height: var(--touch-target);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-m);
-  border: none;
-  font-size: 1rem;
-  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
 .button-primary {
@@ -105,15 +107,23 @@ input {
   color: var(--color-primary-contrast);
 }
 
+.button-primary:hover {
+  opacity: 0.9;
+}
+
 .button-primary:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .button-secondary {
   background: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-primary);
 }
 
 .form-field {

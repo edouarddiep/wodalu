@@ -49,3 +49,70 @@
   color: var(--color-primary);
   font-weight: 600;
 }
+
+.quick-add__capped {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.quick-add__substitutions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-s);
+  margin-bottom: var(--space-2);
+}
+
+.quick-add__substitutions-title {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.quick-add__substitution-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+
+  select,
+  input {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 0 var(--space-2);
+  }
+
+  input[type='number'] {
+    width: 70px;
+  }
+
+  input[type='text'] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.quick-add__substitution-remove {
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 1rem;
+  padding: 0 var(--space-1);
+}
+
+.quick-add__substitution-add {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  text-decoration: underline;
+  font-size: 0.85rem;
+  padding: 0;
+}

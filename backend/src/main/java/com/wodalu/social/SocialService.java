@@ -1,6 +1,7 @@
 package com.wodalu.social;
 
 import com.wodalu.movement.ScoreType;
+import com.wodalu.score.CustomScoreTypeMapper;
 import com.wodalu.score.Score;
 import com.wodalu.score.ScoreRepository;
 import com.wodalu.score.dto.ScoreDto;
@@ -147,9 +148,12 @@ public class SocialService {
         if (score.getBlock() != null) {
             label = score.getBlock().getTitle();
             scoreType = score.getBlock().getScoreType();
-        } else {
+        } else if (score.getBenchmark() != null) {
             label = score.getBenchmark().getName();
             scoreType = score.getBenchmark().getScoreType();
+        } else {
+            label = score.getCustomTitle();
+            scoreType = CustomScoreTypeMapper.scoreTypeFor(score.getCustomFormat());
         }
         return new FeedEntryDto(ScoreDto.from(score, false), label, scoreType,
                 likeCounts.getOrDefault(score.getId(), 0L), likedByMe.contains(score.getId()),

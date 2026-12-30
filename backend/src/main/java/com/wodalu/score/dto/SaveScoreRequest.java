@@ -17,7 +17,8 @@ public record SaveScoreRequest(
         Integer reps,
         BigDecimal loadKg,
         String note,
-        @Valid List<ScoreSetRequest> sets) {
+        @Valid List<ScoreSetRequest> sets,
+        @Valid List<SubstitutionRequest> substitutions) {
 
     public record ScoreSetRequest(Long blockItemId, int setNumber, int reps, BigDecimal loadKg, boolean success) {
     }

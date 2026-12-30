@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { formatDisplayDate } from '../../../core/common/date-format.util';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
 import { Member } from '../../../core/user/member.model';
@@ -30,6 +31,7 @@ export class PlanningAdminComponent {
   private readonly memberService = inject(MemberService);
 
   protected readonly days = DAYS;
+  protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly slots = signal<Slot[]>([]);

@@ -1,3 +1,5 @@
+import { BlockFormat } from '../program/program.model';
+
 export type Level = 'RX_PLUS' | 'RX' | 'SCALED';
 export type Sex = 'M' | 'F';
 
@@ -7,6 +9,12 @@ export interface ScoreSetRequest {
   reps: number;
   loadKg: number | null;
   success: boolean;
+}
+
+export interface SubstitutionRequest {
+  movementId: number;
+  loadKg: number | null;
+  note: string | null;
 }
 
 export interface SaveScoreRequest {
@@ -19,6 +27,25 @@ export interface SaveScoreRequest {
   loadKg: number | null;
   note: string | null;
   sets: ScoreSetRequest[];
+  substitutions: SubstitutionRequest[];
+}
+
+export interface SaveCustomScoreRequest {
+  title: string;
+  format: BlockFormat;
+  performedOn: string;
+  timeSeconds: number | null;
+  capped: boolean;
+  rounds: number | null;
+  reps: number | null;
+  note: string | null;
+}
+
+export interface Substitution {
+  movementId: number;
+  movementName: string;
+  loadKg: number | null;
+  note: string | null;
 }
 
 export interface ScoreDto {
@@ -27,6 +54,8 @@ export interface ScoreDto {
   userDisplayName: string;
   blockId: number | null;
   benchmarkId: number | null;
+  customTitle: string | null;
+  customFormat: BlockFormat | null;
   performedOn: string;
   level: Level;
   timeSeconds: number | null;
@@ -37,6 +66,7 @@ export interface ScoreDto {
   note: string | null;
   sortValue: number;
   personalRecord: boolean;
+  substitutions: Substitution[];
 }
 
 export interface LeaderboardEntry {

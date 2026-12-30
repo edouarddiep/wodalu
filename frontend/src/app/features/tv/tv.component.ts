@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, catchError, forkJoin, map, of, switchMap, timer } from 'rxjs';
 import { BoxService } from '../../core/box/box.service';
+import { formatDisplayDate } from '../../core/common/date-format.util';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { LeaderboardEntry } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
@@ -33,6 +34,7 @@ export class TvComponent {
   protected readonly boxName = signal('Wodalu');
   protected readonly today = toIsoDate(new Date());
   protected readonly formatValue = formatScoreValue;
+  protected readonly formatDisplayDate = formatDisplayDate;
 
   protected readonly vm = toSignal(
     timer(0, REFRESH_MS).pipe(

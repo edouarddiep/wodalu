@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs';
+import { formatDisplayDate } from '../../core/common/date-format.util';
 import { PlanningService } from '../../core/planning/planning.service';
 import { Slot } from '../../core/planning/planning.model';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
@@ -31,6 +32,7 @@ export class PlanningComponent {
   private readonly planningService = inject(PlanningService);
 
   protected readonly weekStart = signal(mondayOf(new Date()));
+  protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly actionError = signal<string | null>(null);
   protected readonly expandedSlotId = signal<number | null>(null);
   private readonly refreshTick = signal(0);

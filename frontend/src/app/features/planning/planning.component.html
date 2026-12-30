@@ -3,7 +3,7 @@
     <h1>Planning</h1>
     <nav class="planning__nav">
       <button type="button" class="planning__nav-button" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
-      <span class="planning__week">Semaine du {{ weekStart() }}</span>
+      <span class="planning__week">Semaine du {{ formatDisplayDate(weekStart()) }}</span>
       <button type="button" class="planning__nav-button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
     </nav>
   </header>
@@ -19,7 +19,7 @@
   } @else {
     @for (day of vm.days; track day.date) {
       <section class="planning-day">
-        <h2 class="planning-day__date">{{ day.date }}</h2>
+        <h2 class="planning-day__date">{{ formatDisplayDate(day.date) }}</h2>
 
         @if (day.slots.length === 0) {
           <p class="planning-day__empty">Aucun créneau</p>

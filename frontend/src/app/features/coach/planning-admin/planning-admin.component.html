@@ -90,7 +90,7 @@
   @for (slot of slots(); track slot.id) {
     <article class="slot-row" [class.slot-row--cancelled]="slot.cancelled">
       <div class="slot-row__main">
-        <span>{{ slot.date }} {{ slot.startTime.slice(0, 5) }}</span>
+        <span>{{ formatDisplayDate(slot.date) }} {{ slot.startTime.slice(0, 5) }}</span>
         <span>{{ slot.title }}</span>
         <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
         @if (!slot.cancelled) {

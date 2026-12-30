@@ -18,7 +18,7 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     Optional<Movement> findById(Long id);
 
     @EntityGraph(attributePaths = "aliases")
-    @Query("select m from Movement m")
+    @Query("select m from Movement m order by m.name")
     Page<Movement> findAllWithAliases(Pageable pageable);
 
     @EntityGraph(attributePaths = "aliases")

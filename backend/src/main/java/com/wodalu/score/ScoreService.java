@@ -1,13 +1,17 @@
 package com.wodalu.score;
 
 import com.wodalu.movement.Benchmark;
+import com.wodalu.movement.Movement;
+import com.wodalu.movement.MovementRepository;
 import com.wodalu.program.Block;
 import com.wodalu.program.BlockItem;
 import com.wodalu.program.BlockRepository;
 import com.wodalu.score.dto.LeaderboardEntryDto;
 import com.wodalu.score.dto.SaveBenchmarkScoreRequest;
+import com.wodalu.score.dto.SaveCustomScoreRequest;
 import com.wodalu.score.dto.SaveScoreRequest;
 import com.wodalu.score.dto.ScoreDto;
+import com.wodalu.score.dto.SubstitutionRequest;
 import com.wodalu.user.AppUser;
 import com.wodalu.user.MemberBlockRepository;
 import com.wodalu.user.Sex;
@@ -30,16 +34,19 @@ public class ScoreService {
 
     private final ScoreRepository scoreRepository;
     private final BlockRepository blockRepository;
+    private final MovementRepository movementRepository;
     private final SortValueCalculator sortValueCalculator;
     private final LiftRecordService liftRecordService;
     private final SuggestedLoadService suggestedLoadService;
     private final MemberBlockRepository memberBlockRepository;
 
     public ScoreService(ScoreRepository scoreRepository, BlockRepository blockRepository,
-                         SortValueCalculator sortValueCalculator, LiftRecordService liftRecordService,
-                         SuggestedLoadService suggestedLoadService, MemberBlockRepository memberBlockRepository) {
+                         MovementRepository movementRepository, SortValueCalculator sortValueCalculator,
+                         LiftRecordService liftRecordService, SuggestedLoadService suggestedLoadService,
+                         MemberBlockRepository memberBlockRepository) {
         this.scoreRepository = scoreRepository;
         this.blockRepository = blockRepository;
+        this.movementRepository = movementRepository;
         this.sortValueCalculator = sortValueCalculator;
         this.liftRecordService = liftRecordService;
         this.suggestedLoadService = suggestedLoadService;
@@ -66,6 +73,7 @@ public class ScoreService {
 
         List<ScoreSet> newSets = buildScoreSets(block, request.sets());
         score.replaceScoreSets(newSets);
+        score.replaceSubstitutions(buildSubstitutions(request.substitutions()));
 
         boolean personalRecord = detectPersonalRecords(user, newSets);
 
@@ -100,7 +108,22 @@ public class ScoreService {
         score.setReps(request.reps());
         score.setLoadKg(request.loadKg());
         score.setNote(request.note());
+        score.replaceSubstitutions(buildSubstitutions(request.substitutions()));
         score.setSortValue(sortValueCalculator.compute(benchmark.getScoreType(), score, null));
+        return ScoreDto.from(scoreRepository.save(score), false);
+    }
+
+    @Transactional
+    public ScoreDto saveCustom(AppUser user, SaveCustomScoreRequest request) {
+        Score score = new Score(user, null, null, request.performedOn(), Level.RX);
+        score.setCustomTitle(request.title());
+        score.setCustomFormat(request.format());
+        score.setTimeSeconds(request.timeSeconds());
+        score.setCapped(request.capped());
+        score.setRounds(request.rounds());
+        score.setReps(request.reps());
+        score.setNote(request.note());
+        score.setSortValue(sortValueCalculator.compute(CustomScoreTypeMapper.scoreTypeFor(request.format()), score, null));
         return ScoreDto.from(scoreRepository.save(score), false);
     }
 
@@ -131,6 +154,20 @@ public class ScoreService {
             sets.add(new ScoreSet(item, r.setNumber(), r.reps(), r.loadKg(), r.success()));
         }
         return sets;
+    }
+
+    private List<ScoreSubstitution> buildSubstitutions(List<SubstitutionRequest> requests) {
+        if (requests == null) {
+            return List.of();
+        }
+        List<ScoreSubstitution> substitutions = new ArrayList<>();
+        for (SubstitutionRequest r : requests) {
+            Movement movement = movementRepository.findById(r.movementId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Mouvement introuvable : " + r.movementId()));
+            substitutions.add(new ScoreSubstitution(movement, r.loadKg(), r.note()));
+        }
+        return substitutions;
     }
 
     private boolean detectPersonalRecords(AppUser user, List<ScoreSet> sets) {

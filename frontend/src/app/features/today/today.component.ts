@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import { formatDisplayDate } from '../../core/common/date-format.util';
 import { ProgramService } from '../../core/program/program.service';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
 import { BlockComponent } from './block/block.component';
@@ -26,6 +27,7 @@ export class TodayComponent {
   private readonly programService = inject(ProgramService);
 
   protected readonly selectedDate = signal(toIsoDate(new Date()));
+  protected readonly formatDisplayDate = formatDisplayDate;
 
   protected readonly vm = toSignal(
     toObservable(this.selectedDate).pipe(

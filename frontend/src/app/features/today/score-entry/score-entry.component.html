@@ -87,6 +87,41 @@
     }
   }
 
+  @if (level() === 'SCALED') {
+    <div class="score-entry__substitutions">
+      <p class="score-entry__substitutions-title">Mouvements modifiés</p>
+      @for (substitution of substitutions(); track $index) {
+        <div class="score-entry__substitution-row">
+          <select
+            [ngModel]="substitution.movementId"
+            (ngModelChange)="updateSubstitution($index, { movementId: $event })"
+          >
+            <option [ngValue]="0">Mouvement substitué…</option>
+            @for (m of movements(); track m.id) {
+              <option [ngValue]="m.id">{{ m.name }}</option>
+            }
+          </select>
+          <input
+            type="number"
+            placeholder="kg"
+            [ngModel]="substitution.loadKg"
+            (ngModelChange)="updateSubstitution($index, { loadKg: $event === '' ? null : $event })"
+          />
+          <input
+            type="text"
+            placeholder="Note (ex. bandes assistées)"
+            [ngModel]="substitution.note"
+            (ngModelChange)="updateSubstitution($index, { note: $event || null })"
+          />
+          <button type="button" class="score-entry__substitution-remove" (click)="removeSubstitution($index)">✕</button>
+        </div>
+      }
+      <button type="button" class="score-entry__substitution-add" (click)="addSubstitution()">
+        + Ajouter un mouvement substitué
+      </button>
+    </div>
+  }
+
   <div class="form-field">
     <label>Note (optionnel)</label>
     <input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" />

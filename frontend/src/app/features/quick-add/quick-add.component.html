@@ -8,6 +8,7 @@
     <button type="button" class="button-secondary" (click)="selectMode('movement')">PR sur un mouvement</button>
     <button type="button" class="button-secondary" (click)="selectMode('complex')">PR sur un complexe</button>
     <button type="button" class="button-secondary" (click)="selectMode('benchmark')">Score sur un benchmark</button>
+    <button type="button" class="button-secondary" (click)="selectMode('custom')">WOD personnalisé</button>
   </div>
 } @else {
   <div class="quick-add__form">
@@ -60,13 +61,24 @@
       @if (selectedBenchmark(); as benchmark) {
         @switch (benchmark.scoreType) {
           @case ('FOR_TIME') {
-            <div class="quick-add__time">
-              <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
-              <span>:</span>
-              <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
-              <span>:</span>
-              <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
-            </div>
+            @if (!capped()) {
+              <div class="quick-add__time">
+                <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+                <span>:</span>
+                <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+                <span>:</span>
+                <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+              </div>
+            } @else {
+              <div class="form-field">
+                <label>Répétitions effectuées (temps limite atteint)</label>
+                <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+              </div>
+            }
+            <label class="quick-add__capped">
+              <input type="checkbox" [ngModel]="capped()" (ngModelChange)="capped.set($event)" />
+              Temps limite atteint (non terminé)
+            </label>
           }
           @case ('AMRAP') {
             <div class="form-field">
@@ -99,6 +111,103 @@
           <option value="RX">Rx</option>
           <option value="SCALED">Scaled</option>
         </select>
+      </div>
+      @if (level() === 'SCALED') {
+        <div class="quick-add__substitutions">
+          <p class="quick-add__substitutions-title">Mouvements modifiés</p>
+          @for (substitution of substitutions(); track $index) {
+            <div class="quick-add__substitution-row">
+              <select
+                [ngModel]="substitution.movementId"
+                (ngModelChange)="updateSubstitution($index, { movementId: $event })"
+              >
+                <option [ngValue]="0">Mouvement substitué…</option>
+                @for (m of movements(); track m.id) {
+                  <option [ngValue]="m.id">{{ m.name }}</option>
+                }
+              </select>
+              <input
+                type="number"
+                placeholder="kg"
+                [ngModel]="substitution.loadKg"
+                (ngModelChange)="updateSubstitution($index, { loadKg: $event === '' ? null : $event })"
+              />
+              <input
+                type="text"
+                placeholder="Note (ex. bandes assistées)"
+                [ngModel]="substitution.note"
+                (ngModelChange)="updateSubstitution($index, { note: $event || null })"
+              />
+              <button type="button" class="quick-add__substitution-remove" (click)="removeSubstitution($index)">✕</button>
+            </div>
+          }
+          <button type="button" class="quick-add__substitution-add" (click)="addSubstitution()">
+            + Ajouter un mouvement substitué
+          </button>
+        </div>
+      }
+      <div class="form-field">
+        <label>Note (optionnel)</label>
+        <input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" />
+      </div>
+    }
+
+    @if (mode() === 'custom') {
+      <div class="form-field">
+        <label>Nom du WOD</label>
+        <input type="text" [ngModel]="customTitle()" (ngModelChange)="customTitle.set($event)" placeholder="Mon WOD du jour" />
+      </div>
+      <div class="form-field">
+        <label>Type</label>
+        <select [ngModel]="customFormat()" (ngModelChange)="customFormat.set($event)">
+          @for (f of customFormats; track f) {
+            <option [value]="f">{{ f }}</option>
+          }
+        </select>
+      </div>
+
+      @switch (customFormat()) {
+        @case ('FOR_TIME') {
+          @if (!capped()) {
+            <div class="quick-add__time">
+              <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+            </div>
+          } @else {
+            <div class="form-field">
+              <label>Répétitions effectuées (temps limite atteint)</label>
+              <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+            </div>
+          }
+          <label class="quick-add__capped">
+            <input type="checkbox" [ngModel]="capped()" (ngModelChange)="capped.set($event)" />
+            Temps limite atteint (non terminé)
+          </label>
+        }
+        @case ('AMRAP') {
+          <div class="form-field">
+            <label>Tours</label>
+            <input type="number" min="0" [ngModel]="rounds()" (ngModelChange)="rounds.set($event)" />
+          </div>
+          <div class="form-field">
+            <label>Répétitions en plus</label>
+            <input type="number" min="0" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+          </div>
+        }
+        @default {
+          <div class="form-field">
+            <label>Répétitions</label>
+            <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+          </div>
+        }
+      }
+
+      <div class="form-field">
+        <label>Note (optionnel)</label>
+        <input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" />
       </div>
     }
 

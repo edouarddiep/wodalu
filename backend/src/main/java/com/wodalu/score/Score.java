@@ -2,6 +2,7 @@ package com.wodalu.score;
 
 import com.wodalu.movement.Benchmark;
 import com.wodalu.program.Block;
+import com.wodalu.program.BlockFormat;
 import com.wodalu.user.AppUser;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -71,9 +72,19 @@ public class Score {
     @Column(name = "sort_value", nullable = false)
     private long sortValue;
 
+    @Column(name = "custom_title", length = 100)
+    private String customTitle;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "custom_format", length = 20)
+    private BlockFormat customFormat;
+
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("setNumber asc")
     private List<ScoreSet> scoreSets = new ArrayList<>();
+
+    @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ScoreSubstitution> substitutions = new ArrayList<>();
 
     protected Score() {
     }
@@ -187,6 +198,34 @@ public class Score {
         newSets.forEach(set -> {
             set.setScore(this);
             scoreSets.add(set);
+        });
+    }
+
+    public String getCustomTitle() {
+        return customTitle;
+    }
+
+    public void setCustomTitle(String customTitle) {
+        this.customTitle = customTitle;
+    }
+
+    public BlockFormat getCustomFormat() {
+        return customFormat;
+    }
+
+    public void setCustomFormat(BlockFormat customFormat) {
+        this.customFormat = customFormat;
+    }
+
+    public List<ScoreSubstitution> getSubstitutions() {
+        return substitutions;
+    }
+
+    public void replaceSubstitutions(List<ScoreSubstitution> newSubstitutions) {
+        substitutions.clear();
+        newSubstitutions.forEach(substitution -> {
+            substitution.setScore(this);
+            substitutions.add(substitution);
         });
     }
 }

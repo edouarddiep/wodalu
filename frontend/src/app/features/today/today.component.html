@@ -3,7 +3,7 @@
     <h1>Aujourd'hui</h1>
     <nav class="today__nav">
       <button type="button" class="today__nav-button" (click)="previousDay()" aria-label="Jour précédent">‹</button>
-      <span class="today__date">{{ selectedDate() }}</span>
+      <span class="today__date">{{ formatDisplayDate(selectedDate()) }}</span>
       <button type="button" class="today__nav-button" (click)="nextDay()" aria-label="Jour suivant">›</button>
     </nav>
   </header>

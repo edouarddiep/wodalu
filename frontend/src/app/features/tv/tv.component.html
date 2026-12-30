@@ -2,7 +2,7 @@
   <div class="tv">
     <header class="tv__header">
       <h1>{{ boxName() }}</h1>
-      <span class="tv__date">{{ today }}</span>
+      <span class="tv__date">{{ formatDisplayDate(today) }}</span>
     </header>
 
     @if (vm.loading) {
