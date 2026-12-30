@@ -23,6 +23,11 @@ public class BoxSettingsController {
         return BoxSettingsDto.from(load());
     }
 
+    @GetMapping("/api/public/box-theme")
+    public BoxThemeDto theme() {
+        return BoxThemeDto.from(load());
+    }
+
     @PutMapping("/api/box-settings")
     @PreAuthorize("hasRole('ADMIN')")
     public BoxSettingsDto update(@Valid @RequestBody BoxSettingsDto dto) {
@@ -31,6 +36,7 @@ public class BoxSettingsController {
         settings.setTimezone(dto.timezone());
         settings.setBookingOpenDays(dto.bookingOpenDays());
         settings.setCancellationHours(dto.cancellationHours());
+        settings.setAccentColor(dto.accentColor());
         return BoxSettingsDto.from(boxSettingsRepository.save(settings));
     }
 

@@ -23,6 +23,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
       },
       {
+        path: 'blocked-members',
+        loadChildren: () =>
+          import('./features/blocked-members/blocked-members.routes').then((m) => m.BLOCKED_MEMBERS_ROUTES),
+      },
+      {
         path: 'coach/day-editor',
         canActivate: [roleGuard(['ADMIN', 'COACH'])],
         loadChildren: () =>
@@ -41,6 +46,17 @@ export const routes: Routes = [
           import('./features/coach/planning-admin/planning-admin.routes').then((m) => m.PLANNING_ADMIN_ROUTES),
       },
       {
+        path: 'coach/members',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () => import('./features/coach/members/members.routes').then((m) => m.MEMBERS_ROUTES),
+      },
+      {
+        path: 'coach/box-settings',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadChildren: () =>
+          import('./features/coach/box-settings/box-settings.routes').then((m) => m.BOX_SETTINGS_ROUTES),
+      },
+      {
         path: 'quick-add',
         loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
       },
@@ -50,6 +66,11 @@ export const routes: Routes = [
   {
     path: 'register',
     loadChildren: () => import('./features/auth/register/register.routes').then((m) => m.REGISTER_ROUTES),
+  },
+  {
+    path: 'tv',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/tv/tv.routes').then((m) => m.TV_ROUTES),
   },
   { path: '**', redirectTo: '' },
 ];

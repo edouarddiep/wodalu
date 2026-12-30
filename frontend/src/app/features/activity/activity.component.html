@@ -2,7 +2,70 @@
   <h1>Activité</h1>
 </header>
 
-<app-empty-state
-  title="Aucune activité récente"
-  message="Les scores, PRs et réactions de la box apparaîtront ici."
-/>
+@if (loading()) {
+  <p class="activity__status">Chargement…</p>
+} @else if (error()) {
+  <app-empty-state title="Impossible de charger le fil" message="Vérifie ta connexion et réessaie." />
+} @else if (entries().length === 0) {
+  <app-empty-state
+    title="Aucune activité récente"
+    message="Les scores, PRs et réactions de la box apparaîtront ici."
+  />
+} @else {
+  @for (entry of entries(); track entry.score.id) {
+    <article class="feed-entry">
+      <header class="feed-entry__header">
+        <span class="feed-entry__name">{{ entry.score.userDisplayName }}</span>
+        <span class="feed-entry__level">{{ entry.score.level }}</span>
+        @if (currentUser() && entry.score.userId !== currentUser()?.id) {
+          <button type="button" class="feed-entry__block" (click)="blockAuthor(entry)">Bloquer</button>
+        }
+      </header>
+
+      <p class="feed-entry__summary">
+        <strong>{{ entry.label }}</strong>
+        — {{ formatValue(entry.score, entry.scoreType) }}
+        @if (entry.score.personalRecord) {
+          <span class="feed-entry__pr">Imua ! Nouveau record</span>
+        }
+      </p>
+
+      @if (entry.score.note) {
+        <p class="feed-entry__note">{{ entry.score.note }}</p>
+      }
+
+      <div class="feed-entry__actions">
+        <button type="button" class="feed-entry__like" [class.feed-entry__like--active]="entry.likedByMe" (click)="toggleLike(entry)">
+          {{ entry.likedByMe ? '♥' : '♡' }} {{ entry.likeCount }}
+        </button>
+        <button type="button" class="feed-entry__comment-toggle" (click)="toggleComments(entry)">
+          {{ entry.commentCount }} commentaire{{ entry.commentCount > 1 ? 's' : '' }}
+        </button>
+      </div>
+
+      @if (expandedScoreId() === entry.score.id) {
+        <div class="feed-entry__comments">
+          @for (comment of commentsByScore()[entry.score.id] ?? []; track comment.id) {
+            <div class="comment">
+              <span class="comment__author">{{ comment.authorDisplayName }}</span>
+              <span class="comment__text">{{ comment.text }}</span>
+              @if (canDeleteComment(comment)) {
+                <button type="button" class="comment__delete" (click)="deleteComment(comment)">supprimer</button>
+              }
+            </div>
+          }
+
+          <div class="comment-form">
+            <input
+              type="text"
+              placeholder="Répondre…"
+              [ngModel]="newCommentText()"
+              (ngModelChange)="newCommentText.set($event)"
+            />
+            <button type="button" class="button-secondary" (click)="submitComment(entry)">Envoyer</button>
+          </div>
+        </div>
+      }
+    </article>
+  }
+}

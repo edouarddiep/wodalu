@@ -1,0 +1,45 @@
+<header class="page-header">
+  <h1>Réglages de la box</h1>
+</header>
+
+@if (loading()) {
+  <p class="editor-message">Chargement…</p>
+}
+@if (message(); as msg) {
+  <p class="editor-message editor-message--success">{{ msg }}</p>
+}
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+<form [formGroup]="form" class="settings-form">
+  <div class="form-field">
+    <label for="name">Nom de la box</label>
+    <input id="name" type="text" formControlName="name" />
+  </div>
+
+  <div class="form-field">
+    <label for="timezone">Fuseau horaire</label>
+    <input id="timezone" type="text" formControlName="timezone" placeholder="Europe/Zurich" />
+  </div>
+
+  <div class="form-field">
+    <label for="bookingOpenDays">Réservations ouvertes (jours à l'avance)</label>
+    <input id="bookingOpenDays" type="number" min="0" formControlName="bookingOpenDays" />
+  </div>
+
+  <div class="form-field">
+    <label for="cancellationHours">Délai d'annulation (heures avant le créneau)</label>
+    <input id="cancellationHours" type="number" min="0" formControlName="cancellationHours" />
+  </div>
+
+  <div class="form-field">
+    <label for="accentColor">Couleur d'accent</label>
+    <div class="color-row">
+      <input id="accentColor" type="color" formControlName="accentColor" />
+      <span>{{ form.value.accentColor }}</span>
+    </div>
+  </div>
+
+  <button type="button" class="button-primary" [disabled]="form.invalid" (click)="save()">Enregistrer</button>
+</form>

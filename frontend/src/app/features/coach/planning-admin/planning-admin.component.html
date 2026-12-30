@@ -77,15 +77,40 @@
     <button type="button" class="button-secondary" (click)="loadSlots()">Afficher</button>
   </form>
 
+  <label class="enroll-picker">
+    Adhérent à inscrire
+    <select (change)="selectedMemberId.set(+$any($event.target).value)">
+      <option [value]="null">—</option>
+      @for (member of members(); track member.id) {
+        <option [value]="member.id">{{ member.displayName }}</option>
+      }
+    </select>
+  </label>
+
   @for (slot of slots(); track slot.id) {
     <article class="slot-row" [class.slot-row--cancelled]="slot.cancelled">
-      <span>{{ slot.date }} {{ slot.startTime.slice(0, 5) }}</span>
-      <span>{{ slot.title }}</span>
-      <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
-      @if (!slot.cancelled) {
-        <button type="button" class="button-secondary" (click)="cancelSlot(slot)">Annuler</button>
-      } @else {
-        <span>Annulé</span>
+      <div class="slot-row__main">
+        <span>{{ slot.date }} {{ slot.startTime.slice(0, 5) }}</span>
+        <span>{{ slot.title }}</span>
+        <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
+        @if (!slot.cancelled) {
+          <button type="button" class="button-secondary" (click)="enrollSelectedMember(slot)">Inscrire</button>
+          <button type="button" class="button-secondary" (click)="cancelSlot(slot)">Annuler</button>
+        } @else {
+          <span>Annulé</span>
+        }
+      </div>
+      @if (slot.attendees.length > 0) {
+        <ul class="slot-row__attendees">
+          @for (attendee of slot.attendees; track attendee.userId) {
+            <li>
+              {{ attendee.displayName }}
+              <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId)">
+                retirer
+              </button>
+            </li>
+          }
+        </ul>
       }
     </article>
   }

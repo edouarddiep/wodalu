@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+.members-search {
+  width: 100%;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0 var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.members-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.member-row--inactive {
+  opacity: 0.5;
+}
+
+.member-row__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.member-row__name {
+  font-weight: 600;
+}
+
+.member-row__email {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-row__role {
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}

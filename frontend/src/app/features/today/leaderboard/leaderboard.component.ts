@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { ScoreType } from '../../../core/catalogue/catalogue.model';
+import { formatScoreValue } from '../../../core/score/score-format.util';
 import { LeaderboardEntry } from '../../../core/score/score.model';
 import { ScoreService } from '../../../core/score/score.service';
 
@@ -26,31 +27,6 @@ export class LeaderboardComponent {
   );
 
   protected formatValue(entry: LeaderboardEntry): string {
-    const score = entry.score;
-    switch (this.scoreType()) {
-      case 'FOR_TIME':
-        if (score.capped) {
-          return `${score.reps ?? 0} reps (non fini)`;
-        }
-        return formatDuration(score.timeSeconds ?? 0);
-      case 'AMRAP':
-        return `${score.rounds ?? 0} tours + ${score.reps ?? 0} reps`;
-      case 'LOAD':
-        return `${score.loadKg ?? '-'} kg`;
-      case 'REPS':
-      case 'CALORIES':
-        return `${score.reps ?? 0}`;
-      default:
-        return '';
-    }
+    return formatScoreValue(entry.score, this.scoreType());
   }
-}
-
-function formatDuration(totalSeconds: number): string {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const paddedMinutes = minutes.toString().padStart(2, '0');
-  const paddedSeconds = seconds.toString().padStart(2, '0');
-  return hours > 0 ? `${hours}:${paddedMinutes}:${paddedSeconds}` : `${minutes}:${paddedSeconds}`;
 }

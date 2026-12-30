@@ -24,6 +24,9 @@ public class BoxSettings {
     @Column(name = "cancellation_hours", nullable = false)
     private int cancellationHours;
 
+    @Column(name = "accent_color", nullable = false, length = 7)
+    private String accentColor;
+
     protected BoxSettings() {
     }
 
@@ -61,5 +64,13 @@ public class BoxSettings {
 
     public void setCancellationHours(int cancellationHours) {
         this.cancellationHours = cancellationHours;
+    }
+
+    public String getAccentColor() {
+        return accentColor;
+    }
+
+    public void setAccentColor(String accentColor) {
+        this.accentColor = accentColor;
     }
 }

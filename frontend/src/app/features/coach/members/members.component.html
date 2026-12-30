@@ -1,0 +1,32 @@
+<header class="page-header">
+  <h1>Membres</h1>
+</header>
+
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+<input
+  class="members-search"
+  type="text"
+  placeholder="Rechercher un membre…"
+  [ngModel]="search()"
+  (ngModelChange)="search.set($event)"
+/>
+
+<ul class="members-list">
+  @for (member of filteredMembers(); track member.id) {
+    <li class="member-row" [class.member-row--inactive]="!member.active">
+      <div class="member-row__info">
+        <span class="member-row__name">{{ member.displayName }}</span>
+        <span class="member-row__email">{{ member.email }}</span>
+      </div>
+      <span class="member-row__role">{{ member.role }}</span>
+      @if (member.role !== 'ADMIN') {
+        <button type="button" class="button-secondary" (click)="toggleActive(member)">
+          {{ member.active ? 'Désactiver' : 'Activer' }}
+        </button>
+      }
+    </li>
+  }
+</ul>

@@ -13,7 +13,14 @@
     <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
     <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
     <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
+    <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>
   }
+  @if (user.role === 'ADMIN') {
+    <a class="button-secondary coach-link" routerLink="/coach/box-settings">Réglages de la box</a>
+  }
+
+  <a class="button-secondary coach-link" routerLink="/blocked-members">Comptes bloqués</a>
+  <a class="button-secondary coach-link" routerLink="/tv">Mode TV</a>
 }
 
 <app-empty-state title="Aucun record pour le moment" message="Tes PRs et benchmarks apparaîtront ici." />

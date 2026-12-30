@@ -1,0 +1,39 @@
+@if (vm(); as vm) {
+  <div class="tv">
+    <header class="tv__header">
+      <h1>{{ boxName() }}</h1>
+      <span class="tv__date">{{ today }}</span>
+    </header>
+
+    @if (vm.loading) {
+      <p class="tv__status">Chargement…</p>
+    } @else if (vm.error || !vm.day) {
+      <p class="tv__status">Impossible de charger le programme</p>
+    } @else if (vm.day.blocks.length === 0) {
+      <p class="tv__status">Aucun WOD publié pour aujourd'hui</p>
+    } @else {
+      <div class="tv__grid">
+        @for (block of vm.day.blocks; track block.id) {
+          <section class="tv-block">
+            <h2>{{ block.title }}</h2>
+            @if (block.description) {
+              <p class="tv-block__description">{{ block.description }}</p>
+            }
+
+            @if (block.scoreType !== 'NONE') {
+              <ol class="tv-leaderboard">
+                @for (entry of topEntries(block); track entry.score.id) {
+                  <li>
+                    <span class="tv-leaderboard__rank">{{ entry.rank }}</span>
+                    <span class="tv-leaderboard__name">{{ entry.score.userDisplayName }}</span>
+                    <span class="tv-leaderboard__value">{{ formatValue(entry.score, block.scoreType) }}</span>
+                  </li>
+                }
+              </ol>
+            }
+          </section>
+        }
+      </div>
+    }
+  </div>
+}

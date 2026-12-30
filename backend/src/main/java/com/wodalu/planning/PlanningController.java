@@ -78,4 +78,16 @@ public class PlanningController {
     public void cancelBooking(@PathVariable Long id, Authentication authentication) {
         planningService.cancelBooking(id, Long.valueOf(authentication.getName()));
     }
+
+    @PostMapping("/{id}/book-member/{userId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public BookingDto bookMember(@PathVariable Long id, @PathVariable Long userId) {
+        return planningService.book(id, userId);
+    }
+
+    @DeleteMapping("/{id}/book-member/{userId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public void cancelMemberBooking(@PathVariable Long id, @PathVariable Long userId) {
+        planningService.cancelBooking(id, userId);
+    }
 }

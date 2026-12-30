@@ -9,6 +9,7 @@ import com.wodalu.score.dto.SaveBenchmarkScoreRequest;
 import com.wodalu.score.dto.SaveScoreRequest;
 import com.wodalu.score.dto.ScoreDto;
 import com.wodalu.user.AppUser;
+import com.wodalu.user.MemberBlockRepository;
 import com.wodalu.user.Sex;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ScoreService {
@@ -30,15 +33,17 @@ public class ScoreService {
     private final SortValueCalculator sortValueCalculator;
     private final LiftRecordService liftRecordService;
     private final SuggestedLoadService suggestedLoadService;
+    private final MemberBlockRepository memberBlockRepository;
 
     public ScoreService(ScoreRepository scoreRepository, BlockRepository blockRepository,
                          SortValueCalculator sortValueCalculator, LiftRecordService liftRecordService,
-                         SuggestedLoadService suggestedLoadService) {
+                         SuggestedLoadService suggestedLoadService, MemberBlockRepository memberBlockRepository) {
         this.scoreRepository = scoreRepository;
         this.blockRepository = blockRepository;
         this.sortValueCalculator = sortValueCalculator;
         this.liftRecordService = liftRecordService;
         this.suggestedLoadService = suggestedLoadService;
+        this.memberBlockRepository = memberBlockRepository;
     }
 
     @Transactional
@@ -145,7 +150,12 @@ public class ScoreService {
     }
 
     private List<LeaderboardEntryDto> rankAndFilter(List<Score> scores, Sex sexFilter, AppUser currentUser) {
+        Set<Long> blockedUserIds = memberBlockRepository.findAllByBlocker_Id(currentUser.getId()).stream()
+                .map(memberBlock -> memberBlock.getBlocked().getId())
+                .collect(Collectors.toSet());
+
         List<Score> ranked = scores.stream()
+                .filter(score -> !blockedUserIds.contains(score.getUser().getId()))
                 .sorted(Comparator.<Score>comparingInt(s -> LEVEL_RANK.get(s.getLevel()))
                         .thenComparing(Score::getSortValue, Comparator.reverseOrder()))
                 .toList();

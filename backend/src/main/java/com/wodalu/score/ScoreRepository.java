@@ -1,14 +1,21 @@
 package com.wodalu.score;
 
 import com.wodalu.user.AppUser;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface ScoreRepository extends JpaRepository<Score, Long> {
+
+    Page<Score> findAllByOrderByIdDesc(Pageable pageable);
+
+    Page<Score> findAllByUser_IdNotInOrderByIdDesc(Collection<Long> blockedUserIds, Pageable pageable);
 
     Optional<Score> findByBlockIdAndUser(Long blockId, AppUser user);
 

@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
+import { Member } from '../../../core/user/member.model';
+import { MemberService } from '../../../core/user/member.service';
 
 const DAYS = [
   { value: 1, label: 'Lundi' },
@@ -25,11 +27,14 @@ const DAYS = [
 export class PlanningAdminComponent {
   private readonly fb = inject(FormBuilder);
   private readonly planningService = inject(PlanningService);
+  private readonly memberService = inject(MemberService);
 
   protected readonly days = DAYS;
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly slots = signal<Slot[]>([]);
+  protected readonly members = signal<Member[]>([]);
+  protected readonly selectedMemberId = signal<number | null>(null);
 
   protected readonly templates: FormArray = this.fb.array([]);
   protected readonly newTemplate: FormGroup = this.buildTemplateGroup();
@@ -55,6 +60,7 @@ export class PlanningAdminComponent {
   constructor() {
     this.loadTemplates();
     this.loadSlots();
+    this.memberService.list().subscribe((members) => this.members.set(members));
   }
 
   protected templateGroupAt(index: number): FormGroup {
@@ -153,6 +159,29 @@ export class PlanningAdminComponent {
 
   protected cancelSlot(slot: Slot): void {
     this.planningService.cancelSlot(slot.id).subscribe({
+      next: () => this.loadSlots(),
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected enrollSelectedMember(slot: Slot): void {
+    const memberId = this.selectedMemberId();
+    if (!memberId) {
+      return;
+    }
+    this.errorMessage.set(null);
+    this.planningService.bookMember(slot.id, memberId).subscribe({
+      next: () => {
+        this.message.set('Adhérent inscrit.');
+        this.loadSlots();
+      },
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected removeAttendee(slot: Slot, userId: number): void {
+    this.errorMessage.set(null);
+    this.planningService.cancelMemberBooking(slot.id, userId).subscribe({
       next: () => this.loadSlots(),
       error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
     });
