@@ -1,6 +1,7 @@
 services:
   app:
     build: .
+    image: wodalu-app:latest
     restart: unless-stopped
     mem_limit: 700m
     ports:

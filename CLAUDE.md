@@ -208,6 +208,17 @@ PostgreSQL + l'application + Caddy ensemble ; d'où la séparation :
   `docker compose -f docker-compose.db.yml up --build -d` (VM base) ou
   `docker compose -f docker-compose.app.yml up --build -d` (VM app). Pas de CI/CD pour
   l'instant (pas indispensable à ce stade).
+- `wodalu-app-vps` (1 Go RAM, x86_64) est trop faible pour un premier build Angular+Maven à
+  froid (plusieurs dizaines de minutes, cache BuildKit vide). Solution de repli en cas de
+  build qui traîne : construire l'image en local (même architecture x86_64) avec
+  `docker build -t wodalu-app:latest .`, la transférer avec
+  `docker save wodalu-app:latest | gzip | ssh ... "docker load"`, puis lancer
+  `docker compose -f docker-compose.app.yml up -d` sur la VM — le champ `image:` du service
+  fait que Compose réutilise l'image déjà chargée au lieu de la reconstruire. Une fois le
+  cache BuildKit réchauffé sur la VM, les builds incrémentaux suivants sont rapides et
+  peuvent à nouveau se faire directement dessus.
+- Swap ajouté sur `wodalu-app-vps` (2 Go, fichier `/swapfile`) : sans lui, le build à froid
+  sature la RAM et peut faire planter la VM (observé en pratique).
 - Ports exposés publiquement : seulement 80/443 (Caddy, sur `wodalu-app-vps`) et 22 (SSH,
   sur les deux VM), via les security lists OCI **et** le pare-feu local (`iptables`,
   préconfiguré par Oracle pour ne laisser passer que SSH — à ouvrir explicitement pour
