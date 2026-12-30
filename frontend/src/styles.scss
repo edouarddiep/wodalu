@@ -7,6 +7,8 @@
   --color-sand-100: #f3ead6;
   --color-coral-500: #ef7a5b;
   --color-coral-600: #e05f3f;
+  --color-koa-blue-500: #0065ad;
+  --color-koa-blue-700: #02518c;
 
   --color-bg: var(--color-sand-050);
   --color-surface: #ffffff;
@@ -165,10 +167,26 @@ input {
   }
 }
 
+.auth-page__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.auth-page__mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
 .auth-page__title {
   margin: 0;
-  font-size: 2rem;
+  font-size: 1.8rem;
   color: var(--color-primary);
+}
+
+.auth-page__dot {
+  color: var(--color-koa-blue-500);
 }
 
 .auth-page__subtitle {

@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  padding-bottom: var(--space-6);
+}
+
+.planning__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planning__back {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.planning__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.planning__nav-button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.2rem;
+}
+
+.planning__week {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.planning__status {
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.planning-day {
+  padding: 0 var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.planning-day__date {
+  font-size: 0.9rem;
+  margin: 0 0 var(--space-2);
+}
+
+.planning-day__empty {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.slot {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  background: var(--color-bg);
+}
+
+.slot--cancelled {
+  opacity: 0.6;
+}
+
+.slot__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+
+  h3 {
+    margin: 0;
+    flex: 1;
+  }
+}
+
+.slot__time {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.slot__capacity {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.slot__cancelled-badge {
+  color: var(--color-danger);
+  font-size: 0.85rem;
+}
+
+.slot__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.slot__my-status {
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.slot__roster-toggle {
+  margin-top: var(--space-2);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.slot__roster {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}

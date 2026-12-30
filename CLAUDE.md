@@ -3,11 +3,17 @@
 Application mobile (iOS/Android) et web pour **un** coach et les membres de **sa** box de
 cross-training. Dimensionnement : ~200 comptes, ~30 utilisateurs simultanés.
 
-- Nom affiché : **Wodalu** — sous-titre store : « WOD, scores et réservations »
-- Identifiant d'application : `com.wodalu.app` (à confirmer avant le lot 7)
+- Nom affiché (App Store / Play Store) : **Wodalu** — sous-titre store : « WOD, scores et
+  réservations ». Identifiant d'application : `com.wodalu.app` (à confirmer avant le lot 7).
+- Identité visuelle dans l'app : **« KŌA · Wodalu »**, avec le logo de la box réelle du
+  owner (KŌA, assets `frontend/public/brand/`). Le nom public reste Wodalu ; KŌA est
+  l'identité visuelle choisie par le owner pour sa propre box.
 - UI entièrement en français. Création originale : aucun emprunt de code, nom, texte ou
-  visuel à une application existante. Le terme « CrossFit » n'apparaît ni dans le nom, ni
-  dans l'identifiant, ni dans les visuels.
+  visuel à une application ou une box **autre que celle du owner**. Le terme « CrossFit »
+  n'apparaît **jamais** dans le nom, l'identifiant, ni les visuels (y compris dans les
+  assets de marque : le logo source contenait « CROSSFIT », il a été recadré pour ne
+  garder que le symbole K et le mot « KŌA » avant intégration — marque déposée CrossFit
+  Inc., risque réel même pour une box affiliée).
 
 L'identité (nom, identifiant, sous-titre) est centralisée dans une seule configuration par
 plateforme : `backend/src/main/resources/application.yml` (`wodalu.app.*`),
@@ -138,10 +144,21 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
   contraste AA, thèmes sombre et clair.
 - Timer calculé sur l'horloge (`Date.now()`), jamais sur un compteur de ticks.
 
+### Navigation
+3 onglets en bas : **Accueil** (`/planning`, réservations du membre — écran par défaut),
+**Scores** (`/scores`, fil d'activité/scores/commentaires, ex-« Activité »), **Profil**
+(`/profile`). Le WOD du jour (`/today`) et le navigateur de créneaux (`/planning/browse`,
+réservation d'un nouveau créneau) ne sont plus des onglets : on y accède depuis Accueil
+(« Voir la séance » sur une réservation, « + Nouvelle réservation »).
+
 ### Design
-Hawaï sobre et contemporain : bleu océan profond, sable clair, corail en accent. Une vague
-montante comme fil conducteur (logo, courbe de progression). Pas de motifs tribaux, de tiki
-ni de symboles sacrés. Typographie système, grands chiffres.
+Hawaï sobre et contemporain : encre marine foncée (texte, boutons, navigation active),
+sable clair, corail en accent (couleur de box configurable par le owner, lot 6). Boutons peu
+arrondis (8px), poids de police modéré — sobriété plutôt que couleurs vives partout. Le bleu
+KŌA (`--color-koa-blue-500/700`) n'est utilisé que pour des moments de marque ciblés (carte
+de réservation, badge « Confirmé »), jamais comme couleur dominante de l'app. Une vague
+montante comme fil conducteur (courbe de progression). Pas de motifs tribaux, de tiki ni de
+symboles sacrés. Typographie système, grands chiffres.
 Message de record : « Imua ! Nouveau record ».
 
 ## Rôles

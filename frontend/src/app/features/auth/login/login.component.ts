@@ -32,7 +32,7 @@ export class LoginComponent {
     this.submitting.set(true);
     this.errorMessage.set(null);
     this.authService.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/today']),
+      next: () => this.router.navigate(['/planning']),
       error: (error: unknown) => {
         this.submitting.set(false);
         this.errorMessage.set(toErrorMessage(error));

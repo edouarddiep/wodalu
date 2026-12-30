@@ -5,19 +5,23 @@ import com.wodalu.planning.BookingStatus;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public record MyBookingDto(
         Long bookingId,
         Long slotId,
         LocalDate date,
         LocalTime startTime,
+        int durationMinutes,
         String title,
+        int capacity,
         BookingStatus status,
-        Integer waitlistRank) {
+        Integer waitlistRank,
+        List<AttendeeDto> attendees) {
 
-    public static MyBookingDto from(Booking booking) {
+    public static MyBookingDto from(Booking booking, List<AttendeeDto> attendees) {
         return new MyBookingDto(booking.getId(), booking.getSlot().getId(), booking.getSlot().getDate(),
-                booking.getSlot().getStartTime(), booking.getSlot().getTitle(), booking.getStatus(),
-                booking.getWaitlistRank());
+                booking.getSlot().getStartTime(), booking.getSlot().getDurationMinutes(), booking.getSlot().getTitle(),
+                booking.getSlot().getCapacity(), booking.getStatus(), booking.getWaitlistRank(), attendees);
     }
 }

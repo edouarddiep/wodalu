@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { formatDisplayDate } from '../../core/common/date-format.util';
 import { ProgramService } from '../../core/program/program.service';
@@ -25,8 +26,11 @@ const LOADING_VM: TodayViewModel = { loading: true, day: null, error: false };
 })
 export class TodayComponent {
   private readonly programService = inject(ProgramService);
+  private readonly route = inject(ActivatedRoute);
 
-  protected readonly selectedDate = signal(toIsoDate(new Date()));
+  protected readonly selectedDate = signal(
+    this.route.snapshot.queryParamMap.get('date') ?? toIsoDate(new Date()),
+  );
   protected readonly formatDisplayDate = formatDisplayDate;
 
   protected readonly vm = toSignal(

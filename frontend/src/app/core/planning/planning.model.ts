@@ -32,9 +32,12 @@ export interface MyBooking {
   slotId: number;
   date: string;
   startTime: string;
+  durationMinutes: number;
   title: string;
+  capacity: number;
   status: BookingStatus;
   waitlistRank: number | null;
+  attendees: Attendee[];
 }
 
 export interface ClassTemplate {

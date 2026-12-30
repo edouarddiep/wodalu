@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
+import { initialsOf } from '../../common/initials.util';
 
 interface TabLink {
   path: string;
   label: string;
+  icon: 'calendar' | 'chart' | 'person';
 }
 
 @Component({
@@ -15,10 +18,14 @@ interface TabLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {
+  private readonly authService = inject(AuthService);
+
+  protected readonly currentUser = this.authService.currentUser;
+  protected readonly initialsOf = initialsOf;
+
   protected readonly tabs: TabLink[] = [
-    { path: 'today', label: 'Aujourd’hui' },
-    { path: 'planning', label: 'Planning' },
-    { path: 'activity', label: 'Activité' },
-    { path: 'profile', label: 'Profil' },
+    { path: 'planning', label: 'Accueil', icon: 'calendar' },
+    { path: 'scores', label: 'Scores', icon: 'chart' },
+    { path: 'profile', label: 'Profil', icon: 'person' },
   ];
 }

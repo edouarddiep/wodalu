@@ -194,7 +194,7 @@ export class QuickAddComponent {
   }
 
   protected close(): void {
-    this.router.navigate(['/today']);
+    this.router.navigate(['/planning']);
   }
 }
 

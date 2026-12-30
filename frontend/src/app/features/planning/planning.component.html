@@ -1,83 +1,66 @@
-@if (vm(); as vm) {
-  <header class="page-header planning__header">
-    <h1>Planning</h1>
-    <nav class="planning__nav">
-      <button type="button" class="planning__nav-button" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
-      <span class="planning__week">Semaine du {{ formatDisplayDate(weekStart()) }}</span>
-      <button type="button" class="planning__nav-button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
-    </nav>
-  </header>
+<header class="page-header">
+  <h1>Mes réservations</h1>
+</header>
 
-  @if (actionError(); as error) {
-    <p class="form-error">{{ error }}</p>
-  }
+<section class="promo-card">
+  <span class="promo-card__eyebrow">{{ boxName() }}</span>
+  <h2 class="promo-card__title">Réserve ton prochain WOD</h2>
+  <a class="promo-card__cta" routerLink="/planning/browse">
+    <span class="promo-card__cta-icon">+</span>
+    Nouvelle réservation
+  </a>
+</section>
 
-  @if (vm.loading) {
-    <p class="planning__status">Chargement…</p>
-  } @else if (vm.error) {
-    <app-empty-state title="Impossible de charger le planning" message="Vérifie ta connexion et réessaie." />
-  } @else {
-    @for (day of vm.days; track day.date) {
-      <section class="planning-day">
-        <h2 class="planning-day__date">{{ formatDisplayDate(day.date) }}</h2>
+<div class="upcoming-header">
+  <h2>À venir</h2>
+  <span class="upcoming-header__count">{{ bookings().length }} réservation{{ bookings().length > 1 ? 's' : '' }}</span>
+</div>
 
-        @if (day.slots.length === 0) {
-          <p class="planning-day__empty">Aucun créneau</p>
-        } @else {
-          @for (slot of day.slots; track slot.id) {
-            <article class="slot" [class.slot--cancelled]="slot.cancelled">
-              <header class="slot__header">
-                <span class="slot__time">{{ slot.startTime.slice(0, 5) }}</span>
-                <h3 class="slot__title">{{ slot.title }}</h3>
-                <span class="slot__capacity">{{ slot.bookedCount }}/{{ slot.capacity }}</span>
-              </header>
+@if (loading()) {
+  <p class="planning__status">Chargement…</p>
+} @else if (error()) {
+  <app-empty-state title="Impossible de charger tes réservations" message="Vérifie ta connexion et réessaie." />
+} @else if (bookings().length === 0) {
+  <app-empty-state
+    title="Aucune réservation à venir"
+    message="Réserve ton prochain WOD pour le voir apparaître ici."
+  />
+} @else {
+  @for (booking of bookings(); track booking.bookingId) {
+    <article class="booking-card">
+      <div class="booking-card__main">
+        <div class="booking-card__date">
+          <span class="booking-card__day">{{ dayNumber(booking.date) }}</span>
+          <span class="booking-card__month">{{ monthAbbreviation(booking.date) }}</span>
+        </div>
+        <div class="booking-card__info">
+          <h3>{{ booking.title }}</h3>
+          <p>{{ dayLabel(booking) }} · {{ timeRange(booking) }}</p>
+        </div>
+        <span class="booking-card__status" [class.booking-card__status--waitlisted]="booking.status === 'WAITLISTED'">
+          {{ statusLabel(booking) }}
+        </span>
+      </div>
 
-              @if (slot.cancelled) {
-                <p class="slot__cancelled-badge">Créneau annulé</p>
-              } @else if (isPast(slot)) {
-                <div class="slot__actions">
-                  @if (slot.myStatus === 'BOOKED') {
-                    <span class="slot__my-status">Vous étiez inscrit·e</span>
-                  } @else if (slot.myStatus === 'WAITLISTED') {
-                    <span class="slot__my-status">Vous étiez en liste d'attente</span>
-                  } @else {
-                    <span class="planning-day__empty">Créneau passé</span>
-                  }
-                </div>
-              } @else {
-                <div class="slot__actions">
-                  @if (slot.myStatus === 'BOOKED') {
-                    <span class="slot__my-status">Vous êtes inscrit·e</span>
-                    <button type="button" class="button-secondary" (click)="cancel(slot)">Se désinscrire</button>
-                  } @else if (slot.myStatus === 'WAITLISTED') {
-                    <span class="slot__my-status">Liste d'attente — position {{ slot.myWaitlistRank }}</span>
-                    <button type="button" class="button-secondary" (click)="cancel(slot)">Se désinscrire</button>
-                  } @else if (slot.bookedCount >= slot.capacity) {
-                    <button type="button" class="button-secondary" (click)="reserve(slot)">
-                      Rejoindre la liste d'attente ({{ slot.waitlistCount }})
-                    </button>
-                  } @else {
-                    <button type="button" class="button-primary" (click)="reserve(slot)">Réserver</button>
-                  }
-                </div>
-              }
-
-              @if (slot.attendees.length > 0) {
-                <button type="button" class="slot__roster-toggle" (click)="toggleRoster(slot.id)">
-                  {{ expandedSlotId() === slot.id ? 'Masquer les inscrits' : 'Voir les inscrits' }}
-                </button>
-                @if (expandedSlotId() === slot.id) {
-                  <ul class="slot__roster">
-                    @for (attendee of slot.attendees; track attendee.userId) {
-                      <li>{{ attendee.displayName }}</li>
-                    }
-                  </ul>
-                }
-              }
-            </article>
+      <div class="booking-card__footer">
+        <div class="booking-card__avatars">
+          @for (attendee of booking.attendees.slice(0, 3); track attendee.userId) {
+            <span class="booking-card__avatar">{{ initialsOf(attendee.displayName) }}</span>
           }
-        }
-      </section>
-    }
+          <span class="booking-card__count">{{ booking.attendees.length }} inscrit{{ booking.attendees.length > 1 ? 's' : '' }}</span>
+        </div>
+        <a class="booking-card__link" [routerLink]="['/today']" [queryParams]="{ date: booking.date }">
+          Voir la séance ›
+        </a>
+      </div>
+    </article>
   }
 }
+
+<a class="score-banner" routerLink="/quick-add">
+  <div>
+    <p class="score-banner__title">Entraînement terminé ?</p>
+    <p class="score-banner__subtitle">Enregistre ton score du jour.</p>
+  </div>
+  <span class="score-banner__arrow">→</span>
+</a>

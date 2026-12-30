@@ -8,14 +8,14 @@ export const routes: Routes = [
     loadComponent: () => import('./core/layout/shell/shell.component').then((m) => m.ShellComponent),
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'today' },
+      { path: '', pathMatch: 'full', redirectTo: 'planning' },
       { path: 'today', loadChildren: () => import('./features/today/today.routes').then((m) => m.TODAY_ROUTES) },
       {
         path: 'planning',
         loadChildren: () => import('./features/planning/planning.routes').then((m) => m.PLANNING_ROUTES),
       },
       {
-        path: 'activity',
+        path: 'scores',
         loadChildren: () => import('./features/activity/activity.routes').then((m) => m.ACTIVITY_ROUTES),
       },
       {

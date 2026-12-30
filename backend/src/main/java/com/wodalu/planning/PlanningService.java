@@ -145,9 +145,17 @@ public class PlanningService {
 
     @Transactional(readOnly = true)
     public List<MyBookingDto> myBookings(Long userId) {
-        return bookingRepository.findAllByUser_IdAndStatusNotOrderByCreatedAtDesc(userId, BookingStatus.CANCELLED)
-                .stream()
-                .map(MyBookingDto::from)
+        List<Booking> bookings = bookingRepository
+                .findAllByUser_IdAndStatusNotOrderByCreatedAtDesc(userId, BookingStatus.CANCELLED);
+        List<Long> slotIds = bookings.stream().map(booking -> booking.getSlot().getId()).distinct().toList();
+        Map<Long, List<AttendeeDto>> attendeesBySlot = bookingRepository
+                .findAllBySlot_IdInAndStatusNot(slotIds, BookingStatus.CANCELLED).stream()
+                .filter(booking -> booking.getStatus() == BookingStatus.BOOKED)
+                .collect(Collectors.groupingBy(booking -> booking.getSlot().getId(),
+                        Collectors.mapping(AttendeeDto::from, Collectors.toList())));
+        return bookings.stream()
+                .map(booking -> MyBookingDto.from(booking,
+                        attendeesBySlot.getOrDefault(booking.getSlot().getId(), List.of())))
                 .toList();
     }
 

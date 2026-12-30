@@ -11,6 +11,6 @@ export function roleGuard(allowedRoles: Role[]): CanActivateFn {
     if (role && allowedRoles.includes(role)) {
       return true;
     }
-    return router.createUrlTree(['/today']);
+    return router.createUrlTree(['/planning']);
   };
 }
