@@ -1,0 +1,189 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PlanningService } from '../../../core/planning/planning.service';
+import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
+
+const DAYS = [
+  { value: 1, label: 'Lundi' },
+  { value: 2, label: 'Mardi' },
+  { value: 3, label: 'Mercredi' },
+  { value: 4, label: 'Jeudi' },
+  { value: 5, label: 'Vendredi' },
+  { value: 6, label: 'Samedi' },
+  { value: 7, label: 'Dimanche' },
+];
+
+@Component({
+  selector: 'app-planning-admin',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './planning-admin.component.html',
+  styleUrl: './planning-admin.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PlanningAdminComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly planningService = inject(PlanningService);
+
+  protected readonly days = DAYS;
+  protected readonly message = signal<string | null>(null);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly slots = signal<Slot[]>([]);
+
+  protected readonly templates: FormArray = this.fb.array([]);
+  protected readonly newTemplate: FormGroup = this.buildTemplateGroup();
+
+  protected readonly generateForm: FormGroup = this.fb.group({
+    from: [toIsoDate(new Date()), Validators.required],
+    to: [toIsoDate(addDays(new Date(), 6)), Validators.required],
+  });
+
+  protected readonly slotsRangeForm: FormGroup = this.fb.group({
+    from: [toIsoDate(new Date()), Validators.required],
+    to: [toIsoDate(addDays(new Date(), 6)), Validators.required],
+  });
+
+  protected readonly newSlot: FormGroup = this.fb.group({
+    date: [toIsoDate(new Date()), Validators.required],
+    startTime: ['18:00', Validators.required],
+    durationMinutes: [60, Validators.required],
+    capacity: [12, Validators.required],
+    title: ['', Validators.required],
+  });
+
+  constructor() {
+    this.loadTemplates();
+    this.loadSlots();
+  }
+
+  protected templateGroupAt(index: number): FormGroup {
+    return this.templates.at(index) as FormGroup;
+  }
+
+  protected loadTemplates(): void {
+    this.planningService.listTemplates().subscribe((templates) => {
+      this.templates.clear();
+      templates.forEach((template) => this.templates.push(this.buildTemplateGroup(template)));
+    });
+  }
+
+  protected saveTemplate(index: number): void {
+    const group = this.templateGroupAt(index);
+    const raw = group.getRawValue();
+    const request = {
+      dayOfWeek: Number(raw.dayOfWeek),
+      startTime: raw.startTime,
+      durationMinutes: Number(raw.durationMinutes),
+      capacity: Number(raw.capacity),
+      title: raw.title,
+      active: raw.active,
+    };
+    const id = group.getRawValue().id as number | null;
+    const result$ = id ? this.planningService.updateTemplate(id, request) : this.planningService.createTemplate(request);
+    result$.subscribe({
+      next: () => {
+        this.message.set('Modèle enregistré.');
+        this.loadTemplates();
+      },
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected deleteTemplate(index: number): void {
+    const id = this.templateGroupAt(index).getRawValue().id as number | null;
+    if (!id) {
+      this.templates.removeAt(index);
+      return;
+    }
+    this.planningService.deleteTemplate(id).subscribe({
+      next: () => this.loadTemplates(),
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected addTemplate(): void {
+    const raw = this.newTemplate.getRawValue();
+    this.planningService
+      .createTemplate({
+        dayOfWeek: Number(raw.dayOfWeek),
+        startTime: raw.startTime,
+        durationMinutes: Number(raw.durationMinutes),
+        capacity: Number(raw.capacity),
+        title: raw.title,
+        active: true,
+      })
+      .subscribe({
+        next: () => {
+          this.message.set('Modèle ajouté.');
+          this.newTemplate.reset({ dayOfWeek: 1, startTime: '18:00', durationMinutes: 60, capacity: 12, title: '' });
+          this.loadTemplates();
+        },
+        error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      });
+  }
+
+  protected generate(): void {
+    const raw = this.generateForm.getRawValue();
+    this.planningService.generate(raw.from, raw.to).subscribe({
+      next: (created) => {
+        this.message.set(`${created.length} créneau(x) généré(s).`);
+        this.loadSlots();
+      },
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected loadSlots(): void {
+    const raw = this.slotsRangeForm.getRawValue();
+    this.planningService.listSlots(raw.from, raw.to).subscribe((slots) => this.slots.set(slots));
+  }
+
+  protected createSlot(): void {
+    const raw = this.newSlot.getRawValue();
+    this.planningService.createSlot(raw).subscribe({
+      next: () => {
+        this.message.set('Créneau créé.');
+        this.newSlot.patchValue({ title: '' });
+        this.loadSlots();
+      },
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected cancelSlot(slot: Slot): void {
+    this.planningService.cancelSlot(slot.id).subscribe({
+      next: () => this.loadSlots(),
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  private buildTemplateGroup(template?: ClassTemplate): FormGroup {
+    return this.fb.group({
+      id: [template?.id ?? null],
+      dayOfWeek: [template?.dayOfWeek ?? 1, Validators.required],
+      startTime: [template?.startTime?.slice(0, 5) ?? '18:00', Validators.required],
+      durationMinutes: [template?.durationMinutes ?? 60, Validators.required],
+      capacity: [template?.capacity ?? 12, Validators.required],
+      title: [template?.title ?? '', Validators.required],
+      active: [template?.active ?? true],
+    });
+  }
+}
+
+function toIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function addDays(date: Date, offset: number): Date {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + offset);
+  return copy;
+}
+
+function toErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error?.detail) {
+    return error.error.detail;
+  }
+  return 'Une erreur est survenue';
+}

@@ -35,6 +35,12 @@ export const routes: Routes = [
           import('./features/coach/pdf-import/pdf-import.routes').then((m) => m.PDF_IMPORT_ROUTES),
       },
       {
+        path: 'coach/planning-admin',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () =>
+          import('./features/coach/planning-admin/planning-admin.routes').then((m) => m.PLANNING_ADMIN_ROUTES),
+      },
+      {
         path: 'quick-add',
         loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
       },

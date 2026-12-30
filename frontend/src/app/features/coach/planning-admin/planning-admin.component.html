@@ -1,0 +1,103 @@
+<header class="page-header">
+  <h1>Planning — réglages</h1>
+</header>
+
+@if (message(); as msg) {
+  <p class="editor-message editor-message--success">{{ msg }}</p>
+}
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+<section class="admin-section">
+  <h2>Modèles récurrents</h2>
+
+  @for (group of templates.controls; track group; let i = $index) {
+    <form [formGroup]="$any(group)" class="template-row">
+      <select formControlName="dayOfWeek">
+        @for (day of days; track day.value) {
+          <option [value]="day.value">{{ day.label }}</option>
+        }
+      </select>
+      <input type="time" formControlName="startTime" />
+      <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
+      <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
+      <input type="text" formControlName="title" placeholder="Titre" />
+      <label class="template-row__active">
+        <input type="checkbox" formControlName="active" />
+        Actif
+      </label>
+      <button type="button" class="button-secondary" (click)="saveTemplate(i)">Enregistrer</button>
+      <button type="button" class="button-secondary" (click)="deleteTemplate(i)">Supprimer</button>
+    </form>
+  }
+
+  <form [formGroup]="newTemplate" class="template-row">
+    <select formControlName="dayOfWeek">
+      @for (day of days; track day.value) {
+        <option [value]="day.value">{{ day.label }}</option>
+      }
+    </select>
+    <input type="time" formControlName="startTime" />
+    <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
+    <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
+    <input type="text" formControlName="title" placeholder="Titre" />
+    <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
+      Ajouter un modèle
+    </button>
+  </form>
+</section>
+
+<section class="admin-section">
+  <h2>Générer les créneaux</h2>
+  <form [formGroup]="generateForm" class="range-row">
+    <label>
+      Du
+      <input type="date" formControlName="from" />
+    </label>
+    <label>
+      Au
+      <input type="date" formControlName="to" />
+    </label>
+    <button type="button" class="button-primary" (click)="generate()">Générer</button>
+  </form>
+</section>
+
+<section class="admin-section">
+  <h2>Créneaux</h2>
+  <form [formGroup]="slotsRangeForm" class="range-row">
+    <label>
+      Du
+      <input type="date" formControlName="from" />
+    </label>
+    <label>
+      Au
+      <input type="date" formControlName="to" />
+    </label>
+    <button type="button" class="button-secondary" (click)="loadSlots()">Afficher</button>
+  </form>
+
+  @for (slot of slots(); track slot.id) {
+    <article class="slot-row" [class.slot-row--cancelled]="slot.cancelled">
+      <span>{{ slot.date }} {{ slot.startTime.slice(0, 5) }}</span>
+      <span>{{ slot.title }}</span>
+      <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
+      @if (!slot.cancelled) {
+        <button type="button" class="button-secondary" (click)="cancelSlot(slot)">Annuler</button>
+      } @else {
+        <span>Annulé</span>
+      }
+    </article>
+  }
+
+  <form [formGroup]="newSlot" class="template-row">
+    <input type="date" formControlName="date" />
+    <input type="time" formControlName="startTime" />
+    <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
+    <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
+    <input type="text" formControlName="title" placeholder="Titre" />
+    <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
+      Créer un créneau unique
+    </button>
+  </form>
+</section>

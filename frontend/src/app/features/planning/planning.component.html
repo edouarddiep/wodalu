@@ -1,8 +1,83 @@
-<header class="page-header">
-  <h1>Planning</h1>
-</header>
+@if (vm(); as vm) {
+  <header class="page-header planning__header">
+    <h1>Planning</h1>
+    <nav class="planning__nav">
+      <button type="button" class="planning__nav-button" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
+      <span class="planning__week">Semaine du {{ weekStart() }}</span>
+      <button type="button" class="planning__nav-button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
+    </nav>
+  </header>
 
-<app-empty-state
-  title="Aucun créneau à afficher"
-  message="La semaine apparaîtra ici dès que le coach aura généré le planning."
-/>
+  @if (actionError(); as error) {
+    <p class="form-error">{{ error }}</p>
+  }
+
+  @if (vm.loading) {
+    <p class="planning__status">Chargement…</p>
+  } @else if (vm.error) {
+    <app-empty-state title="Impossible de charger le planning" message="Vérifie ta connexion et réessaie." />
+  } @else {
+    @for (day of vm.days; track day.date) {
+      <section class="planning-day">
+        <h2 class="planning-day__date">{{ day.date }}</h2>
+
+        @if (day.slots.length === 0) {
+          <p class="planning-day__empty">Aucun créneau</p>
+        } @else {
+          @for (slot of day.slots; track slot.id) {
+            <article class="slot" [class.slot--cancelled]="slot.cancelled">
+              <header class="slot__header">
+                <span class="slot__time">{{ slot.startTime.slice(0, 5) }}</span>
+                <h3 class="slot__title">{{ slot.title }}</h3>
+                <span class="slot__capacity">{{ slot.bookedCount }}/{{ slot.capacity }}</span>
+              </header>
+
+              @if (slot.cancelled) {
+                <p class="slot__cancelled-badge">Créneau annulé</p>
+              } @else if (isPast(slot)) {
+                <div class="slot__actions">
+                  @if (slot.myStatus === 'BOOKED') {
+                    <span class="slot__my-status">Vous étiez inscrit·e</span>
+                  } @else if (slot.myStatus === 'WAITLISTED') {
+                    <span class="slot__my-status">Vous étiez en liste d'attente</span>
+                  } @else {
+                    <span class="planning-day__empty">Créneau passé</span>
+                  }
+                </div>
+              } @else {
+                <div class="slot__actions">
+                  @if (slot.myStatus === 'BOOKED') {
+                    <span class="slot__my-status">Vous êtes inscrit·e</span>
+                    <button type="button" class="button-secondary" (click)="cancel(slot)">Se désinscrire</button>
+                  } @else if (slot.myStatus === 'WAITLISTED') {
+                    <span class="slot__my-status">Liste d'attente — position {{ slot.myWaitlistRank }}</span>
+                    <button type="button" class="button-secondary" (click)="cancel(slot)">Se désinscrire</button>
+                  } @else if (slot.bookedCount >= slot.capacity) {
+                    <button type="button" class="button-secondary" (click)="reserve(slot)">
+                      Rejoindre la liste d'attente ({{ slot.waitlistCount }})
+                    </button>
+                  } @else {
+                    <button type="button" class="button-primary" (click)="reserve(slot)">Réserver</button>
+                  }
+                </div>
+              }
+
+              @if (slot.attendees.length > 0) {
+                <button type="button" class="slot__roster-toggle" (click)="toggleRoster(slot.id)">
+                  {{ expandedSlotId() === slot.id ? 'Masquer les inscrits' : 'Voir les inscrits' }}
+                </button>
+                @if (expandedSlotId() === slot.id) {
+                  <ul class="slot__roster">
+                    @for (attendee of slot.attendees; track attendee.userId) {
+                      <li>{{ attendee.displayName }}</li>
+                    }
+                  </ul>
+                }
+              }
+            </article>
+          }
+        }
+      </section>
+    }
+  }
+}
