@@ -1,8 +1,28 @@
-<header class="page-header">
-  <h1>Aujourd’hui</h1>
-</header>
+@if (vm(); as vm) {
+  <header class="page-header today__header">
+    <h1>Aujourd'hui</h1>
+    <nav class="today__nav">
+      <button type="button" class="today__nav-button" (click)="previousDay()" aria-label="Jour précédent">‹</button>
+      <span class="today__date">{{ selectedDate() }}</span>
+      <button type="button" class="today__nav-button" (click)="nextDay()" aria-label="Jour suivant">›</button>
+    </nav>
+  </header>
 
-<app-empty-state
-  title="Aucun WOD publié pour le moment"
-  message="La programmation du jour apparaîtra ici dès que le coach l’aura publiée."
-/>
+  @if (vm.loading) {
+    <p class="today__status">Chargement…</p>
+  } @else if (vm.error) {
+    <app-empty-state title="Impossible de charger le programme" message="Vérifie ta connexion et réessaie." />
+  } @else if (!vm.day?.blocks?.length) {
+    <app-empty-state
+      title="Aucun WOD publié pour le moment"
+      message="La programmation du jour apparaîtra ici dès que le coach l'aura publiée."
+    />
+  } @else {
+    @if (vm.day?.coachNote) {
+      <p class="today__coach-note">{{ vm.day?.coachNote }}</p>
+    }
+    @for (block of vm.day?.blocks; track block.id) {
+      <app-block [block]="block" />
+    }
+  }
+}

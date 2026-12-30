@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { roleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,12 @@ export const routes: Routes = [
       {
         path: 'profile',
         loadChildren: () => import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+      },
+      {
+        path: 'coach/day-editor',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () =>
+          import('./features/coach/day-editor/day-editor.routes').then((m) => m.DAY_EDITOR_ROUTES),
       },
     ],
   },

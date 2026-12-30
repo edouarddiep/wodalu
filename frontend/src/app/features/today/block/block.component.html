@@ -1,0 +1,47 @@
+<article class="block">
+  <header class="block__header">
+    <span class="block__type">{{ typeLabel }}</span>
+    <h2 class="block__title">{{ block().title }}</h2>
+  </header>
+
+  @if (block().description) {
+    <p class="block__description">{{ block().description }}</p>
+  }
+
+  <ul class="block__items">
+    @for (item of block().items; track item.id) {
+      <li class="block__item">
+        <span class="block__item-name">{{ item.movementName ?? item.complexName }}</span>
+        @if (item.reps) {
+          <span class="block__item-reps">{{ item.reps }} reps</span>
+        }
+        @if (item.rxLoadM || item.rxLoadF) {
+          <span class="block__item-load">Rx {{ item.rxLoadM }}/{{ item.rxLoadF }} kg</span>
+        }
+        @if (item.note) {
+          <span class="block__item-note">{{ item.note }}</span>
+        }
+        @if (item.prescribedSets.length) {
+          <ul class="block__sets">
+            @for (set of item.prescribedSets; track set.setNumber) {
+              <li>
+                Série {{ set.setNumber }} : {{ set.reps }} reps
+                @if (set.percent1rm) {
+                  à {{ set.percent1rm }} % du 1RM
+                }
+              </li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (block().format !== 'FREE') {
+    @if (!showTimer()) {
+      <button type="button" class="button-secondary" (click)="toggleTimer()">Afficher le timer</button>
+    } @else {
+      <app-timer [config]="timerConfig" />
+    }
+  }
+</article>

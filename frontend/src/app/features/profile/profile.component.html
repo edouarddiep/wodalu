@@ -8,6 +8,10 @@
     <p class="identity-card__email">{{ user.email }}</p>
     <p class="identity-card__role">{{ user.role }}</p>
   </section>
+
+  @if (user.role === 'ADMIN' || user.role === 'COACH') {
+    <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
+  }
 }
 
 <app-empty-state title="Aucun record pour le moment" message="Tes PRs et benchmarks apparaîtront ici." />

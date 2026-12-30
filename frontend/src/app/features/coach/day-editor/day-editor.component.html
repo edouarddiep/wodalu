@@ -1,0 +1,138 @@
+<header class="page-header">
+  <h1>Éditeur de semaine</h1>
+</header>
+
+<div class="editor-toolbar">
+  <label>
+    Jour
+    <input type="date" [value]="date()" (change)="onDateChange($any($event.target).value)" />
+  </label>
+  @if (dayStatus(); as status) {
+    <span class="editor-status">{{ status === 'PUBLISHED' ? 'Publié' : 'Brouillon' }}</span>
+  }
+</div>
+
+@if (loading()) {
+  <p class="editor-message">Chargement…</p>
+}
+@if (message(); as msg) {
+  <p class="editor-message editor-message--success">{{ msg }}</p>
+}
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+<form [formGroup]="form">
+  <div class="form-field">
+    <label for="coachNote">Note du coach</label>
+    <input id="coachNote" type="text" formControlName="coachNote" />
+  </div>
+
+  <div formArrayName="blocks" class="blocks">
+    @for (block of blocks.controls; track block; let blockIndex = $index) {
+      <fieldset [formGroupName]="blockIndex" class="block-editor">
+        <div class="block-editor__row">
+          <select formControlName="type">
+            @for (type of blockTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+          <input type="text" formControlName="title" placeholder="Titre du bloc" />
+          <button type="button" class="button-secondary" (click)="removeBlock(blockIndex)">Supprimer le bloc</button>
+        </div>
+
+        <textarea formControlName="description" placeholder="Description (optionnel)"></textarea>
+
+        <div class="block-editor__row">
+          <select formControlName="format">
+            @for (format of blockFormats; track format) {
+              <option [value]="format">{{ format }}</option>
+            }
+          </select>
+          <select formControlName="scoreType">
+            @for (type of scoreTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+          <select formControlName="benchmarkId">
+            <option [value]="null">— Benchmark —</option>
+            @for (b of benchmarks(); track b.id) {
+              <option [value]="b.id">{{ b.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="block-editor__row">
+          <label>Intervalle (s) <input type="number" formControlName="intervalSeconds" /></label>
+          <label>Tours <input type="number" formControlName="rounds" /></label>
+          <label>Travail (s) <input type="number" formControlName="workSeconds" /></label>
+          <label>Repos (s) <input type="number" formControlName="restSeconds" /></label>
+          <label>Temps limite (s) <input type="number" formControlName="timeCapSeconds" /></label>
+        </div>
+
+        <div [formArrayName]="'items'" class="items">
+          @for (item of itemsOf(block).controls; track item; let itemIndex = $index) {
+            <div [formGroupName]="itemIndex" class="item-editor">
+              <div class="item-editor__row">
+                <select formControlName="targetType">
+                  <option value="movement">Mouvement</option>
+                  <option value="complex">Complexe</option>
+                </select>
+                @if (item.get('targetType')?.value === 'movement') {
+                  <select formControlName="movementId">
+                    <option [value]="null">—</option>
+                    @for (m of movements(); track m.id) {
+                      <option [value]="m.id">{{ m.name }}</option>
+                    }
+                  </select>
+                } @else {
+                  <select formControlName="complexId">
+                    <option [value]="null">—</option>
+                    @for (c of complexes(); track c.id) {
+                      <option [value]="c.id">{{ c.name }}</option>
+                    }
+                  </select>
+                }
+                <input type="number" formControlName="reps" placeholder="Reps" />
+                <button type="button" class="button-secondary" (click)="removeItem(block, itemIndex)">×</button>
+              </div>
+              <div class="item-editor__row">
+                <input type="number" formControlName="rxLoadM" placeholder="Rx H (kg)" />
+                <input type="number" formControlName="rxLoadF" placeholder="Rx F (kg)" />
+                <input type="text" formControlName="note" placeholder="Note" />
+              </div>
+
+              <div [formArrayName]="'prescribedSets'" class="sets">
+                @for (set of setsOf(item).controls; track set; let setIndex = $index) {
+                  <div [formGroupName]="setIndex" class="set-editor">
+                    <input type="number" formControlName="setNumber" placeholder="Série #" />
+                    <input type="number" formControlName="reps" placeholder="Reps" />
+                    <input type="number" formControlName="percent1rm" placeholder="% 1RM" />
+                    <button type="button" class="button-secondary" (click)="removeSet(item, setIndex)">×</button>
+                  </div>
+                }
+                <button type="button" class="button-secondary" (click)="addSet(item)">+ série</button>
+              </div>
+            </div>
+          }
+          <button type="button" class="button-secondary" (click)="addItem(block)">+ item</button>
+        </div>
+      </fieldset>
+    }
+  </div>
+
+  <button type="button" class="button-secondary" (click)="addBlock()">+ bloc</button>
+</form>
+
+<div class="editor-actions">
+  <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer</button>
+  <button type="button" class="button-secondary" [disabled]="saving()" (click)="publish()">Publier</button>
+</div>
+
+<div class="editor-toolbar">
+  <label>
+    Dupliquer vers
+    <input type="date" (change)="duplicateTargetDate.set($any($event.target).value)" />
+  </label>
+  <button type="button" class="button-secondary" (click)="duplicate()">Dupliquer</button>
+</div>

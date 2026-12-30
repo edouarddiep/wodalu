@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  padding-bottom: var(--space-6);
+}
+
+form {
+  padding: 0 var(--space-4);
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.editor-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.editor-message {
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.editor-message--success {
+  color: var(--color-primary);
+}
+
+.block-editor {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.block-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+
+  select,
+  input {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 0 var(--space-2);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    gap: var(--space-1);
+  }
+}
+
+textarea {
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.item-editor {
+  border-top: 1px dashed var(--color-border);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.item-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+
+  select,
+  input {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 0 var(--space-2);
+  }
+}
+
+.sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-left: var(--space-3);
+}
+
+.set-editor {
+  display: flex;
+  gap: var(--space-2);
+
+  input {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    width: 90px;
+  }
+}
+
+.editor-actions {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}

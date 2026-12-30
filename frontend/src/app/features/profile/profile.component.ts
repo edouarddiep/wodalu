@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [EmptyStateComponent],
+  imports: [EmptyStateComponent, RouterLink],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,46 @@
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { Block } from '../../../core/program/program.model';
+import { TimerComponent } from '../../../core/timer/timer.component';
+import { TimerConfig } from '../../../core/timer/timer.model';
+
+const BLOCK_TYPE_LABELS: Record<Block['type'], string> = {
+  WARMUP: 'Échauffement',
+  STRENGTH: 'Force',
+  SKILL: 'Technique',
+  METCON: 'Metcon',
+  ACCESSORY: 'Accessoire',
+};
+
+@Component({
+  selector: 'app-block',
+  standalone: true,
+  imports: [TimerComponent],
+  templateUrl: './block.component.html',
+  styleUrl: './block.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BlockComponent {
+  readonly block = input.required<Block>();
+
+  protected readonly showTimer = signal(false);
+
+  protected get typeLabel(): string {
+    return BLOCK_TYPE_LABELS[this.block().type];
+  }
+
+  protected get timerConfig(): TimerConfig {
+    const block = this.block();
+    return {
+      format: block.format,
+      timeCapSeconds: block.timeCapSeconds,
+      intervalSeconds: block.intervalSeconds,
+      rounds: block.rounds,
+      workSeconds: block.workSeconds,
+      restSeconds: block.restSeconds,
+    };
+  }
+
+  protected toggleTimer(): void {
+    this.showTimer.update((value) => !value);
+  }
+}

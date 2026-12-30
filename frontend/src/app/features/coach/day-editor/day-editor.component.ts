@@ -1,0 +1,241 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CatalogueService } from '../../../core/catalogue/catalogue.service';
+import { Benchmark, Complex, Movement } from '../../../core/catalogue/catalogue.model';
+import { ProgramService } from '../../../core/program/program.service';
+import { BlockFormat, BlockType, ProgramDay } from '../../../core/program/program.model';
+
+const BLOCK_TYPES: BlockType[] = ['WARMUP', 'STRENGTH', 'SKILL', 'METCON', 'ACCESSORY'];
+const BLOCK_FORMATS: BlockFormat[] = ['FREE', 'FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
+const SCORE_TYPES = ['FOR_TIME', 'AMRAP', 'LOAD', 'REPS', 'CALORIES', 'NONE'] as const;
+
+@Component({
+  selector: 'app-day-editor',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './day-editor.component.html',
+  styleUrl: './day-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DayEditorComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly programService = inject(ProgramService);
+  private readonly catalogueService = inject(CatalogueService);
+
+  protected readonly blockTypes = BLOCK_TYPES;
+  protected readonly blockFormats = BLOCK_FORMATS;
+  protected readonly scoreTypes = SCORE_TYPES;
+
+  protected readonly movements = signal<Movement[]>([]);
+  protected readonly complexes = signal<Complex[]>([]);
+  protected readonly benchmarks = signal<Benchmark[]>([]);
+
+  protected readonly date = signal(new Date().toISOString().slice(0, 10));
+  protected readonly duplicateTargetDate = signal('');
+  protected readonly dayStatus = signal<ProgramDay['status']>(null);
+  protected readonly loading = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly message = signal<string | null>(null);
+  protected readonly errorMessage = signal<string | null>(null);
+
+  protected readonly form: FormGroup = this.fb.group({
+    coachNote: [''],
+    blocks: this.fb.array([]),
+  });
+
+  constructor() {
+    this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
+    this.catalogueService.listComplexes().subscribe((page) => this.complexes.set(page.content));
+    this.catalogueService.listBenchmarks().subscribe((page) => this.benchmarks.set(page.content));
+    this.loadDay();
+  }
+
+  protected get blocks(): FormArray {
+    return this.form.get('blocks') as FormArray;
+  }
+
+  protected itemsOf(block: FormGroup): FormArray {
+    return block.get('items') as FormArray;
+  }
+
+  protected setsOf(item: FormGroup): FormArray {
+    return item.get('prescribedSets') as FormArray;
+  }
+
+  protected onDateChange(value: string): void {
+    this.date.set(value);
+    this.loadDay();
+  }
+
+  protected loadDay(): void {
+    this.loading.set(true);
+    this.message.set(null);
+    this.errorMessage.set(null);
+    this.programService.getDay(this.date()).subscribe({
+      next: (day) => {
+        this.loading.set(false);
+        this.dayStatus.set(day.status);
+        this.blocks.clear();
+        day.blocks.forEach((block) => this.blocks.push(this.buildBlockGroup(block)));
+        this.form.patchValue({ coachNote: day.coachNote ?? '' });
+      },
+      error: () => {
+        this.loading.set(false);
+        this.errorMessage.set('Impossible de charger ce jour');
+      },
+    });
+  }
+
+  protected addBlock(): void {
+    this.blocks.push(this.buildBlockGroup());
+  }
+
+  protected removeBlock(index: number): void {
+    this.blocks.removeAt(index);
+  }
+
+  protected addItem(block: FormGroup): void {
+    this.itemsOf(block).push(this.buildItemGroup());
+  }
+
+  protected removeItem(block: FormGroup, index: number): void {
+    this.itemsOf(block).removeAt(index);
+  }
+
+  protected addSet(item: FormGroup): void {
+    const sets = this.setsOf(item);
+    sets.push(this.buildSetGroup(sets.length + 1));
+  }
+
+  protected removeSet(item: FormGroup, index: number): void {
+    this.setsOf(item).removeAt(index);
+  }
+
+  protected save(): void {
+    this.saving.set(true);
+    this.message.set(null);
+    this.errorMessage.set(null);
+    const payload = this.buildPayload();
+    this.programService.save(this.date(), payload).subscribe({
+      next: (day) => {
+        this.saving.set(false);
+        this.dayStatus.set(day.status);
+        this.message.set('Enregistré.');
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.errorMessage.set(toErrorMessage(error));
+      },
+    });
+  }
+
+  protected publish(): void {
+    this.saving.set(true);
+    this.programService.publish(this.date()).subscribe({
+      next: (day) => {
+        this.saving.set(false);
+        this.dayStatus.set(day.status);
+        this.message.set('Publié.');
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.errorMessage.set(toErrorMessage(error));
+      },
+    });
+  }
+
+  protected duplicate(): void {
+    if (!this.duplicateTargetDate()) {
+      return;
+    }
+    this.saving.set(true);
+    this.programService.duplicateDay(this.date(), this.duplicateTargetDate()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.message.set(`Dupliqué vers le ${this.duplicateTargetDate()}.`);
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.errorMessage.set(toErrorMessage(error));
+      },
+    });
+  }
+
+  private buildBlockGroup(block?: ProgramDay['blocks'][number]): FormGroup {
+    const group = this.fb.group({
+      type: [block?.type ?? 'METCON', Validators.required],
+      title: [block?.title ?? '', Validators.required],
+      description: [block?.description ?? ''],
+      format: [block?.format ?? 'FOR_TIME', Validators.required],
+      intervalSeconds: [block?.intervalSeconds ?? null],
+      rounds: [block?.rounds ?? null],
+      workSeconds: [block?.workSeconds ?? null],
+      restSeconds: [block?.restSeconds ?? null],
+      scoreType: [block?.scoreType ?? 'FOR_TIME', Validators.required],
+      timeCapSeconds: [block?.timeCapSeconds ?? null],
+      benchmarkId: [block?.benchmarkId ?? null],
+      items: this.fb.array((block?.items ?? []).map((item) => this.buildItemGroup(item))),
+    });
+    return group;
+  }
+
+  private buildItemGroup(item?: ProgramDay['blocks'][number]['items'][number]): FormGroup {
+    return this.fb.group({
+      targetType: [item?.complexId ? 'complex' : 'movement'],
+      movementId: [item?.movementId ?? null],
+      complexId: [item?.complexId ?? null],
+      reps: [item?.reps ?? null],
+      note: [item?.note ?? ''],
+      rxLoadM: [item?.rxLoadM ?? null],
+      rxLoadF: [item?.rxLoadF ?? null],
+      prescribedSets: this.fb.array(
+        (item?.prescribedSets ?? []).map((set) => this.buildSetGroup(set.setNumber, set.reps, set.percent1rm)),
+      ),
+    });
+  }
+
+  private buildSetGroup(setNumber: number, reps: number | null = null, percent1rm: number | null = null): FormGroup {
+    return this.fb.group({
+      setNumber: [setNumber, Validators.required],
+      reps: [reps, Validators.required],
+      percent1rm: [percent1rm],
+    });
+  }
+
+  private buildPayload() {
+    const raw = this.form.getRawValue();
+    return {
+      coachNote: raw.coachNote || null,
+      blocks: raw.blocks.map((block: Record<string, unknown>) => ({
+        type: block['type'],
+        title: block['title'],
+        description: block['description'] || null,
+        format: block['format'],
+        intervalSeconds: block['intervalSeconds'] || null,
+        rounds: block['rounds'] || null,
+        workSeconds: block['workSeconds'] || null,
+        restSeconds: block['restSeconds'] || null,
+        scoreType: block['scoreType'],
+        timeCapSeconds: block['timeCapSeconds'] || null,
+        benchmarkId: block['benchmarkId'] || null,
+        items: (block['items'] as Record<string, unknown>[]).map((item) => ({
+          movementId: item['targetType'] === 'movement' ? item['movementId'] || null : null,
+          complexId: item['targetType'] === 'complex' ? item['complexId'] || null : null,
+          reps: item['reps'] || null,
+          note: item['note'] || null,
+          rxLoadM: item['rxLoadM'] || null,
+          rxLoadF: item['rxLoadF'] || null,
+          prescribedSets: item['prescribedSets'],
+        })),
+      })),
+    };
+  }
+}
+
+function toErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error?.detail) {
+    return error.error.detail;
+  }
+  return 'Une erreur est survenue';
+}

@@ -1,0 +1,41 @@
+<div class="timer">
+  @switch (phase()) {
+    @case ('idle') {
+      <button type="button" class="button-primary timer__start" (click)="start()">Démarrer le timer</button>
+    }
+    @case ('countdown') {
+      <p class="timer__countdown">{{ countdownValue() }}</p>
+    }
+    @default {
+      <p class="timer__display" [class.timer__display--rest]="subPhase() === 'rest'">{{ displayLabel() }}</p>
+
+      @if (config().format === 'EMOM' || config().format === 'TABATA') {
+        <p class="timer__round">
+          Tour {{ currentRound() }}@if (config().rounds) { / {{ config().rounds }} }
+          @if (subPhase(); as sub) {
+            — {{ sub === 'work' ? 'Travail' : 'Repos' }}
+          }
+        </p>
+      }
+
+      @if (capped()) {
+        <p class="timer__capped">Temps limite atteint</p>
+      }
+
+      <div class="timer__controls">
+        @if (phase() === 'running') {
+          <button type="button" class="button-secondary" (click)="pause()">Pause</button>
+        }
+        @if (phase() === 'paused') {
+          <button type="button" class="button-primary" (click)="resume()">Reprendre</button>
+        }
+        @if (phase() === 'running' || phase() === 'paused') {
+          <button type="button" class="button-secondary" (click)="stop()">Terminer</button>
+        }
+        @if (phase() === 'finished') {
+          <button type="button" class="button-secondary" (click)="reset()">Recommencer</button>
+        }
+      </div>
+    }
+  }
+</div>
