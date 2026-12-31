@@ -7,17 +7,17 @@
   --color-sand-100: #f3ead6;
   --color-coral-500: #ef7a5b;
   --color-coral-600: #e05f3f;
-  --color-koa-blue-500: #0065ad;
-  --color-koa-blue-700: #02518c;
+  --color-koa-blue-500: #2466a8;
+  --color-koa-blue-700: #174a83;
 
-  --color-bg: var(--color-sand-050);
+  --color-bg: #f4f7fb;
   --color-surface: #ffffff;
   --color-text: var(--color-ocean-950);
   --color-text-muted: #5b6f76;
-  --color-border: #e4dcc9;
-  --color-primary: var(--color-ocean-950);
+  --color-border: #e1e8f2;
+  --color-primary: var(--color-koa-blue-500);
   --color-primary-contrast: #ffffff;
-  --color-accent: var(--color-coral-500);
+  --color-accent: var(--color-koa-blue-500);
   --color-accent-contrast: #ffffff;
   --color-danger: #c6433a;
 
@@ -43,10 +43,10 @@
     --color-text: var(--color-sand-050);
     --color-text-muted: #9fb3ba;
     --color-border: var(--color-ocean-700);
-    --color-primary: var(--color-sand-050);
-    --color-primary-contrast: var(--color-ocean-950);
-    --color-accent: var(--color-coral-500);
-    --color-accent-contrast: var(--color-ocean-950);
+    --color-primary: #4f8fd6;
+    --color-primary-contrast: #ffffff;
+    --color-accent: #4f8fd6;
+    --color-accent-contrast: #ffffff;
     --color-danger: #e37b72;
     color-scheme: dark;
   }
@@ -58,10 +58,10 @@
   --color-text: var(--color-sand-050);
   --color-text-muted: #9fb3ba;
   --color-border: var(--color-ocean-700);
-  --color-primary: var(--color-sand-050);
-  --color-primary-contrast: var(--color-ocean-950);
-  --color-accent: var(--color-coral-500);
-  --color-accent-contrast: var(--color-ocean-950);
+  --color-primary: #4f8fd6;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #4f8fd6;
+  --color-accent-contrast: #ffffff;
   --color-danger: #e37b72;
   color-scheme: dark;
 }
@@ -95,10 +95,10 @@ input {
   justify-content: center;
   min-height: var(--touch-target);
   padding: 0 var(--space-5);
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid transparent;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
   transition: opacity 0.15s ease;

@@ -13,5 +13,6 @@ public record SaveClassTemplateRequest(
         @Min(1) int durationMinutes,
         @Min(1) int capacity,
         @NotBlank String title,
+        String coachName,
         boolean active) {
 }

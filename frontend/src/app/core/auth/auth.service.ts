@@ -63,6 +63,10 @@ export class AuthService {
     sessionStorage.removeItem(REFRESH_TOKEN_KEY);
   }
 
+  setCurrentUser(user: UserSummary): void {
+    this.currentUserSignal.set(user);
+  }
+
   private applySession(response: TokenPairResponse): void {
     this.accessTokenSignal.set(response.accessToken);
     this.currentUserSignal.set(response.user);

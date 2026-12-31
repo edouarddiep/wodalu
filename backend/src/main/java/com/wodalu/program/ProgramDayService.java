@@ -6,6 +6,7 @@ import com.wodalu.movement.Complex;
 import com.wodalu.movement.ComplexRepository;
 import com.wodalu.movement.Movement;
 import com.wodalu.movement.MovementRepository;
+import com.wodalu.program.dto.DayStatusDto;
 import com.wodalu.program.dto.ProgramDayDto;
 import com.wodalu.program.dto.SaveProgramDayRequest;
 import com.wodalu.score.ScoreRepository;
@@ -36,6 +37,20 @@ public class ProgramDayService {
         this.complexRepository = complexRepository;
         this.benchmarkRepository = benchmarkRepository;
         this.scoreRepository = scoreRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<DayStatusDto> weekStatus(LocalDate from, LocalDate to, Long userId) {
+        List<ProgramDay> days = programDayRepository.findAllByDateBetween(from, to);
+        return from.datesUntil(to.plusDays(1))
+                .map(date -> {
+                    ProgramDay day = days.stream().filter(d -> d.getDate().equals(date)).findFirst().orElse(null);
+                    boolean published = day != null && day.getStatus() == ProgramDayStatus.PUBLISHED;
+                    boolean scored = published
+                            && scoreRepository.existsByBlock_ProgramDay_IdAndUser_Id(day.getId(), userId);
+                    return new DayStatusDto(date, published, scored);
+                })
+                .toList();
     }
 
     @Transactional(readOnly = true)

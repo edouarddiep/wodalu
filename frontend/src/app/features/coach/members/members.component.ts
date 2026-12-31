@@ -1,13 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Member } from '../../../core/user/member.model';
 import { MemberService } from '../../../core/user/member.service';
 
 @Component({
   selector: 'app-members',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

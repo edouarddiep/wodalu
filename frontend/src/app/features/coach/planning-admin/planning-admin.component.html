@@ -23,6 +23,7 @@
       <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
       <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
       <input type="text" formControlName="title" placeholder="Titre" />
+      <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
       <label class="template-row__active">
         <input type="checkbox" formControlName="active" />
         Actif
@@ -42,6 +43,7 @@
     <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
     <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
     <input type="text" formControlName="title" placeholder="Titre" />
+    <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
     <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
       Ajouter un modèle
     </button>
@@ -121,6 +123,7 @@
     <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
     <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
     <input type="text" formControlName="title" placeholder="Titre" />
+    <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
     <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
       Créer un créneau unique
     </button>

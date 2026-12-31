@@ -34,4 +34,17 @@ public class MemberService {
         target.setActive(active);
         return MemberDto.from(target);
     }
+
+    @Transactional
+    public UserSummary updateProfile(Long userId, UpdateProfileRequest request) {
+        AppUser user = appUserRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+        if (!user.getEmail().equalsIgnoreCase(request.email()) && appUserRepository.existsByEmail(request.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet e-mail");
+        }
+        user.setDisplayName(request.displayName());
+        user.setEmail(request.email());
+        user.setPhone(request.phone());
+        return UserSummary.from(user);
+    }
 }

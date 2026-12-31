@@ -32,4 +32,8 @@ public interface ScoreRepository extends JpaRepository<Score, Long> {
                                                                    @Param("user") AppUser user);
 
     boolean existsByBlock_ProgramDay_Id(Long programDayId);
+
+    boolean existsByBlock_ProgramDay_IdAndUser_Id(Long programDayId, Long userId);
+
+    List<Score> findAllByUser_IdAndBenchmarkIsNotNullOrderByPerformedOnDesc(Long userId);
 }

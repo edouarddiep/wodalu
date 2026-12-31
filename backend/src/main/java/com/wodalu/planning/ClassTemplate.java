@@ -35,6 +35,9 @@ public class ClassTemplate {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "coach_name")
+    private String coachName;
+
     protected ClassTemplate() {
     }
 
@@ -96,5 +99,13 @@ public class ClassTemplate {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public String getCoachName() {
+        return coachName;
+    }
+
+    public void setCoachName(String coachName) {
+        this.coachName = coachName;
     }
 }

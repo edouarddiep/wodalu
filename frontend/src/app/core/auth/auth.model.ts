@@ -9,6 +9,8 @@ export interface UserSummary {
   role: Role;
   sex: Sex | null;
   unit: Unit;
+  phone: string | null;
+  avatarUrl: string | null;
 }
 
 export interface TokenPairResponse {

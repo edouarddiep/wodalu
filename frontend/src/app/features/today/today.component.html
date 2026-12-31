@@ -1,12 +1,34 @@
+<header class="page-header today__header">
+  <h1>Mes scores</h1>
+</header>
+
+<nav class="today__week-nav">
+  <button type="button" class="today__nav-button" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
+  <span class="today__week-label">{{ weekRangeLabel() }}</span>
+  <button type="button" class="today__nav-button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
+</nav>
+
+<div class="today__strip">
+  @for (day of weekDays(); track day.date) {
+    <button
+      type="button"
+      class="today__strip-day"
+      [class.today__strip-day--selected]="day.date === selectedDate()"
+      [class.today__strip-day--today]="day.date === todayIso"
+      (click)="selectDay(day.date)"
+    >
+      <span class="today__strip-abbr">{{ dayAbbreviation(day.date) }}</span>
+      <span class="today__strip-number">{{ dayNumber(day.date) }}</span>
+      <span class="today__strip-dot" [class.today__strip-dot--scored]="day.status?.scored"
+            [class.today__strip-dot--hidden]="!day.status?.published"></span>
+    </button>
+  }
+</div>
+
 @if (vm(); as vm) {
-  <header class="page-header today__header">
-    <h1>Aujourd'hui</h1>
-    <nav class="today__nav">
-      <button type="button" class="today__nav-button" (click)="previousDay()" aria-label="Jour précédent">‹</button>
-      <span class="today__date">{{ formatDisplayDate(selectedDate()) }}</span>
-      <button type="button" class="today__nav-button" (click)="nextDay()" aria-label="Jour suivant">›</button>
-    </nav>
-  </header>
+  <p class="today__selected-label">
+    {{ selectedDate() === todayIso ? "Aujourd'hui" : '' }}
+  </p>
 
   @if (vm.loading) {
     <p class="today__status">Chargement…</p>

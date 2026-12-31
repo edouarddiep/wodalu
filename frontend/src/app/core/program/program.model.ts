@@ -49,3 +49,9 @@ export interface ProgramDay {
   coachNote: string | null;
   blocks: Block[];
 }
+
+export interface DayStatus {
+  date: string;
+  published: boolean;
+  scored: boolean;
+}

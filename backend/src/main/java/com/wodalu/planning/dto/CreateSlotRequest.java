@@ -12,5 +12,6 @@ public record CreateSlotRequest(
         @NotNull LocalTime startTime,
         @Min(1) int durationMinutes,
         @Min(1) int capacity,
-        @NotBlank String title) {
+        @NotBlank String title,
+        String coachName) {
 }

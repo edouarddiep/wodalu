@@ -20,6 +20,11 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5}
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Zurich}
+      UPLOAD_DIR: /app/uploads
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - wodalu_uploads_data:/app/uploads
 
   caddy:
     image: caddy:2-alpine
@@ -40,3 +45,4 @@ services:
 volumes:
   wodalu_caddy_data:
   wodalu_caddy_config:
+  wodalu_uploads_data:

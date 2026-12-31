@@ -60,6 +60,7 @@ public class PlanningService {
         ClassTemplate template = new ClassTemplate(request.dayOfWeek(), request.startTime(),
                 request.durationMinutes(), request.capacity(), request.title());
         template.setActive(request.active());
+        template.setCoachName(request.coachName());
         return ClassTemplateDto.from(classTemplateRepository.save(template));
     }
 
@@ -73,6 +74,7 @@ public class PlanningService {
         template.setCapacity(request.capacity());
         template.setTitle(request.title());
         template.setActive(request.active());
+        template.setCoachName(request.coachName());
         return ClassTemplateDto.from(template);
     }
 
@@ -110,6 +112,7 @@ public class PlanningService {
         }
         ClassSlot slot = new ClassSlot(request.date(), request.startTime(), request.durationMinutes(),
                 request.capacity(), request.title(), null);
+        slot.setCoachName(request.coachName());
         return toSlotDto(classSlotRepository.save(slot), null);
     }
 
@@ -119,6 +122,7 @@ public class PlanningService {
         slot.setDurationMinutes(request.durationMinutes());
         slot.setCapacity(request.capacity());
         slot.setTitle(request.title());
+        slot.setCoachName(request.coachName());
         return toSlotDto(slot, null);
     }
 
@@ -271,8 +275,14 @@ public class PlanningService {
         List<AttendeeDto> attendees = booked.stream().map(AttendeeDto::from).toList();
 
         return new SlotDto(slot.getId(), slot.getDate(), slot.getStartTime(), slot.getDurationMinutes(),
-                slot.getCapacity(), slot.getTitle(), slot.isCancelled(), booked.size(), waitlisted.size(),
-                mine.map(Booking::getStatus).orElse(null), mine.map(Booking::getWaitlistRank).orElse(null),
-                attendees);
+                slot.getCapacity(), slot.getTitle(), slot.getCoachName(), slot.isCancelled(), booked.size(),
+                waitlisted.size(), mine.map(Booking::getStatus).orElse(null),
+                mine.map(Booking::getWaitlistRank).orElse(null), attendees);
+    }
+
+    @Transactional(readOnly = true)
+    public SlotDto getSlot(Long slotId, Long currentUserId) {
+        ClassSlot slot = getSlotOrThrow(slotId);
+        return toSlotDto(slot, currentUserId);
     }
 }

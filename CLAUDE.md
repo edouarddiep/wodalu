@@ -145,20 +145,24 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 - Timer calculé sur l'horloge (`Date.now()`), jamais sur un compteur de ticks.
 
 ### Navigation
-3 onglets en bas : **Accueil** (`/planning`, réservations du membre — écran par défaut),
-**Scores** (`/scores`, fil d'activité/scores/commentaires, ex-« Activité »), **Profil**
-(`/profile`). Le WOD du jour (`/today`) et le navigateur de créneaux (`/planning/browse`,
-réservation d'un nouveau créneau) ne sont plus des onglets : on y accède depuis Accueil
-(« Voir la séance » sur une réservation, « + Nouvelle réservation »).
+Conforme à la lettre au prototype de référence KŌA (lien fourni par le owner, non répété
+ici). 3 onglets en bas : **Accueil** (`/planning`, réservations du membre — écran par
+défaut), **Scores** (`/scores`, calendrier hebdomadaire lundi-dimanche + WOD du jour
+sélectionné + saisie de score — **pas** un fil social), **Profil** (`/profile`, identité,
+coordonnées privées, abonnement/factures/contact owner, RM, benchmarks). Le navigateur de
+créneaux (`/planning/browse`, réservation d'un nouveau créneau) et le détail d'une séance
+(`/today`) restent des écrans accessibles en profondeur depuis Accueil, pas des onglets.
+Le fil social du lot 6 (likes/commentaires entre membres) reste en base mais n'est plus
+exposé dans la navigation principale : le brief KŌA liste explicitement le « réseau social »
+comme non demandé à ce stade.
 
 ### Design
-Hawaï sobre et contemporain : encre marine foncée (texte, boutons, navigation active),
-sable clair, corail en accent (couleur de box configurable par le owner, lot 6). Boutons peu
-arrondis (8px), poids de police modéré — sobriété plutôt que couleurs vives partout. Le bleu
-KŌA (`--color-koa-blue-500/700`) n'est utilisé que pour des moments de marque ciblés (carte
-de réservation, badge « Confirmé »), jamais comme couleur dominante de l'app. Une vague
-montante comme fil conducteur (courbe de progression). Pas de motifs tribaux, de tiki ni de
-symboles sacrés. Typographie système, grands chiffres.
+Fidèle au prototype KŌA : **bleu dominant** partout (en-têtes, boutons pleins, cartes,
+navigation active), pas seulement en accent. Bleus de référence :
+`--color-koa-blue-500: #2466A8` (principal), `--color-koa-blue-700: #174A83` (profond),
+fond clair `#F4F7FB`, blanc. Surfaces blanches arrondies, hiérarchie claire, grands
+chiffres. Photos de participants et avatars petits et ronds (32-40px). Cartes de benchmarks
+colorées par mouvement/benchmark pour distinguer sans perdre l'identité bleu/blanc.
 Message de record : « Imua ! Nouveau record ».
 
 ## Rôles
@@ -264,7 +268,23 @@ public.
 Pas de commentaire superflu, pas de dépendance ni d'abstraction inutile. Si une option
 n'est pas indispensable, on ne l'ajoute pas.
 
-## Hors périmètre v1
+## Abonnements, facturation et paiement (ajouté 2026-12-31, brief KŌA v2)
 
-Paiements, abonnements, contrôle d'accès, check-in par QR, multi-box, chat, nutrition,
-vidéos, badges, génération de WOD par IA, import CSV.
+Sorti du « hors périmètre » initial — demandé explicitement par le owner. Catalogue figé
+(CHF, tarifs fournis par le owner, ne jamais en inventer) : KOA 01 (1×209), KOA 03
+(3×199 ou 579 en une fois), KOA 06 (6×189 ou 1099), KOA 12 (12×179 ou 2049), KOA Open GYM
+(12×89 ou 999) ; KOA PT12/PT3/PT6 restent « tarif sur demande » (bouton vers la messagerie
+owner), jamais de prix inventé. Montants stockés en centimes (rappen) entiers. Facture =
+entité propre avec copie figée des conditions tarifaires au moment de la commande (une
+évolution du catalogue ne modifie jamais une facture déjà émise). Aucune donnée de carte
+bancaire collectée ni stockée par l'application ; paiement via un prestataire tiers
+(webhooks signés, vérification serveur, idempotence stricte sur commandes/paiements).
+Un abonnement déjà actif n'est jamais écrasé par un nouvel achat : le nouveau contrat est
+programmé après la fin du précédent.
+
+## Hors périmètre (toujours exclu)
+
+Contrôle d'accès, check-in par QR, multi-box, chat entre membres, réseau social affiché
+(le fil du lot 6 reste en base, non exposé en navigation), nutrition, vidéos, badges,
+génération de WOD par IA, import CSV, classement global, liste d'attente de messagerie,
+notifications push, smartwatch, recommandations d'entraînement.

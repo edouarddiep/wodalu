@@ -57,6 +57,7 @@ export class PlanningAdminComponent {
     durationMinutes: [60, Validators.required],
     capacity: [12, Validators.required],
     title: ['', Validators.required],
+    coachName: [''],
   });
 
   constructor() {
@@ -85,6 +86,7 @@ export class PlanningAdminComponent {
       durationMinutes: Number(raw.durationMinutes),
       capacity: Number(raw.capacity),
       title: raw.title,
+      coachName: raw.coachName || null,
       active: raw.active,
     };
     const id = group.getRawValue().id as number | null;
@@ -119,12 +121,20 @@ export class PlanningAdminComponent {
         durationMinutes: Number(raw.durationMinutes),
         capacity: Number(raw.capacity),
         title: raw.title,
+        coachName: raw.coachName || null,
         active: true,
       })
       .subscribe({
         next: () => {
           this.message.set('Modèle ajouté.');
-          this.newTemplate.reset({ dayOfWeek: 1, startTime: '18:00', durationMinutes: 60, capacity: 12, title: '' });
+          this.newTemplate.reset({
+            dayOfWeek: 1,
+            startTime: '18:00',
+            durationMinutes: 60,
+            capacity: 12,
+            title: '',
+            coachName: '',
+          });
           this.loadTemplates();
         },
         error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
@@ -197,6 +207,7 @@ export class PlanningAdminComponent {
       durationMinutes: [template?.durationMinutes ?? 60, Validators.required],
       capacity: [template?.capacity ?? 12, Validators.required],
       title: [template?.title ?? '', Validators.required],
+      coachName: [template?.coachName ?? ''],
       active: [template?.active ?? true],
     });
   }

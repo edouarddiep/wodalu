@@ -4,25 +4,134 @@
 
 @if (currentUser(); as user) {
   <section class="identity-card">
-    <p class="identity-card__name">{{ user.displayName }}</p>
-    <p class="identity-card__email">{{ user.email }}</p>
-    <p class="identity-card__role">{{ user.role }}</p>
+    <div class="identity-card__top">
+      <label class="avatar" [class.avatar--placeholder]="!user.avatarUrl">
+        @if (user.avatarUrl) {
+          <img [src]="user.avatarUrl" [alt]="user.displayName" />
+        } @else {
+          <span>{{ initialsOf(user.displayName) }}</span>
+        }
+        <span class="avatar__edit">Modifier</span>
+        <input type="file" accept="image/jpeg,image/png" (change)="onAvatarSelected($event)" hidden />
+      </label>
+      <div class="identity-card__text">
+        <p class="identity-card__name">{{ user.displayName }}</p>
+        <span class="identity-card__tag">Membre KŌA</span>
+      </div>
+    </div>
+
+    @if (message(); as msg) {
+      <p class="form-message form-message--success">{{ msg }}</p>
+    }
+    @if (errorMessage(); as err) {
+      <p class="form-message form-message--error">{{ err }}</p>
+    }
+
+    @if (!editing()) {
+      <div class="contact-box">
+        <p class="contact-box__title">Coordonnées privées</p>
+        <p class="contact-box__row">{{ user.email }}</p>
+        <p class="contact-box__row">{{ user.phone || 'Aucun numéro renseigné' }}</p>
+      </div>
+      <button type="button" class="button-secondary" (click)="startEdit()">Modifier mon profil</button>
+    } @else {
+      <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveProfile()">
+        <label class="edit-form__field">
+          <span>Nom affiché</span>
+          <input type="text" formControlName="displayName" />
+        </label>
+        <label class="edit-form__field">
+          <span>E-mail</span>
+          <input type="email" formControlName="email" />
+        </label>
+        <label class="edit-form__field">
+          <span>Téléphone</span>
+          <input type="tel" formControlName="phone" placeholder="Optionnel" />
+        </label>
+        <div class="edit-form__actions">
+          <button type="button" class="button-secondary" (click)="cancelEdit()">Annuler</button>
+          <button type="submit" class="button-primary" [disabled]="editForm.invalid || saving()">Enregistrer</button>
+        </div>
+      </form>
+    }
   </section>
 
-  @if (user.role === 'ADMIN' || user.role === 'COACH') {
-    <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
-    <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
-    <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
-    <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>
-  }
-  @if (user.role === 'ADMIN') {
-    <a class="button-secondary coach-link" routerLink="/coach/box-settings">Réglages de la box</a>
+  <section class="placeholder-card">
+    <p class="placeholder-card__title">Mon abonnement</p>
+    @if (subscriptions(); as subs) {
+      @if (subs.current; as sub) {
+        <p class="subscription__plan">{{ sub.planName }}</p>
+        <p class="subscription__meta">Jusqu'au {{ formatDisplayDate(sub.endDate) }} · {{ sub.daysRemaining }} jours restants</p>
+        <div class="subscription__progress">
+          <div class="subscription__progress-bar" [style.width.%]="sub.progressPercent"></div>
+        </div>
+        @if (subs.upcoming.length > 0) {
+          <p class="placeholder-card__hint">Prochain : {{ subs.upcoming[0].planName }} à partir du {{ formatDisplayDate(subs.upcoming[0].startDate) }}</p>
+        }
+      } @else {
+        <p class="placeholder-card__hint">Aucun abonnement actif. Contacte le coach pour souscrire ou renouveler.</p>
+      }
+    }
+  </section>
+
+  <div class="action-row">
+    <button type="button" class="button-secondary" disabled>Mes factures</button>
+    <button type="button" class="button-secondary" disabled>Contacter KŌA</button>
+  </div>
+
+  @if (performance(); as profile) {
+    @if (profile.records.length > 0) {
+      <section class="public-profile__section">
+        <h3>Records personnels · RM</h3>
+        @for (group of profile.records; track group.movementId) {
+          <div class="record-group">
+            <p class="record-group__name">{{ group.movementName }}</p>
+            <div class="record-group__chips">
+              @for (rep of group.reps; track rep.reps) {
+                <span class="record-chip">
+                  <strong>{{ rep.loadKg }} kg</strong>
+                  <small>{{ rep.reps }} RM</small>
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    @if (profile.benchmarks.length > 0) {
+      <section class="public-profile__section">
+        <h3>Benchmarks</h3>
+        <div class="benchmark-grid">
+          @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
+            <div class="benchmark-card" [class]="cardColor(i)">
+              <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
+              <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
+              <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (profile.records.length === 0 && profile.benchmarks.length === 0) {
+      <app-empty-state title="Aucun record pour le moment" message="Tes PRs et benchmarks apparaîtront ici." />
+    }
   }
 
+  @if (user.role === 'ADMIN' || user.role === 'COACH') {
+    <section class="coach-links">
+      <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
+      <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
+      <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
+      <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>
+      @if (user.role === 'ADMIN') {
+        <a class="button-secondary coach-link" routerLink="/coach/box-settings">Réglages de la box</a>
+      }
+    </section>
+  }
   <a class="button-secondary coach-link" routerLink="/blocked-members">Comptes bloqués</a>
   <a class="button-secondary coach-link" routerLink="/tv">Mode TV</a>
 }
-
-<app-empty-state title="Aucun record pour le moment" message="Tes PRs et benchmarks apparaîtront ici." />
 
 <button type="button" class="button-secondary logout-button" (click)="logout()">Se déconnecter</button>

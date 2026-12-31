@@ -13,6 +13,7 @@ public record SlotDto(
         int durationMinutes,
         int capacity,
         String title,
+        String coachName,
         boolean cancelled,
         int bookedCount,
         int waitlistCount,

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs';
-import { formatDisplayDate } from '../../../core/common/date-format.util';
+import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { Slot } from '../../../core/planning/planning.model';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
@@ -32,7 +32,7 @@ const LOADING_VM: PlanningViewModel = { loading: true, error: false, days: [] };
 export class BrowseSlotsComponent {
   private readonly planningService = inject(PlanningService);
 
-  protected readonly weekStart = signal(mondayOf(new Date()));
+  protected readonly weekStart = signal(mondayOf(toIsoDate(new Date())));
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly actionError = signal<string | null>(null);
   protected readonly expandedSlotId = signal<number | null>(null);
@@ -86,23 +86,6 @@ export class BrowseSlotsComponent {
   private refresh(): void {
     this.refreshTick.update((n) => n + 1);
   }
-}
-
-function mondayOf(date: Date): string {
-  const copy = new Date(date);
-  const isoDay = copy.getDay() === 0 ? 7 : copy.getDay();
-  copy.setDate(copy.getDate() - (isoDay - 1));
-  return toIsoDate(copy);
-}
-
-function addDays(iso: string, offset: number): string {
-  const date = new Date(iso);
-  date.setDate(date.getDate() + offset);
-  return toIsoDate(date);
-}
-
-function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }
 
 function groupByDay(weekStart: string, slots: Slot[]): DayGroup[] {

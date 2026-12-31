@@ -44,6 +44,11 @@ public class PlanningController {
         return planningService.myBookings(Long.valueOf(authentication.getName()));
     }
 
+    @GetMapping("/{id}")
+    public SlotDto get(@PathVariable Long id, Authentication authentication) {
+        return planningService.getSlot(id, Long.valueOf(authentication.getName()));
+    }
+
     @PostMapping("/generate")
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
     public List<SlotDto> generate(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

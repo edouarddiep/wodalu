@@ -1,5 +1,6 @@
 package com.wodalu.program;
 
+import com.wodalu.program.dto.DayStatusDto;
 import com.wodalu.program.dto.ProgramDayDto;
 import com.wodalu.program.dto.SaveProgramDayRequest;
 import jakarta.validation.Valid;
@@ -27,6 +28,13 @@ public class ProgramDayController {
 
     public ProgramDayController(ProgramDayService programDayService) {
         this.programDayService = programDayService;
+    }
+
+    @GetMapping("/week-status")
+    public List<DayStatusDto> weekStatus(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                                          Authentication authentication) {
+        return programDayService.weekStatus(from, to, Long.valueOf(authentication.getName()));
     }
 
     @GetMapping("/{date}")

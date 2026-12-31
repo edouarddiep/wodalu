@@ -1,0 +1,53 @@
+<header class="page-header profile-header">
+  <a class="profile-header__back" routerLink="/planning" aria-label="Retour">‹</a>
+  <h1>Profil</h1>
+</header>
+
+@if (loading()) {
+  <p class="public-profile__status">Chargement…</p>
+} @else if (error()) {
+  <app-empty-state title="Impossible de charger ce profil" message="Vérifie ta connexion et réessaie." />
+} @else if (profile(); as profile) {
+  <section class="public-profile__identity">
+    <span class="public-profile__avatar">{{ initialsOf(profile.displayName) }}</span>
+    <h2>{{ profile.displayName }}</h2>
+  </section>
+
+  @if (profile.records.length > 0) {
+    <section class="public-profile__section">
+      <h3>Records personnels · RM</h3>
+      @for (group of profile.records; track group.movementId) {
+        <div class="record-group">
+          <p class="record-group__name">{{ group.movementName }}</p>
+          <div class="record-group__chips">
+            @for (rep of group.reps; track rep.reps) {
+              <span class="record-chip">
+                <strong>{{ rep.loadKg }} kg</strong>
+                <small>{{ rep.reps }} RM</small>
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  @if (profile.benchmarks.length > 0) {
+    <section class="public-profile__section">
+      <h3>Benchmarks</h3>
+      <div class="benchmark-grid">
+        @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
+          <div class="benchmark-card" [class]="cardColor(i)">
+            <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
+            <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
+            <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (profile.records.length === 0 && profile.benchmarks.length === 0) {
+    <app-empty-state title="Aucune performance pour le moment" message="Les RM et benchmarks apparaîtront ici." />
+  }
+}

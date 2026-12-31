@@ -42,6 +42,9 @@ public class ClassSlot {
     @Column(nullable = false)
     private boolean cancelled = false;
 
+    @Column(name = "coach_name")
+    private String coachName;
+
     protected ClassSlot() {
     }
 
@@ -53,6 +56,7 @@ public class ClassSlot {
         this.capacity = capacity;
         this.title = title;
         this.template = template;
+        this.coachName = template != null ? template.getCoachName() : null;
     }
 
     public Long getId() {
@@ -101,5 +105,13 @@ public class ClassSlot {
 
     public void setCancelled(boolean cancelled) {
         this.cancelled = cancelled;
+    }
+
+    public String getCoachName() {
+        return coachName;
+    }
+
+    public void setCoachName(String coachName) {
+        this.coachName = coachName;
     }
 }

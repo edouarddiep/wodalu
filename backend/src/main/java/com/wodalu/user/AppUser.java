@@ -48,6 +48,12 @@ public class AppUser {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column
+    private String phone;
+
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
     @Column(name = "terms_accepted_at")
     private Instant termsAcceptedAt;
 
@@ -82,6 +88,30 @@ public class AppUser {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 
     public Role getRole() {

@@ -12,6 +12,30 @@ const DAY_NAMES = [
   'dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi',
 ];
 
+const DAY_ABBREVIATIONS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+
+export function dayAbbreviation(iso: string): string {
+  const day = new Date(`${iso}T00:00:00`).getDay();
+  return DAY_ABBREVIATIONS[day];
+}
+
+export function toIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export function addDays(iso: string, offset: number): string {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setDate(date.getDate() + offset);
+  return toIsoDate(date);
+}
+
+export function mondayOf(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  const isoDay = date.getDay() === 0 ? 7 : date.getDay();
+  date.setDate(date.getDate() - (isoDay - 1));
+  return toIsoDate(date);
+}
+
 export function dayNumber(iso: string): string {
   return iso.split('-')[2];
 }

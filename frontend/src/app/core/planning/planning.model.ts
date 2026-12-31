@@ -12,6 +12,7 @@ export interface Slot {
   durationMinutes: number;
   capacity: number;
   title: string;
+  coachName: string | null;
   cancelled: boolean;
   bookedCount: number;
   waitlistCount: number;
@@ -47,6 +48,7 @@ export interface ClassTemplate {
   durationMinutes: number;
   capacity: number;
   title: string;
+  coachName: string | null;
   active: boolean;
 }
 
@@ -56,6 +58,7 @@ export interface SaveClassTemplateRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  coachName: string | null;
   active: boolean;
 }
 
@@ -65,10 +68,12 @@ export interface CreateSlotRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  coachName: string | null;
 }
 
 export interface UpdateSlotRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  coachName: string | null;
 }

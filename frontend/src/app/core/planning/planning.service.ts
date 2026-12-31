@@ -25,6 +25,10 @@ export class PlanningService {
     return this.http.get<MyBooking[]>(`${this.baseUrl}/planning/slots/me`);
   }
 
+  getSlot(id: number): Observable<Slot> {
+    return this.http.get<Slot>(`${this.baseUrl}/planning/slots/${id}`);
+  }
+
   book(slotId: number): Observable<Booking> {
     return this.http.post<Booking>(`${this.baseUrl}/planning/slots/${slotId}/book`, {});
   }

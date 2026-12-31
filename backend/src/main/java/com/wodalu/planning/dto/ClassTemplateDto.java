@@ -11,10 +11,12 @@ public record ClassTemplateDto(
         int durationMinutes,
         int capacity,
         String title,
+        String coachName,
         boolean active) {
 
     public static ClassTemplateDto from(ClassTemplate template) {
         return new ClassTemplateDto(template.getId(), template.getDayOfWeek(), template.getStartTime(),
-                template.getDurationMinutes(), template.getCapacity(), template.getTitle(), template.isActive());
+                template.getDurationMinutes(), template.getCapacity(), template.getTitle(), template.getCoachName(),
+                template.isActive());
     }
 }

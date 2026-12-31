@@ -16,6 +16,10 @@ export const routes: Routes = [
       },
       {
         path: 'scores',
+        loadChildren: () => import('./features/today/today.routes').then((m) => m.TODAY_ROUTES),
+      },
+      {
+        path: 'activity',
         loadChildren: () => import('./features/activity/activity.routes').then((m) => m.ACTIVITY_ROUTES),
       },
       {
@@ -51,6 +55,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/coach/members/members.routes').then((m) => m.MEMBERS_ROUTES),
       },
       {
+        path: 'coach/members/:id/billing',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () =>
+          import('./features/coach/member-billing/member-billing.routes').then((m) => m.MEMBER_BILLING_ROUTES),
+      },
+      {
         path: 'coach/box-settings',
         canActivate: [roleGuard(['ADMIN'])],
         loadChildren: () =>
@@ -59,6 +69,11 @@ export const routes: Routes = [
       {
         path: 'quick-add',
         loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
+      },
+      {
+        path: 'members/:id',
+        loadChildren: () =>
+          import('./features/public-profile/public-profile.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
       },
     ],
   },

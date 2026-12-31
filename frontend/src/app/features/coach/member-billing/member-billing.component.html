@@ -1,0 +1,73 @@
+<header class="page-header">
+  <a class="back-link" routerLink="/coach/members">‹ Membres</a>
+  <h1>Abonnement{{ member() ? ' · ' + member()?.displayName : '' }}</h1>
+</header>
+
+@if (message(); as msg) {
+  <p class="form-message form-message--success">{{ msg }}</p>
+}
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+@if (subscriptions(); as subs) {
+  <section class="current-card">
+    @if (subs.current; as sub) {
+      <p class="current-card__plan">{{ sub.planName }}</p>
+      <p class="current-card__meta">Jusqu'au {{ formatDisplayDate(sub.endDate) }} · {{ sub.daysRemaining }} jours restants</p>
+    } @else {
+      <p class="current-card__empty">Aucun abonnement actif.</p>
+    }
+    @if (subs.upcoming.length > 0) {
+      <p class="current-card__upcoming">Prochain : {{ subs.upcoming[0].planName }} à partir du {{ formatDisplayDate(subs.upcoming[0].startDate) }}</p>
+    }
+  </section>
+
+  @if (subs.history.length > 0) {
+    <section class="history">
+      <h3>Historique</h3>
+      <ul class="history__list">
+        @for (sub of subs.history; track sub.id) {
+          <li class="history__row">
+            <span>{{ sub.planName }}</span>
+            <span>{{ formatDisplayDate(sub.startDate) }} – {{ formatDisplayDate(sub.endDate) }}</span>
+            <span>{{ formatChf(sub.priceCentimes) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+<section class="new-subscription">
+  <h3>Nouvel abonnement</h3>
+  <div class="form-field">
+    <label>Formule</label>
+    <select [ngModel]="selectedPlanCode()" (ngModelChange)="selectedPlanCode.set($event)">
+      <option [ngValue]="null">—</option>
+      @for (plan of plans(); track plan.code) {
+        <option [ngValue]="plan.code" [disabled]="plan.onRequest">
+          {{ plan.name }}@if (plan.onRequest) { (tarif sur demande) }
+        </option>
+      }
+    </select>
+  </div>
+
+  @if (selectedPlan(); as plan) {
+    @if (plan.upfrontPriceCentimes) {
+      <div class="form-field">
+        <label>Mode de paiement</label>
+        <select [ngModel]="paymentOption()" (ngModelChange)="paymentOption.set($event)">
+          <option value="MONTHLY">Mensuel · {{ formatChf(plan.monthlyPriceCentimes!) }} / mois</option>
+          <option value="UPFRONT">En une fois · {{ formatChf(plan.upfrontPriceCentimes) }}</option>
+        </select>
+      </div>
+    } @else {
+      <p class="new-subscription__price">{{ formatChf(plan.monthlyPriceCentimes!) }}</p>
+    }
+  }
+
+  <button type="button" class="button-primary" [disabled]="!selectedPlanCode() || saving()" (click)="subscribe()">
+    Enregistrer l'abonnement
+  </button>
+</section>
