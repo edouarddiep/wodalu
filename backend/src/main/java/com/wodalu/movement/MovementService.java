@@ -1,6 +1,8 @@
 package com.wodalu.movement;
 
 import com.wodalu.movement.dto.SaveMovementRequest;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ public class MovementService {
         this.movementRepository = movementRepository;
     }
 
+    @Cacheable(value = "movements", condition = "#search == null || #search.isBlank()")
     public Page<Movement> search(String search, Pageable pageable) {
         if (search == null || search.isBlank()) {
             return movementRepository.findAllWithAliases(pageable);
@@ -32,6 +35,7 @@ public class MovementService {
     }
 
     @Transactional
+    @CacheEvict(value = "movements", allEntries = true)
     public Movement create(SaveMovementRequest request) {
         if (movementRepository.existsByNameIgnoreCase(request.name())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce mouvement existe déjà");
@@ -42,6 +46,7 @@ public class MovementService {
     }
 
     @Transactional
+    @CacheEvict(value = "movements", allEntries = true)
     public Movement update(Long id, SaveMovementRequest request) {
         Movement movement = get(id);
         movement.setName(request.name());

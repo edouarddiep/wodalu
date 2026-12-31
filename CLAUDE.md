@@ -48,7 +48,9 @@ SPA vers `index.html` pour toute route inconnue hors `/api`.
 | SDK Java Anthropic | `com.anthropic:anthropic-java:3.27.0` | import PDF, côté serveur uniquement |
 | SDK Java Stripe | `com.stripe:stripe-java:35.0.0` | paiement, côté serveur uniquement, gated par `STRIPE_SECRET_KEY` |
 
-Modules Spring : `web`, `security`, `data-jpa`, `validation`, `actuator`.
+Modules Spring : `web`, `security`, `data-jpa`, `validation`, `actuator`, `cache`
+(cache en mémoire `ConcurrentMapCacheManager`, pas de magasin externe — données statiques
+ou rarement modifiées uniquement : thème de la box, catalogue des mouvements).
 
 ### Frontend
 | Composant | Version | Note |
