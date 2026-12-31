@@ -1,5 +1,6 @@
 package com.wodalu.score;
 
+import com.wodalu.common.ImageUploadStorage;
 import com.wodalu.config.UploadProperties;
 import com.wodalu.score.dto.ScoreDto;
 import org.springframework.http.HttpStatus;
@@ -7,13 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Set;
 
 /**
  * Photo associée à un score, avec le résultat déjà composé en filigrane côté
@@ -24,7 +18,6 @@ import java.util.Set;
 public class ScorePhotoService {
 
     private static final long MAX_SIZE_BYTES = 5L * 1024 * 1024;
-    private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
 
     private final ScoreRepository scoreRepository;
     private final UploadProperties uploadProperties;
@@ -36,16 +29,7 @@ public class ScorePhotoService {
 
     @Transactional
     public ScoreDto upload(Long scoreId, Long userId, MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fichier vide");
-        }
-        if (file.getSize() > MAX_SIZE_BYTES) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Image trop volumineuse (5 Mo maximum)");
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Formats acceptés : JPEG, PNG");
-        }
+        ImageUploadStorage.validate(file, MAX_SIZE_BYTES);
 
         Score score = scoreRepository.findById(scoreId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Score introuvable"));
@@ -53,17 +37,7 @@ public class ScorePhotoService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Impossible d'ajouter une photo au score d'un autre membre");
         }
 
-        String extension = "image/png".equals(contentType) ? "png" : "jpg";
-        String fileName = scoreId + "." + extension;
-        Path photosDir = Path.of(uploadProperties.dir(), "score-photos");
-        try {
-            Files.createDirectories(photosDir);
-            Files.copy(file.getInputStream(), photosDir.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Échec de l'enregistrement de la photo", e);
-        }
-
-        score.setPhotoUrl("/uploads/score-photos/" + fileName);
+        score.setPhotoUrl(ImageUploadStorage.save(file, uploadProperties.dir(), "score-photos", String.valueOf(scoreId)));
         return ScoreDto.from(score, false);
     }
 }

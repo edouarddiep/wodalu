@@ -43,7 +43,7 @@ public class LiftRecordService {
                 continue;
             }
             BlockItem item = set.getBlockItem();
-            Optional<ScoreSubstitution> substitution = substitutionFor(substitutions, item);
+            Optional<ScoreSubstitution> substitution = ScoreSubstitution.find(substitutions, item);
 
             Movement movement = substitution.map(ScoreSubstitution::getMovement).orElseGet(item::getMovement);
             Complex complex = substitution.isPresent() ? null : item.getComplex();
@@ -51,11 +51,5 @@ public class LiftRecordService {
 
             liftRecordRepository.save(new LiftRecord(user, movement, complex, reps, set.getLoadKg(), performedOn, set));
         }
-    }
-
-    private static Optional<ScoreSubstitution> substitutionFor(List<ScoreSubstitution> substitutions, BlockItem item) {
-        return substitutions.stream()
-                .filter(s -> s.getBlockItem() != null && s.getBlockItem().getId().equals(item.getId()))
-                .findFirst();
     }
 }

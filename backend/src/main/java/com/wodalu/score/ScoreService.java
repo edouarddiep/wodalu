@@ -197,7 +197,7 @@ public class ScoreService {
                 continue;
             }
             BlockItem item = set.getBlockItem();
-            Optional<ScoreSubstitution> substitution = substitutionFor(substitutions, item);
+            Optional<ScoreSubstitution> substitution = ScoreSubstitution.find(substitutions, item);
             if (substitution.isPresent()) {
                 anyPr |= suggestedLoadService.isPersonalRecord(user, substitution.get().getMovement(),
                         effectiveReps(substitution.get(), set), set.getLoadKg());
@@ -208,12 +208,6 @@ public class ScoreService {
             }
         }
         return anyPr;
-    }
-
-    private static Optional<ScoreSubstitution> substitutionFor(List<ScoreSubstitution> substitutions, BlockItem item) {
-        return substitutions.stream()
-                .filter(s -> s.getBlockItem() != null && s.getBlockItem().getId().equals(item.getId()))
-                .findFirst();
     }
 
     private static int effectiveReps(ScoreSubstitution substitution, ScoreSet set) {

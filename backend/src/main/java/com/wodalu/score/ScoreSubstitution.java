@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Adaptation d'un mouvement prescrit : mouvement substitué, quantité et/ou
@@ -52,6 +54,16 @@ public class ScoreSubstitution {
     private String note;
 
     protected ScoreSubstitution() {
+    }
+
+    /**
+     * Retrouve, s'il existe, la substitution déclarée pour l'item prescrit
+     * donné.
+     */
+    public static Optional<ScoreSubstitution> find(List<ScoreSubstitution> substitutions, BlockItem item) {
+        return substitutions.stream()
+                .filter(s -> s.blockItem != null && s.blockItem.getId().equals(item.getId()))
+                .findFirst();
     }
 
     public ScoreSubstitution(BlockItem blockItem, Movement movement, Integer reps, BigDecimal distanceMeters,

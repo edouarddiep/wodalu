@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
+import { movementCategoryOf } from '../../core/catalogue/catalogue.util';
 import { BlockFormat } from '../../core/program/program.model';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../core/score/score-watermark.util';
@@ -99,10 +100,7 @@ export class QuickAddComponent {
   }
 
   protected movementCategory(movementId: number | null): MovementCategory | null {
-    if (!movementId) {
-      return null;
-    }
-    return this.movements().find((m) => m.id === movementId)?.category ?? null;
+    return movementCategoryOf(this.movements(), movementId);
   }
 
   protected save(): void {

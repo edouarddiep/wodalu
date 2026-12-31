@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Movement, MovementCategory } from '../../../core/catalogue/catalogue.model';
+import { movementCategoryOf } from '../../../core/catalogue/catalogue.util';
 import { Block } from '../../../core/program/program.model';
 import { formatScoreValue } from '../../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
@@ -120,10 +121,7 @@ export class ScoreEntryComponent implements OnInit {
   }
 
   protected movementCategory(movementId: number | null): MovementCategory | null {
-    if (movementId == null) {
-      return null;
-    }
-    return this.movements().find((m) => m.id === movementId)?.category ?? null;
+    return movementCategoryOf(this.movements(), movementId);
   }
 
   protected save(): void {
