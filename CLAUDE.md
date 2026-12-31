@@ -44,8 +44,9 @@ SPA vers `index.html` pour toute route inconnue hors `/api`.
 | Maven | 3.9.11 | wrapper `mvnw` versionné |
 | PostgreSQL | 18 | driver `org.postgresql:postgresql` géré par le BOM |
 | Flyway | géré par le BOM Spring Boot | migrations versionnées |
-| Apache PDFBox | 3.0.8 | extraction de texte, contrôle de fidélité |
+| Apache PDFBox | 3.0.8 | extraction de texte (import), génération de PDF (factures) |
 | SDK Java Anthropic | `com.anthropic:anthropic-java:3.27.0` | import PDF, côté serveur uniquement |
+| SDK Java Stripe | `com.stripe:stripe-java:35.0.0` | paiement, côté serveur uniquement, gated par `STRIPE_SECRET_KEY` |
 
 Modules Spring : `web`, `security`, `data-jpa`, `validation`, `actuator`.
 
@@ -95,6 +96,9 @@ Pas de tests automatisés sauf demande explicite.
 | `ANTHROPIC_API_KEY` | import PDF ; absente = import masqué | — |
 | `ANTHROPIC_MODEL` | modèle d'extraction | `claude-sonnet-5` (arbitré) |
 | `APP_TIMEZONE` | fuseau par défaut de la box | `Europe/Zurich` |
+| `UPLOAD_DIR` | répertoire externe des fichiers uploadés (avatars) | `./uploads` (`/app/uploads` en conteneur) |
+| `STRIPE_SECRET_KEY` | paiement en ligne ; absente = paiement masqué (facture + PDF restent disponibles) | — |
+| `STRIPE_WEBHOOK_SECRET` | vérification de signature du webhook Stripe | — |
 | `DOMAIN` | nom de domaine pour le certificat HTTPS (Caddy, VPS uniquement) | — (requis en prod) |
 
 Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
