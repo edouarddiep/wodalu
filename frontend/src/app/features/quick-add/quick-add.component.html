@@ -136,6 +136,21 @@
                   <option [ngValue]="m.id">{{ m.name }}</option>
                 }
               </select>
+              @if (movementCategory(substitution.movementId) === 'MONOSTRUCTURAL') {
+                <input
+                  type="number"
+                  placeholder="distance (m)"
+                  [ngModel]="substitution.distanceMeters"
+                  (ngModelChange)="updateSubstitution($index, { distanceMeters: $event === '' ? null : $event })"
+                />
+              } @else {
+                <input
+                  type="number"
+                  placeholder="répétitions"
+                  [ngModel]="substitution.reps"
+                  (ngModelChange)="updateSubstitution($index, { reps: $event === '' ? null : $event })"
+                />
+              }
               <input
                 type="number"
                 placeholder="kg"

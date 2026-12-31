@@ -97,38 +97,64 @@
     }
   }
 
-  @if (level() === 'SCALED') {
+  @if (level() === 'SCALED' && block().items.length > 0) {
     <div class="score-entry__substitutions">
       <p class="score-entry__substitutions-title">Mouvements modifiés</p>
-      @for (substitution of substitutions(); track $index) {
-        <div class="score-entry__substitution-row">
-          <select
-            [ngModel]="substitution.movementId"
-            (ngModelChange)="updateSubstitution($index, { movementId: $event })"
-          >
-            <option [ngValue]="0">Mouvement substitué…</option>
-            @for (m of movements(); track m.id) {
-              <option [ngValue]="m.id">{{ m.name }}</option>
-            }
-          </select>
-          <input
-            type="number"
-            placeholder="kg"
-            [ngModel]="substitution.loadKg"
-            (ngModelChange)="updateSubstitution($index, { loadKg: $event === '' ? null : $event })"
-          />
-          <input
-            type="text"
-            placeholder="Note (ex. bandes assistées)"
-            [ngModel]="substitution.note"
-            (ngModelChange)="updateSubstitution($index, { note: $event || null })"
-          />
-          <button type="button" class="score-entry__substitution-remove" (click)="removeSubstitution($index)">✕</button>
+      @for (item of block().items; track item.id) {
+        <div class="score-entry__substitution-item">
+          <label class="score-entry__substitution-toggle">
+            <input
+              type="checkbox"
+              [ngModel]="substitutionState(item.id!).enabled"
+              (ngModelChange)="toggleSubstitution(item.id!, $event)"
+            />
+            Remplacer « {{ item.movementName || item.complexName }} »
+          </label>
+
+          @if (substitutionState(item.id!).enabled) {
+            <div class="score-entry__substitution-row">
+              <select
+                [ngModel]="substitutionState(item.id!).movementId"
+                (ngModelChange)="updateSubstitution(item.id!, { movementId: $event })"
+              >
+                <option [ngValue]="null">Mouvement substitué…</option>
+                @for (m of movements(); track m.id) {
+                  <option [ngValue]="m.id">{{ m.name }}</option>
+                }
+              </select>
+
+              @if (movementCategory(substitutionState(item.id!).movementId) === 'MONOSTRUCTURAL') {
+                <input
+                  type="number"
+                  placeholder="distance (m)"
+                  [ngModel]="substitutionState(item.id!).distanceMeters"
+                  (ngModelChange)="updateSubstitution(item.id!, { distanceMeters: $event === '' ? null : $event })"
+                />
+              } @else {
+                <input
+                  type="number"
+                  placeholder="répétitions"
+                  [ngModel]="substitutionState(item.id!).reps"
+                  (ngModelChange)="updateSubstitution(item.id!, { reps: $event === '' ? null : $event })"
+                />
+              }
+
+              <input
+                type="number"
+                placeholder="kg"
+                [ngModel]="substitutionState(item.id!).loadKg"
+                (ngModelChange)="updateSubstitution(item.id!, { loadKg: $event === '' ? null : $event })"
+              />
+              <input
+                type="text"
+                placeholder="Note (ex. bandes assistées)"
+                [ngModel]="substitutionState(item.id!).note"
+                (ngModelChange)="updateSubstitution(item.id!, { note: $event })"
+              />
+            </div>
+          }
         </div>
       }
-      <button type="button" class="score-entry__substitution-add" (click)="addSubstitution()">
-        + Ajouter un mouvement substitué
-      </button>
     </div>
   }
 

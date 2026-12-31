@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { Benchmark, Complex, Movement, ScoreType } from '../../core/catalogue/catalogue.model';
+import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { BlockFormat } from '../../core/program/program.model';
 import { formatScoreValue } from '../../core/score/score-format.util';
@@ -84,7 +84,10 @@ export class QuickAddComponent {
   }
 
   protected addSubstitution(): void {
-    this.substitutions.update((current) => [...current, { movementId: 0, loadKg: null, note: null }]);
+    this.substitutions.update((current) => [
+      ...current,
+      { blockItemId: null, movementId: 0, reps: null, distanceMeters: null, loadKg: null, note: null },
+    ]);
   }
 
   protected removeSubstitution(index: number): void {
@@ -93,6 +96,13 @@ export class QuickAddComponent {
 
   protected updateSubstitution(index: number, patch: Partial<SubstitutionRequest>): void {
     this.substitutions.update((current) => current.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  }
+
+  protected movementCategory(movementId: number | null): MovementCategory | null {
+    if (!movementId) {
+      return null;
+    }
+    return this.movements().find((m) => m.id === movementId)?.category ?? null;
   }
 
   protected save(): void {

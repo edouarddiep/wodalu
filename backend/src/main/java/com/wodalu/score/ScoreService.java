@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -71,17 +72,20 @@ public class ScoreService {
         score.setNote(request.note());
         score.setBenchmark(block.getBenchmark());
 
+        liftRecordService.deleteForScore(score.getId());
+
         List<ScoreSet> newSets = buildScoreSets(block, request.sets());
         score.replaceScoreSets(newSets);
-        score.replaceSubstitutions(buildSubstitutions(request.substitutions()));
+        List<ScoreSubstitution> newSubstitutions = buildSubstitutions(request.substitutions(), block);
+        score.replaceSubstitutions(newSubstitutions);
 
-        boolean personalRecord = detectPersonalRecords(user, newSets);
+        boolean personalRecord = detectPersonalRecords(user, newSets, newSubstitutions);
 
         score.setSortValue(sortValueCalculator.compute(block.getScoreType(), score, block));
         Score saved = scoreRepository.save(score);
         scoreRepository.flush();
 
-        liftRecordService.createFromScoreSets(user, saved.getScoreSets(), request.performedOn());
+        liftRecordService.createFromScoreSets(user, saved.getScoreSets(), saved.getSubstitutions(), request.performedOn());
 
         return ScoreDto.from(saved, personalRecord);
     }
@@ -110,7 +114,7 @@ public class ScoreService {
         score.setReps(request.reps());
         score.setLoadKg(request.loadKg());
         score.setNote(request.note());
-        score.replaceSubstitutions(buildSubstitutions(request.substitutions()));
+        score.replaceSubstitutions(buildSubstitutions(request.substitutions(), null));
         score.setSortValue(sortValueCalculator.compute(benchmark.getScoreType(), score, null));
         return ScoreDto.from(scoreRepository.save(score), false);
     }
@@ -159,7 +163,7 @@ public class ScoreService {
         return sets;
     }
 
-    private List<ScoreSubstitution> buildSubstitutions(List<SubstitutionRequest> requests) {
+    private List<ScoreSubstitution> buildSubstitutions(List<SubstitutionRequest> requests, Block block) {
         if (requests == null) {
             return List.of();
         }
@@ -168,25 +172,52 @@ public class ScoreService {
             Movement movement = movementRepository.findById(r.movementId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "Mouvement introuvable : " + r.movementId()));
-            substitutions.add(new ScoreSubstitution(movement, r.loadKg(), r.note()));
+            BlockItem blockItem = null;
+            if (r.blockItemId() != null) {
+                if (block == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "blockItemId non applicable à ce type de score");
+                }
+                blockItem = block.getItems().stream()
+                        .filter(i -> i.getId().equals(r.blockItemId()))
+                        .findFirst()
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "Item introuvable dans ce bloc : " + r.blockItemId()));
+            }
+            substitutions.add(new ScoreSubstitution(blockItem, movement, r.reps(), r.distanceMeters(), r.loadKg(),
+                    r.note()));
         }
         return substitutions;
     }
 
-    private boolean detectPersonalRecords(AppUser user, List<ScoreSet> sets) {
+    private boolean detectPersonalRecords(AppUser user, List<ScoreSet> sets, List<ScoreSubstitution> substitutions) {
         boolean anyPr = false;
         for (ScoreSet set : sets) {
             if (!set.isSuccess() || set.getLoadKg() == null) {
                 continue;
             }
             BlockItem item = set.getBlockItem();
-            if (item.getMovement() != null) {
+            Optional<ScoreSubstitution> substitution = substitutionFor(substitutions, item);
+            if (substitution.isPresent()) {
+                anyPr |= suggestedLoadService.isPersonalRecord(user, substitution.get().getMovement(),
+                        effectiveReps(substitution.get(), set), set.getLoadKg());
+            } else if (item.getMovement() != null) {
                 anyPr |= suggestedLoadService.isPersonalRecord(user, item.getMovement(), set.getReps(), set.getLoadKg());
             } else if (item.getComplex() != null) {
                 anyPr |= suggestedLoadService.isPersonalRecord(user, item.getComplex(), set.getLoadKg());
             }
         }
         return anyPr;
+    }
+
+    private static Optional<ScoreSubstitution> substitutionFor(List<ScoreSubstitution> substitutions, BlockItem item) {
+        return substitutions.stream()
+                .filter(s -> s.getBlockItem() != null && s.getBlockItem().getId().equals(item.getId()))
+                .findFirst();
+    }
+
+    private static int effectiveReps(ScoreSubstitution substitution, ScoreSet set) {
+        return substitution.getReps() != null ? substitution.getReps() : set.getReps();
     }
 
     private List<LeaderboardEntryDto> rankAndFilter(List<Score> scores, Sex sexFilter, AppUser currentUser) {

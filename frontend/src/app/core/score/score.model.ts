@@ -12,7 +12,10 @@ export interface ScoreSetRequest {
 }
 
 export interface SubstitutionRequest {
+  blockItemId: number | null;
   movementId: number;
+  reps: number | null;
+  distanceMeters: number | null;
   loadKg: number | null;
   note: string | null;
 }
@@ -42,8 +45,11 @@ export interface SaveCustomScoreRequest {
 }
 
 export interface Substitution {
+  blockItemId: number | null;
   movementId: number;
   movementName: string;
+  reps: number | null;
+  distanceMeters: number | null;
   loadKg: number | null;
   note: string | null;
 }

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
-import { Movement } from '../../../core/catalogue/catalogue.model';
+import { Movement, MovementCategory } from '../../../core/catalogue/catalogue.model';
 import { Block } from '../../../core/program/program.model';
 import { formatScoreValue } from '../../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
@@ -17,6 +17,24 @@ interface SetEntry {
   loadKg: number | null;
   success: boolean;
 }
+
+interface ItemSubstitutionState {
+  enabled: boolean;
+  movementId: number | null;
+  reps: number | null;
+  distanceMeters: number | null;
+  loadKg: number | null;
+  note: string;
+}
+
+const EMPTY_SUBSTITUTION: ItemSubstitutionState = {
+  enabled: false,
+  movementId: null,
+  reps: null,
+  distanceMeters: null,
+  loadKg: null,
+  note: '',
+};
 
 type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
 
@@ -45,7 +63,7 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly note = signal('');
   protected readonly sets = signal<SetEntry[]>([]);
   protected readonly movements = signal<Movement[]>([]);
-  protected readonly substitutions = signal<SubstitutionRequest[]>([]);
+  protected readonly itemSubstitutions = signal<Record<number, ItemSubstitutionState>>({});
 
   protected readonly saving = signal(false);
   protected readonly savedMessage = signal<string | null>(null);
@@ -86,16 +104,26 @@ export class ScoreEntryComponent implements OnInit {
     this.sets.update((current) => current.map((set, i) => (i === index ? { ...set, success } : set)));
   }
 
-  protected addSubstitution(): void {
-    this.substitutions.update((current) => [...current, { movementId: 0, loadKg: null, note: null }]);
+  protected substitutionState(blockItemId: number): ItemSubstitutionState {
+    return this.itemSubstitutions()[blockItemId] ?? EMPTY_SUBSTITUTION;
   }
 
-  protected removeSubstitution(index: number): void {
-    this.substitutions.update((current) => current.filter((_, i) => i !== index));
+  protected toggleSubstitution(blockItemId: number, enabled: boolean): void {
+    this.updateSubstitution(blockItemId, { enabled });
   }
 
-  protected updateSubstitution(index: number, patch: Partial<SubstitutionRequest>): void {
-    this.substitutions.update((current) => current.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  protected updateSubstitution(blockItemId: number, patch: Partial<ItemSubstitutionState>): void {
+    this.itemSubstitutions.update((current) => ({
+      ...current,
+      [blockItemId]: { ...this.substitutionState(blockItemId), ...patch },
+    }));
+  }
+
+  protected movementCategory(movementId: number | null): MovementCategory | null {
+    if (movementId == null) {
+      return null;
+    }
+    return this.movements().find((m) => m.id === movementId)?.category ?? null;
   }
 
   protected save(): void {
@@ -138,7 +166,7 @@ export class ScoreEntryComponent implements OnInit {
         loadKg: this.loadKg(),
         note: this.note() || null,
         sets: this.sets().length > 0 ? this.sets() : singleItemSets,
-        substitutions: this.level() === 'SCALED' ? this.substitutions().filter((s) => s.movementId) : [],
+        substitutions: this.level() === 'SCALED' ? this.buildSubstitutions() : [],
       })
       .subscribe({
         next: (score) => {
@@ -151,6 +179,24 @@ export class ScoreEntryComponent implements OnInit {
           this.errorMessage.set(toErrorMessage(error));
         },
       });
+  }
+
+  private buildSubstitutions(): SubstitutionRequest[] {
+    const entries = Object.entries(this.itemSubstitutions());
+    const substitutions: SubstitutionRequest[] = [];
+    for (const [blockItemId, state] of entries) {
+      if (state.enabled && state.movementId) {
+        substitutions.push({
+          blockItemId: Number(blockItemId),
+          movementId: state.movementId,
+          reps: state.reps,
+          distanceMeters: state.distanceMeters,
+          loadKg: state.loadKg,
+          note: state.note || null,
+        });
+      }
+    }
+    return substitutions;
   }
 
   protected onPhotoSelected(event: Event): void {
