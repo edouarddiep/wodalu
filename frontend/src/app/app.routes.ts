@@ -79,6 +79,22 @@ export const routes: Routes = [
         path: 'billing/invoices',
         loadChildren: () => import('./features/billing/invoices/invoices.routes').then((m) => m.INVOICES_ROUTES),
       },
+      {
+        path: 'messages',
+        loadChildren: () =>
+          import('./features/messaging/member-thread/member-thread.routes').then((m) => m.MEMBER_THREAD_ROUTES),
+      },
+      {
+        path: 'coach/messages',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () => import('./features/coach/inbox/inbox.routes').then((m) => m.INBOX_ROUTES),
+      },
+      {
+        path: 'coach/messages/:id',
+        canActivate: [roleGuard(['ADMIN', 'COACH'])],
+        loadChildren: () =>
+          import('./features/coach/member-thread/member-thread.routes').then((m) => m.COACH_MEMBER_THREAD_ROUTES),
+      },
     ],
   },
   { path: 'login', loadChildren: () => import('./features/auth/login/login.routes').then((m) => m.LOGIN_ROUTES) },

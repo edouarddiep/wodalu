@@ -11,6 +11,12 @@
   margin-bottom: var(--space-1);
 }
 
+.page-header a.button-secondary {
+  display: inline-flex;
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
 .form-message {
   margin: 0 0 var(--space-3);
   font-size: 0.85rem;

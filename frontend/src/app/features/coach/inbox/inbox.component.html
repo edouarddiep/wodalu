@@ -1,0 +1,35 @@
+<header class="page-header">
+  <h1>Messagerie</h1>
+</header>
+
+@if (conversations(); as list) {
+  @if (list.length === 0) {
+    <app-empty-state title="Aucune conversation" message="Les messages des membres apparaîtront ici." />
+  } @else {
+    <ul class="conversation-list">
+      @for (conversation of list; track conversation.memberId) {
+        <li>
+          <a class="conversation-row" [routerLink]="['/coach/messages', conversation.memberId]">
+            @if (conversation.memberAvatarUrl) {
+              <img class="conversation-row__avatar" [src]="conversation.memberAvatarUrl" [alt]="conversation.memberDisplayName" />
+            } @else {
+              <span class="conversation-row__avatar conversation-row__avatar--placeholder">
+                {{ initialsOf(conversation.memberDisplayName) }}
+              </span>
+            }
+            <div class="conversation-row__info">
+              <span class="conversation-row__name">{{ conversation.memberDisplayName }}</span>
+              <span class="conversation-row__preview">{{ conversation.lastMessage || 'Aucun message' }}</span>
+            </div>
+            <div class="conversation-row__meta">
+              <span class="conversation-row__time">{{ formatTime(conversation.lastMessageAt) }}</span>
+              @if (conversation.unreadCount > 0) {
+                <span class="conversation-row__badge">{{ conversation.unreadCount }}</span>
+              }
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+}

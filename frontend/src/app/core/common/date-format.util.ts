@@ -7,6 +7,10 @@ export function formatDisplayInstant(instant: string): string {
   return formatDisplayDate(instant.slice(0, 10));
 }
 
+export function formatTime(instant: string): string {
+  return new Date(instant).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
 const MONTH_ABBREVIATIONS = [
   'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
   'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',

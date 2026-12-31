@@ -76,8 +76,24 @@
 
   <div class="action-row">
     <a class="button-secondary" routerLink="/billing/invoices">Mes factures</a>
-    <button type="button" class="button-secondary" disabled>Contacter KŌA</button>
+    <a class="button-secondary" routerLink="/messages">Contacter KŌA</a>
   </div>
+
+  @if (ptPlans(); as plans) {
+    @if (plans.length > 0) {
+      <section class="placeholder-card pt-plans">
+        <p class="placeholder-card__title">Coaching personnel</p>
+        @for (plan of plans; track plan.code) {
+          <div class="pt-plan-row">
+            <span>{{ plan.name }}</span>
+            <a class="button-secondary" [routerLink]="['/messages']" [queryParams]="{ prefill: 'Bonjour, je suis intéressé·e par la formule ' + plan.name + '. Pouvez-vous me donner un devis ?' }">
+              Demander un devis
+            </a>
+          </div>
+        }
+      </section>
+    }
+  }
 
   @if (performance(); as profile) {
     @if (profile.records.length > 0) {
@@ -124,6 +140,7 @@
       <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
       <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
       <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
+      <a class="button-secondary coach-link" routerLink="/coach/messages">Messagerie</a>
       <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>
       @if (user.role === 'ADMIN') {
         <a class="button-secondary coach-link" routerLink="/coach/box-settings">Réglages de la box</a>

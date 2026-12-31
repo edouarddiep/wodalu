@@ -1,0 +1,32 @@
+<header class="page-header thread-header">
+  <a class="thread-header__back" routerLink="/coach/messages" aria-label="Retour">‹</a>
+  <h1>Conversation</h1>
+</header>
+
+@if (messages(); as list) {
+  @if (list.length === 0) {
+    <app-empty-state title="Aucun message" message="Réponds au membre ci-dessous." />
+  } @else {
+    <div class="thread-list">
+      @for (message of list; track message.id) {
+        <div class="bubble" [class.bubble--mine]="message.fromStaff">
+          <p class="bubble__body">{{ message.body }}</p>
+          <span class="bubble__time">{{ formatTime(message.createdAt) }}</span>
+        </div>
+      }
+    </div>
+  }
+}
+
+<div class="composer">
+  <textarea
+    class="composer__input"
+    rows="2"
+    placeholder="Répondre…"
+    [ngModel]="draft()"
+    (ngModelChange)="draft.set($event)"
+  ></textarea>
+  <button type="button" class="button-primary" [disabled]="!draft().trim() || sending()" (click)="send()">
+    Envoyer
+  </button>
+</div>

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { MySubscriptions } from '../../core/billing/billing.model';
+import { MySubscriptions, SubscriptionPlan } from '../../core/billing/billing.model';
 import { BillingService } from '../../core/billing/billing.service';
 import { formatChf } from '../../core/common/money.util';
 import { formatDisplayDate } from '../../core/common/date-format.util';
@@ -39,6 +39,7 @@ export class ProfileComponent {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly performance = signal<PublicProfile | null>(null);
   protected readonly subscriptions = signal<MySubscriptions | null>(null);
+  protected readonly ptPlans = signal<SubscriptionPlan[]>([]);
   protected readonly initialsOf = initialsOf;
   protected readonly formatScoreValue = formatScoreValue;
   protected readonly formatChf = formatChf;
@@ -55,6 +56,7 @@ export class ProfileComponent {
     if (user) {
       this.publicProfileService.get(user.id).subscribe((profile) => this.performance.set(profile));
       this.billingService.mySubscriptions().subscribe((subscriptions) => this.subscriptions.set(subscriptions));
+      this.billingService.plans().subscribe((plans) => this.ptPlans.set(plans.filter((plan) => plan.onRequest)));
     }
   }
 
