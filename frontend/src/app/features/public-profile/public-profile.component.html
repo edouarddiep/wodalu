@@ -1,5 +1,5 @@
 <header class="page-header profile-header">
-  <a class="profile-header__back" routerLink="/planning" aria-label="Retour">‹</a>
+  <a class="profile-header__back" [routerLink]="backTo" aria-label="Retour">‹</a>
   <h1>Profil</h1>
 </header>
 
@@ -41,6 +41,11 @@
             <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
             <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
             <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
+            @if (benchmark.score.photoUrl) {
+              <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
+                <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
+              </a>
+            }
           </div>
         }
       </div>

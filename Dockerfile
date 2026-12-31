@@ -19,6 +19,7 @@ FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN addgroup -S wodalu && adduser -S wodalu -G wodalu
 WORKDIR /app
 COPY --from=backend-build /backend/target/wodalu.jar app.jar
+RUN mkdir -p /app/uploads && chown -R wodalu:wodalu /app/uploads
 USER wodalu
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

@@ -33,7 +33,13 @@
         <p class="contact-box__row">{{ user.email }}</p>
         <p class="contact-box__row">{{ user.phone || 'Aucun numéro renseigné' }}</p>
       </div>
-      <button type="button" class="button-secondary" (click)="startEdit()">Modifier mon profil</button>
+      <button type="button" class="button-secondary edit-profile-button" (click)="startEdit()">
+        <svg class="edit-profile-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>Modifier mon profil</span>
+      </button>
     } @else {
       <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveProfile()">
         <label class="edit-form__field">
@@ -61,7 +67,10 @@
     @if (subscriptions(); as subs) {
       @if (subs.current; as sub) {
         <p class="subscription__plan">{{ sub.planName }}</p>
-        <p class="subscription__meta">Jusqu'au {{ formatDisplayDate(sub.endDate) }} · {{ sub.daysRemaining }} jours restants</p>
+        <p class="subscription__meta">
+          Jusqu'au {{ formatDisplayDate(sub.endDate) }} · {{ sub.daysRemaining }} jours restants ·
+          {{ sub.paymentOption === 'UPFRONT' ? 'paiement unique' : 'mensuel' }}
+        </p>
         <div class="subscription__progress">
           <div class="subscription__progress-bar" [style.width.%]="sub.progressPercent"></div>
         </div>
@@ -69,8 +78,9 @@
           <p class="placeholder-card__hint">Prochain : {{ subs.upcoming[0].planName }} à partir du {{ formatDisplayDate(subs.upcoming[0].startDate) }}</p>
         }
       } @else {
-        <p class="placeholder-card__hint">Aucun abonnement actif. Contacte le coach pour souscrire ou renouveler.</p>
+        <p class="placeholder-card__hint">Aucun abonnement actif.</p>
       }
+      <a class="button-secondary subscription__cta" routerLink="/billing/subscribe">Acheter / renouveler un abonnement</a>
     }
   </section>
 
@@ -101,7 +111,46 @@
         <h3>Records personnels · RM</h3>
         @for (group of profile.records; track group.movementId) {
           <div class="record-group">
-            <p class="record-group__name">{{ group.movementName }}</p>
+            <p class="record-group__name">
+              <span class="record-group__icon">
+                @switch (movementIconKey(group.movementName)) {
+                  @case ('squat') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" />
+                      <path d="M8 8l8 8" />
+                    </svg>
+                  }
+                  @case ('hinge') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="10" width="4" height="4" /><rect x="17" y="10" width="4" height="4" />
+                      <path d="M7 12h10" />
+                    </svg>
+                  }
+                  @case ('clean') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+                    </svg>
+                  }
+                  @case ('snatch') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20V4M6 10l6-6 6 6" />
+                    </svg>
+                  }
+                  @case ('press') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 12h16" /><rect x="2" y="9" width="3" height="6" /><rect x="19" y="9" width="3" height="6" />
+                    </svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
+                      <path d="M6 12h12" />
+                    </svg>
+                  }
+                }
+              </span>
+              {{ group.movementName }}
+            </p>
             <div class="record-group__chips">
               @for (rep of group.reps; track rep.reps) {
                 <span class="record-chip">
@@ -121,9 +170,39 @@
         <div class="benchmark-grid">
           @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
             <div class="benchmark-card" [class]="cardColor(i)">
+              <span class="benchmark-card__icon">
+                @switch (benchmarkIconKey(benchmark.scoreType)) {
+                  @case ('flame') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2c2 4-2 5-2 9a4 4 0 0 0 8 0c0-2-1-3-1-3 1 3-1 4-1 4 1-5-4-6-4-10z" />
+                    </svg>
+                  }
+                  @case ('repeat') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 4v5h5M20 20v-5h-5" /><path d="M4.5 15a8 8 0 0 0 14.1 3M19.5 9a8 8 0 0 0-14.1-3" />
+                    </svg>
+                  }
+                  @case ('weight') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
+                      <path d="M6 12h12" />
+                    </svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+                    </svg>
+                  }
+                }
+              </span>
               <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
               <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
               <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
+              @if (benchmark.score.photoUrl) {
+                <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
+                  <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
+                </a>
+              }
             </div>
           }
         </div>
@@ -138,7 +217,9 @@
   @if (user.role === 'ADMIN' || user.role === 'COACH') {
     <section class="coach-links">
       <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
-      <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
+      @if (pdfImportEnabled()) {
+        <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
+      }
       <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
       <a class="button-secondary coach-link" routerLink="/coach/messages">Messagerie</a>
       <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>

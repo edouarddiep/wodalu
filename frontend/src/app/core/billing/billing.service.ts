@@ -7,9 +7,9 @@ import {
   Invoice,
   MySubscriptions,
   PaymentStatus,
-  Subscription,
   SubscribeRequest,
   SubscriptionPlan,
+  SubscriptionPurchaseResult,
 } from './billing.model';
 
 @Injectable({ providedIn: 'root' })
@@ -29,8 +29,12 @@ export class BillingService {
     return this.http.get<MySubscriptions>(`${this.baseUrl}/members/${userId}/subscriptions`);
   }
 
-  subscribe(userId: number, request: SubscribeRequest): Observable<Subscription> {
-    return this.http.post<Subscription>(`${this.baseUrl}/members/${userId}/subscriptions`, request);
+  subscribe(userId: number, request: SubscribeRequest): Observable<SubscriptionPurchaseResult> {
+    return this.http.post<SubscriptionPurchaseResult>(`${this.baseUrl}/members/${userId}/subscriptions`, request);
+  }
+
+  subscribeMe(request: SubscribeRequest): Observable<SubscriptionPurchaseResult> {
+    return this.http.post<SubscriptionPurchaseResult>(`${this.baseUrl}/me/subscriptions`, request);
   }
 
   myInvoices(): Observable<Invoice[]> {

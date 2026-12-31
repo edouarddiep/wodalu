@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 
 /**
  * Copie figée des conditions tarifaires au moment de la commande : une évolution
@@ -20,6 +22,8 @@ import java.time.Instant;
 @Entity
 @Table(name = "invoice")
 public class Invoice {
+
+    private static final int DUE_DAYS = 14;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,6 +45,9 @@ public class Invoice {
 
     @Column(name = "issued_at", nullable = false)
     private Instant issuedAt = Instant.now();
+
+    @Column(name = "due_date", nullable = false)
+    private LocalDate dueDate = issuedAt.atZone(ZoneOffset.UTC).toLocalDate().plusDays(DUE_DAYS);
 
     @Column(name = "paid_at")
     private Instant paidAt;
@@ -80,6 +87,10 @@ public class Invoice {
 
     public Instant getIssuedAt() {
         return issuedAt;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
     }
 
     public Instant getPaidAt() {

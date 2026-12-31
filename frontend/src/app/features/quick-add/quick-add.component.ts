@@ -2,13 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Benchmark, Complex, Movement } from '../../core/catalogue/catalogue.model';
+import { firstValueFrom } from 'rxjs';
+import { Benchmark, Complex, Movement, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { BlockFormat } from '../../core/program/program.model';
-import { Level, SubstitutionRequest } from '../../core/score/score.model';
+import { formatScoreValue } from '../../core/score/score-format.util';
+import { composeScoreWatermark } from '../../core/score/score-watermark.util';
+import { Level, ScoreDto, SubstitutionRequest } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
 
 type QuickAddMode = 'movement' | 'complex' | 'benchmark' | 'custom' | null;
+type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
 
 const CUSTOM_FORMATS: BlockFormat[] = ['FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
 
@@ -41,7 +45,7 @@ export class QuickAddComponent {
   protected readonly hours = signal(0);
   protected readonly minutes = signal(0);
   protected readonly seconds = signal(0);
-  protected readonly capped = signal(false);
+  protected readonly timingMode = signal<TimingMode>('TIMED');
   protected readonly rounds = signal<number | null>(null);
   protected readonly note = signal('');
   protected readonly substitutions = signal<SubstitutionRequest[]>([]);
@@ -52,6 +56,10 @@ export class QuickAddComponent {
   protected readonly saving = signal(false);
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
+
+  protected readonly savedScore = signal<ScoreDto | null>(null);
+  protected readonly photoSaving = signal(false);
+  protected readonly photoSaved = signal(false);
 
   protected selectMode(mode: QuickAddMode): void {
     this.mode.set(mode);
@@ -91,6 +99,8 @@ export class QuickAddComponent {
     this.saving.set(true);
     this.message.set(null);
     this.errorMessage.set(null);
+    this.savedScore.set(null);
+    this.photoSaved.set(false);
 
     if (this.mode() === 'custom') {
       this.saveCustom();
@@ -138,16 +148,16 @@ export class QuickAddComponent {
         level: this.level(),
         performedOn: this.performedOn(),
         timeSeconds:
-          benchmark?.scoreType === 'FOR_TIME' && !this.capped()
+          benchmark?.scoreType === 'FOR_TIME' && this.timingMode() === 'TIMED'
             ? this.hours() * 3600 + this.minutes() * 60 + this.seconds()
             : null,
-        capped: benchmark?.scoreType === 'FOR_TIME' ? this.capped() : false,
+        capped: benchmark?.scoreType === 'FOR_TIME' && this.timingMode() === 'CAPPED',
         rounds: benchmark?.scoreType === 'AMRAP' ? this.rounds() : null,
         reps:
           benchmark?.scoreType === 'AMRAP' ||
           benchmark?.scoreType === 'REPS' ||
           benchmark?.scoreType === 'CALORIES' ||
-          (benchmark?.scoreType === 'FOR_TIME' && this.capped())
+          (benchmark?.scoreType === 'FOR_TIME' && this.timingMode() === 'CAPPED')
             ? this.reps()
             : null,
         loadKg: benchmark?.scoreType === 'LOAD' ? this.loadKg() : null,
@@ -155,9 +165,10 @@ export class QuickAddComponent {
         substitutions: this.level() === 'SCALED' ? this.substitutions().filter((s) => s.movementId) : [],
       })
       .subscribe({
-        next: () => {
+        next: (score) => {
           this.saving.set(false);
           this.message.set('Score enregistré.');
+          this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -173,18 +184,24 @@ export class QuickAddComponent {
         title: this.customTitle(),
         format,
         performedOn: this.performedOn(),
-        timeSeconds: format === 'FOR_TIME' && !this.capped() ? this.hours() * 3600 + this.minutes() * 60 + this.seconds() : null,
-        capped: format === 'FOR_TIME' ? this.capped() : false,
+        timeSeconds:
+          format === 'FOR_TIME' && this.timingMode() === 'TIMED'
+            ? this.hours() * 3600 + this.minutes() * 60 + this.seconds()
+            : null,
+        capped: format === 'FOR_TIME' && this.timingMode() === 'CAPPED',
         rounds: format === 'AMRAP' ? this.rounds() : null,
-        reps: format === 'AMRAP' || format === 'EMOM' || format === 'TABATA' || (format === 'FOR_TIME' && this.capped())
-          ? this.reps()
-          : null,
+        reps:
+          format === 'AMRAP' || format === 'EMOM' || format === 'TABATA' ||
+          (format === 'FOR_TIME' && this.timingMode() === 'CAPPED')
+            ? this.reps()
+            : null,
         note: this.note() || null,
       })
       .subscribe({
-        next: () => {
+        next: (score) => {
           this.saving.set(false);
           this.message.set('WOD enregistré.');
+          this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -193,8 +210,58 @@ export class QuickAddComponent {
       });
   }
 
+  protected scoreTitleAndValue(): { title: string; value: string } | null {
+    const score = this.savedScore();
+    if (!score) {
+      return null;
+    }
+    if (score.benchmarkId) {
+      const benchmark = this.selectedBenchmark();
+      return benchmark ? { title: benchmark.name, value: formatScoreValue(score, benchmark.scoreType) } : null;
+    }
+    if (score.customTitle && score.customFormat) {
+      return { title: score.customTitle, value: formatScoreValue(score, customScoreType(score.customFormat)) };
+    }
+    return null;
+  }
+
+  protected onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const score = this.savedScore();
+    const titleAndValue = this.scoreTitleAndValue();
+    if (!file || !score || !titleAndValue) {
+      return;
+    }
+    this.photoSaving.set(true);
+    composeScoreWatermark(file, [titleAndValue.title, `${titleAndValue.value} · ${score.level}`])
+      .then((blob) => firstValueFrom(this.scoreService.uploadScorePhoto(score.id, blob)))
+      .then(() => {
+        this.photoSaving.set(false);
+        this.photoSaved.set(true);
+      })
+      .catch(() => {
+        this.photoSaving.set(false);
+        this.errorMessage.set("Impossible d'enregistrer la photo");
+      })
+      .finally(() => {
+        input.value = '';
+      });
+  }
+
   protected close(): void {
     this.router.navigate(['/planning']);
+  }
+}
+
+function customScoreType(format: BlockFormat): ScoreType {
+  switch (format) {
+    case 'FOR_TIME':
+      return 'FOR_TIME';
+    case 'AMRAP':
+      return 'AMRAP';
+    default:
+      return 'REPS';
   }
 }
 

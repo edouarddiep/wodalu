@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Movement } from '../../../core/catalogue/catalogue.model';
 import { Block } from '../../../core/program/program.model';
-import { Level, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
+import { formatScoreValue } from '../../../core/score/score-format.util';
+import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
+import { Level, ScoreDto, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
 import { ScoreService } from '../../../core/score/score.service';
 
 interface SetEntry {
@@ -14,6 +17,8 @@ interface SetEntry {
   loadKg: number | null;
   success: boolean;
 }
+
+type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
 
 @Component({
   selector: 'app-score-entry',
@@ -33,7 +38,7 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly hours = signal(0);
   protected readonly minutes = signal(0);
   protected readonly seconds = signal(0);
-  protected readonly capped = signal(false);
+  protected readonly timingMode = signal<TimingMode>('TIMED');
   protected readonly rounds = signal<number | null>(null);
   protected readonly reps = signal<number | null>(null);
   protected readonly loadKg = signal<number | null>(null);
@@ -45,6 +50,10 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly saving = signal(false);
   protected readonly savedMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
+
+  protected readonly savedScore = signal<ScoreDto | null>(null);
+  protected readonly photoSaving = signal(false);
+  protected readonly photoSaved = signal(false);
 
   ngOnInit(): void {
     this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
@@ -108,20 +117,24 @@ export class ScoreEntryComponent implements OnInit {
     this.saving.set(true);
     this.savedMessage.set(null);
     this.errorMessage.set(null);
+    this.savedScore.set(null);
+    this.photoSaved.set(false);
 
     this.scoreService
       .saveForBlock(block.id ?? 0, {
         level: this.level(),
         performedOn: new Date().toISOString().slice(0, 10),
         timeSeconds:
-          block.scoreType === 'FOR_TIME' && !this.capped()
+          block.scoreType === 'FOR_TIME' && this.timingMode() === 'TIMED'
             ? this.hours() * 3600 + this.minutes() * 60 + this.seconds()
             : null,
-        capped: this.capped(),
+        capped: this.timingMode() === 'CAPPED',
         rounds: block.scoreType === 'AMRAP' ? this.rounds() : null,
-        reps: block.scoreType === 'AMRAP' || block.scoreType === 'REPS' || block.scoreType === 'CALORIES' || this.capped()
-          ? this.reps()
-          : null,
+        reps:
+          block.scoreType === 'AMRAP' || block.scoreType === 'REPS' || block.scoreType === 'CALORIES' ||
+          this.timingMode() === 'CAPPED'
+            ? this.reps()
+            : null,
         loadKg: this.loadKg(),
         note: this.note() || null,
         sets: this.sets().length > 0 ? this.sets() : singleItemSets,
@@ -131,11 +144,36 @@ export class ScoreEntryComponent implements OnInit {
         next: (score) => {
           this.saving.set(false);
           this.savedMessage.set(score.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'Score enregistré.');
+          this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
           this.errorMessage.set(toErrorMessage(error));
         },
+      });
+  }
+
+  protected onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const score = this.savedScore();
+    if (!file || !score) {
+      return;
+    }
+    const value = formatScoreValue(score, this.block().scoreType);
+    this.photoSaving.set(true);
+    composeScoreWatermark(file, [this.block().title, `${value} · ${score.level}`])
+      .then((blob) => firstValueFrom(this.scoreService.uploadScorePhoto(score.id, blob)))
+      .then(() => {
+        this.photoSaving.set(false);
+        this.photoSaved.set(true);
+      })
+      .catch(() => {
+        this.photoSaving.set(false);
+        this.errorMessage.set("Impossible d'enregistrer la photo");
+      })
+      .finally(() => {
+        input.value = '';
       });
   }
 }

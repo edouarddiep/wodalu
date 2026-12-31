@@ -66,4 +66,10 @@ export class ScoreService {
   benchmarkHistory(benchmarkId: number): Observable<ScoreDto[]> {
     return this.http.get<ScoreDto[]>(`${this.baseUrl}/benchmarks/${benchmarkId}/history`);
   }
+
+  uploadScorePhoto(scoreId: number, photo: Blob): Observable<ScoreDto> {
+    const formData = new FormData();
+    formData.append('file', photo, 'score.jpg');
+    return this.http.post<ScoreDto>(`${this.baseUrl}/scores/${scoreId}/photo`, formData);
+  }
 }

@@ -72,6 +72,9 @@ public class Score {
     @Column(name = "sort_value", nullable = false)
     private long sortValue;
 
+    @Column(name = "photo_url", length = 255)
+    private String photoUrl;
+
     @Column(name = "custom_title", length = 100)
     private String customTitle;
 
@@ -199,6 +202,14 @@ public class Score {
             set.setScore(this);
             scoreSets.add(set);
         });
+    }
+
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
     }
 
     public String getCustomTitle() {

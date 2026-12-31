@@ -25,6 +25,19 @@
   text-decoration: none;
 }
 
+.invoices-total {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 0.9rem;
+
+  strong {
+    font-size: 1.1rem;
+  }
+}
+
 .invoice-list {
   list-style: none;
   margin: 0;

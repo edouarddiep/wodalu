@@ -66,6 +66,7 @@ export interface ScoreDto {
   note: string | null;
   sortValue: number;
   personalRecord: boolean;
+  photoUrl: string | null;
   substitutions: Substitution[];
 }
 

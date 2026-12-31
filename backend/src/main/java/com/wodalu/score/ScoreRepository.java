@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -36,4 +37,8 @@ public interface ScoreRepository extends JpaRepository<Score, Long> {
     boolean existsByBlock_ProgramDay_IdAndUser_Id(Long programDayId, Long userId);
 
     List<Score> findAllByUser_IdAndBenchmarkIsNotNullOrderByPerformedOnDesc(Long userId);
+
+    Optional<Score> findByBenchmark_IdAndUserAndPerformedOn(Long benchmarkId, AppUser user, LocalDate performedOn);
+
+    Optional<Score> findByCustomTitleAndUserAndPerformedOn(String customTitle, AppUser user, LocalDate performedOn);
 }

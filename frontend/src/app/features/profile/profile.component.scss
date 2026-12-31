@@ -118,6 +118,16 @@
   font-size: 0.9rem;
 }
 
+.edit-profile-button {
+  gap: var(--space-2);
+}
+
+.edit-profile-button__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 .edit-form {
   display: flex;
   flex-direction: column;
@@ -190,6 +200,13 @@
   background: var(--color-primary);
 }
 
+.subscription__cta {
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+
 .action-row {
   display: flex;
   gap: var(--space-2);
@@ -234,9 +251,27 @@
 }
 
 .record-group__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 600;
   margin: 0 0 var(--space-2);
   font-size: 0.9rem;
+}
+
+.record-group__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .record-group__chips {
@@ -278,6 +313,16 @@
   padding: var(--space-3);
   border-radius: var(--radius-m);
 
+  &__icon {
+    width: 20px;
+    height: 20px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
   &__name {
     font-weight: 600;
     font-size: 0.85rem;
@@ -291,6 +336,14 @@
   &__level {
     font-size: 0.7rem;
     opacity: 0.7;
+  }
+
+  &__photo {
+    width: 100%;
+    max-height: 90px;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+    margin-top: var(--space-1);
   }
 }
 

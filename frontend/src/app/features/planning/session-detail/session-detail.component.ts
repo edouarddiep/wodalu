@@ -69,7 +69,7 @@ export class SessionDetailComponent {
   }
 
   protected openProfile(userId: number): void {
-    this.router.navigate(['/members', userId]);
+    this.router.navigate(['/members', userId], { queryParams: { from: `/planning/session/${this.slotId}` } });
   }
 
   protected reserve(): void {

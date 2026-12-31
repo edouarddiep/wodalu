@@ -50,12 +50,18 @@
   font-weight: 600;
 }
 
-.quick-add__capped {
+.quick-add__timing-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   font-size: 0.85rem;
   color: var(--color-text-muted);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
 }
 
 .quick-add__substitutions {
@@ -115,4 +121,19 @@
   text-decoration: underline;
   font-size: 0.85rem;
   padding: 0;
+}
+
+.quick-add__photo {
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+}
+
+.quick-add__photo-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }

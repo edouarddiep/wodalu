@@ -3,6 +3,7 @@ package com.wodalu.billing;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.SubscribeRequest;
 import com.wodalu.billing.dto.SubscriptionDto;
+import com.wodalu.billing.dto.SubscriptionPurchaseResultDto;
 import com.wodalu.user.AppUser;
 import com.wodalu.user.AppUserRepository;
 import org.springframework.http.HttpStatus;
@@ -28,7 +29,7 @@ public class SubscriptionService {
     }
 
     @Transactional
-    public SubscriptionDto subscribe(Long userId, SubscribeRequest request) {
+    public SubscriptionPurchaseResultDto subscribe(Long userId, SubscribeRequest request) {
         AppUser user = appUserRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
         SubscriptionPlan plan = SubscriptionPlanCatalog.get(request.planCode());
@@ -50,8 +51,8 @@ public class SubscriptionService {
 
         Subscription subscription = subscriptionRepository.save(
                 new Subscription(user, plan.code(), request.paymentOption(), price, start, end));
-        invoiceRepository.save(new Invoice(subscription, plan.name(), price));
-        return SubscriptionDto.from(subscription, today);
+        Invoice invoice = invoiceRepository.save(new Invoice(subscription, plan.name(), price));
+        return new SubscriptionPurchaseResultDto(SubscriptionDto.from(subscription, today), invoice.getId());
     }
 
     @Transactional(readOnly = true)

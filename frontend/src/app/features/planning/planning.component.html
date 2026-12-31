@@ -45,7 +45,11 @@
       <div class="booking-card__footer">
         <div class="booking-card__avatars">
           @for (attendee of booking.attendees.slice(0, 3); track attendee.userId) {
-            <span class="booking-card__avatar">{{ initialsOf(attendee.displayName) }}</span>
+            @if (attendee.avatarUrl) {
+              <img class="booking-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
+            } @else {
+              <span class="booking-card__avatar booking-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
+            }
           }
           <span class="booking-card__count">{{ booking.attendees.length }} inscrit{{ booking.attendees.length > 1 ? 's' : '' }}</span>
         </div>

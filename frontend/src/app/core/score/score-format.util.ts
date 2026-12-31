@@ -7,7 +7,10 @@ export function formatScoreValue(score: ScoreDto, scoreType: ScoreType): string 
       if (score.capped) {
         return `${score.reps ?? 0} reps (non fini)`;
       }
-      return formatDuration(score.timeSeconds ?? 0);
+      if (score.timeSeconds == null) {
+        return 'Non chronométré';
+      }
+      return formatDuration(score.timeSeconds);
     case 'AMRAP':
       return `${score.rounds ?? 0} tours + ${score.reps ?? 0} reps`;
     case 'LOAD':

@@ -1,0 +1,66 @@
+<header class="page-header subscribe-header">
+  <a class="subscribe-header__back" routerLink="/profile" aria-label="Retour">‹</a>
+  <h1>Acheter / renouveler</h1>
+</header>
+
+@if (registered()) {
+  <div class="success-card">
+    <p class="success-card__title">Demande enregistrée</p>
+    <p class="success-card__text">
+      Ton abonnement a été enregistré. Le paiement en ligne n'est pas disponible pour le moment : contacte le coach
+      pour le règlement.
+    </p>
+    <a class="button-primary" routerLink="/profile">Retour au profil</a>
+  </div>
+} @else {
+  @if (errorMessage(); as err) {
+    <p class="form-error">{{ err }}</p>
+  }
+
+  <ul class="plan-list">
+    @for (plan of plans(); track plan.code) {
+      <li>
+        <button
+          type="button"
+          class="plan-card"
+          [class.plan-card--selected]="selectedPlanCode() === plan.code"
+          (click)="selectPlan(plan.code)"
+        >
+          <span class="plan-card__name">{{ plan.name }}</span>
+          <span class="plan-card__price">
+            {{ formatChf(plan.monthlyPriceCentimes!) }} / mois × {{ plan.durationMonths }}
+            @if (plan.upfrontPriceCentimes) {
+              <small>ou {{ formatChf(plan.upfrontPriceCentimes) }} en une fois</small>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (selectedPlan(); as plan) {
+    <section class="recap-card">
+      <h3>Récapitulatif</h3>
+      <p class="recap-card__plan">{{ plan.name }} · {{ plan.durationMonths }} mois</p>
+
+      @if (plan.upfrontPriceCentimes) {
+        <div class="form-field">
+          <label>Modalité de règlement</label>
+          <select [ngModel]="paymentOption()" (ngModelChange)="paymentOption.set($event)">
+            <option value="MONTHLY">Mensuel · {{ formatChf(plan.monthlyPriceCentimes!) }} / mois</option>
+            <option value="UPFRONT">En une fois · {{ formatChf(plan.upfrontPriceCentimes) }}</option>
+          </select>
+        </div>
+      }
+
+      <p class="recap-card__total">Montant dû maintenant : {{ formatChf(recapPrice()!) }}</p>
+      <p class="recap-card__hint">
+        Ton nouvel abonnement commence aujourd'hui, ou à la suite de ton abonnement en cours s'il y en a un.
+      </p>
+
+      <button type="button" class="button-primary" [disabled]="confirming()" (click)="confirm()">
+        {{ paymentEnabled() ? 'Confirmer et payer' : 'Confirmer la demande' }}
+      </button>
+    </section>
+  }
+}

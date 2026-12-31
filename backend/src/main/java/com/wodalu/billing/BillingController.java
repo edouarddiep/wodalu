@@ -5,8 +5,8 @@ import com.wodalu.billing.dto.InvoiceDto;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.PaymentStatusDto;
 import com.wodalu.billing.dto.SubscribeRequest;
-import com.wodalu.billing.dto.SubscriptionDto;
 import com.wodalu.billing.dto.SubscriptionPlanDto;
+import com.wodalu.billing.dto.SubscriptionPurchaseResultDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -51,6 +51,12 @@ public class BillingController {
         return subscriptionService.subscriptionsFor(Long.valueOf(authentication.getName()));
     }
 
+    @PostMapping("/me/subscriptions")
+    public SubscriptionPurchaseResultDto subscribeMe(@Valid @RequestBody SubscribeRequest request,
+                                                       Authentication authentication) {
+        return subscriptionService.subscribe(Long.valueOf(authentication.getName()), request);
+    }
+
     @GetMapping("/members/{userId}/subscriptions")
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
     public MySubscriptionsDto forMember(@PathVariable Long userId) {
@@ -59,7 +65,7 @@ public class BillingController {
 
     @PostMapping("/members/{userId}/subscriptions")
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
-    public SubscriptionDto subscribe(@PathVariable Long userId, @Valid @RequestBody SubscribeRequest request) {
+    public SubscriptionPurchaseResultDto subscribe(@PathVariable Long userId, @Valid @RequestBody SubscribeRequest request) {
         return subscriptionService.subscribe(userId, request);
     }
 

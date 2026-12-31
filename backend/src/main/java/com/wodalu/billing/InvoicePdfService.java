@@ -42,6 +42,8 @@ public class InvoicePdfService {
                 y -= 6;
                 y = writeLine(content, regular, 11, margin, y,
                         "Émise le " + DATE_FORMAT.format(invoice.getIssuedAt().atZone(ZoneOffset.UTC)));
+                y = writeLine(content, regular, 11, margin, y,
+                        "Échéance le " + DATE_FORMAT.format(invoice.getDueDate()));
                 y -= 20;
                 y = writeLine(content, bold, 11, margin, y, "Membre");
                 y = writeLine(content, regular, 11, margin, y, member.getDisplayName());

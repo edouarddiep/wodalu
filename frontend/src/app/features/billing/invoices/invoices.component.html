@@ -11,12 +11,18 @@
   @if (list.length === 0) {
     <app-empty-state title="Aucune facture pour le moment" message="Tes factures apparaîtront ici après ton premier abonnement." />
   } @else {
+    @if (totalDueCentimes() > 0) {
+      <p class="invoices-total">Total à payer : <strong>{{ formatChf(totalDueCentimes()) }}</strong></p>
+    }
     <ul class="invoice-list">
       @for (invoice of list; track invoice.id) {
         <li class="invoice-row">
           <div class="invoice-row__info">
             <span class="invoice-row__number">{{ invoice.invoiceNumber }}</span>
-            <span class="invoice-row__meta">{{ invoice.planName }} · {{ formatDisplayInstant(invoice.issuedAt) }}</span>
+            <span class="invoice-row__meta">
+              {{ invoice.planName }} · Émise le {{ formatDisplayInstant(invoice.issuedAt) }} · Échéance le
+              {{ formatDisplayDate(invoice.dueDate) }}
+            </span>
           </div>
           <span class="invoice-row__price">{{ formatChf(invoice.priceCentimes) }}</span>
           <span class="invoice-row__status" [class.invoice-row__status--paid]="invoice.status === 'PAID'">

@@ -61,7 +61,21 @@
       @if (selectedBenchmark(); as benchmark) {
         @switch (benchmark.scoreType) {
           @case ('FOR_TIME') {
-            @if (!capped()) {
+            <div class="quick-add__timing-mode">
+              <label>
+                <input type="radio" name="timingModeBenchmark" [checked]="timingMode() === 'TIMED'" (change)="timingMode.set('TIMED')" />
+                Chronométré
+              </label>
+              <label>
+                <input type="radio" name="timingModeBenchmark" [checked]="timingMode() === 'NOT_TIMED'" (change)="timingMode.set('NOT_TIMED')" />
+                Non chronométré
+              </label>
+              <label>
+                <input type="radio" name="timingModeBenchmark" [checked]="timingMode() === 'CAPPED'" (change)="timingMode.set('CAPPED')" />
+                Temps limite atteint
+              </label>
+            </div>
+            @if (timingMode() === 'TIMED') {
               <div class="quick-add__time">
                 <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
                 <span>:</span>
@@ -69,16 +83,12 @@
                 <span>:</span>
                 <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
               </div>
-            } @else {
+            } @else if (timingMode() === 'CAPPED') {
               <div class="form-field">
                 <label>Répétitions effectuées (temps limite atteint)</label>
                 <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
               </div>
             }
-            <label class="quick-add__capped">
-              <input type="checkbox" [ngModel]="capped()" (ngModelChange)="capped.set($event)" />
-              Temps limite atteint (non terminé)
-            </label>
           }
           @case ('AMRAP') {
             <div class="form-field">
@@ -168,7 +178,21 @@
 
       @switch (customFormat()) {
         @case ('FOR_TIME') {
-          @if (!capped()) {
+          <div class="quick-add__timing-mode">
+            <label>
+              <input type="radio" name="timingModeCustom" [checked]="timingMode() === 'TIMED'" (change)="timingMode.set('TIMED')" />
+              Chronométré
+            </label>
+            <label>
+              <input type="radio" name="timingModeCustom" [checked]="timingMode() === 'NOT_TIMED'" (change)="timingMode.set('NOT_TIMED')" />
+              Non chronométré
+            </label>
+            <label>
+              <input type="radio" name="timingModeCustom" [checked]="timingMode() === 'CAPPED'" (change)="timingMode.set('CAPPED')" />
+              Temps limite atteint
+            </label>
+          </div>
+          @if (timingMode() === 'TIMED') {
             <div class="quick-add__time">
               <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
               <span>:</span>
@@ -176,16 +200,12 @@
               <span>:</span>
               <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
             </div>
-          } @else {
+          } @else if (timingMode() === 'CAPPED') {
             <div class="form-field">
               <label>Répétitions effectuées (temps limite atteint)</label>
               <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
             </div>
           }
-          <label class="quick-add__capped">
-            <input type="checkbox" [ngModel]="capped()" (ngModelChange)="capped.set($event)" />
-            Temps limite atteint (non terminé)
-          </label>
         }
         @case ('AMRAP') {
           <div class="form-field">
@@ -221,6 +241,19 @@
     }
     @if (errorMessage(); as err) {
       <p class="form-error">{{ err }}</p>
+    }
+
+    @if (savedScore() && scoreTitleAndValue()) {
+      <div class="quick-add__photo">
+        @if (photoSaved()) {
+          <p class="quick-add__success">Photo enregistrée avec le score en filigrane.</p>
+        } @else {
+          <label class="quick-add__photo-label">
+            <span>Ajouter une photo à ce score (optionnel)</span>
+            <input type="file" accept="image/jpeg,image/png" [disabled]="photoSaving()" (change)="onPhotoSelected($event)" />
+          </label>
+        }
+      </div>
     }
 
     <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer</button>

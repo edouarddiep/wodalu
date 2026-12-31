@@ -32,12 +32,18 @@
   }
 }
 
-.score-entry__capped {
+.score-entry__timing-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   font-size: 0.85rem;
   color: var(--color-text-muted);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
 }
 
 .score-entry__row {
@@ -74,6 +80,21 @@
   color: var(--color-primary);
   font-weight: 600;
   margin: 0;
+}
+
+.score-entry__photo {
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+}
+
+.score-entry__photo-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }
 
 .score-entry__substitutions {

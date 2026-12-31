@@ -47,7 +47,11 @@
     <div class="participants__grid">
       @for (attendee of slot.attendees; track attendee.userId) {
         <button type="button" class="participant-card" (click)="openProfile(attendee.userId)">
-          <span class="participant-card__avatar">{{ initialsOf(attendee.displayName) }}</span>
+          @if (attendee.avatarUrl) {
+            <img class="participant-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
+          } @else {
+            <span class="participant-card__avatar participant-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
+          }
           <span class="participant-card__name">{{ attendee.displayName }}</span>
         </button>
       }

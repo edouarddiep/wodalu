@@ -29,90 +29,123 @@ form {
   color: var(--color-primary);
 }
 
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+
+  select,
+  input,
+  textarea {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 0 var(--space-2);
+    font-size: 0.9rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    font-family: inherit;
+  }
+
+  textarea {
+    min-height: 60px;
+    padding: var(--space-2);
+    resize: vertical;
+  }
+}
+
+.mini-field--narrow {
+  width: 92px;
+}
+
+.mini-field--grow {
+  flex: 1;
+  min-width: 140px;
+}
+
+.mini-field--full {
+  display: flex;
+  margin-bottom: var(--space-3);
+}
+
 .block-editor {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-m);
-  padding: var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  padding: var(--space-4);
   margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+}
+
+.block-editor__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+
+  button {
+    margin-left: auto;
+  }
 }
 
 .block-editor__row {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
-
-  select,
-  input {
-    min-height: var(--touch-target);
-    border-radius: var(--radius-s);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    padding: 0 var(--space-2);
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    gap: var(--space-1);
-  }
+  margin-bottom: var(--space-3);
 }
 
-textarea {
-  width: 100%;
-  min-height: 60px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-s);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .item-editor {
-  border-top: 1px dashed var(--color-border);
-  padding-top: var(--space-2);
-  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
 }
 
 .item-editor__row {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
+}
 
-  select,
-  input {
-    min-height: var(--touch-target);
-    border-radius: var(--radius-s);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    padding: 0 var(--space-2);
-  }
+.item-editor__remove,
+.set-editor__remove {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0;
 }
 
 .sets {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  margin-left: var(--space-3);
+  gap: var(--space-2);
+  margin-left: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
 }
 
 .set-editor {
   display: flex;
+  align-items: flex-end;
   gap: var(--space-2);
-
-  input {
-    min-height: var(--touch-target);
-    border-radius: var(--radius-s);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    width: 90px;
-  }
 }
 
 .editor-actions {

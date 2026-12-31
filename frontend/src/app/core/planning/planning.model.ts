@@ -3,6 +3,7 @@ export type BookingStatus = 'BOOKED' | 'WAITLISTED' | 'CANCELLED';
 export interface Attendee {
   userId: number;
   displayName: string;
+  avatarUrl: string | null;
 }
 
 export interface Slot {

@@ -80,6 +80,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/billing/invoices/invoices.routes').then((m) => m.INVOICES_ROUTES),
       },
       {
+        path: 'billing/subscribe',
+        loadChildren: () => import('./features/billing/subscribe/subscribe.routes').then((m) => m.SUBSCRIBE_ROUTES),
+      },
+      {
         path: 'messages',
         loadChildren: () =>
           import('./features/messaging/member-thread/member-thread.routes').then((m) => m.MEMBER_THREAD_ROUTES),

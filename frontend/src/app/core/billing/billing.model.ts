@@ -33,6 +33,11 @@ export interface SubscribeRequest {
   paymentOption: PaymentOption;
 }
 
+export interface SubscriptionPurchaseResult {
+  subscription: Subscription;
+  invoiceId: number;
+}
+
 export interface Invoice {
   id: number;
   invoiceNumber: string;
@@ -40,6 +45,7 @@ export interface Invoice {
   priceCentimes: number;
   status: 'ISSUED' | 'PAID' | 'CANCELLED';
   issuedAt: string;
+  dueDate: string;
   paidAt: string | null;
 }
 

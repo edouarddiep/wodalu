@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Invoice } from '../../../core/billing/billing.model';
 import { BillingService } from '../../../core/billing/billing.service';
-import { formatDisplayInstant } from '../../../core/common/date-format.util';
+import { formatDisplayDate, formatDisplayInstant } from '../../../core/common/date-format.util';
 import { formatChf } from '../../../core/common/money.util';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
 
@@ -24,6 +24,12 @@ export class InvoicesComponent {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly formatChf = formatChf;
   protected readonly formatDisplayInstant = formatDisplayInstant;
+  protected readonly formatDisplayDate = formatDisplayDate;
+
+  protected readonly totalDueCentimes = computed(
+    () => this.invoices()?.filter((invoice) => invoice.status === 'ISSUED')
+      .reduce((sum, invoice) => sum + invoice.priceCentimes, 0) ?? 0,
+  );
 
   constructor() {
     this.billingService.myInvoices().subscribe((invoices) => this.invoices.set(invoices));

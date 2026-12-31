@@ -13,54 +13,64 @@
   <h2>Modèles récurrents</h2>
 
   @for (group of templates.controls; track group; let i = $index) {
-    <form [formGroup]="$any(group)" class="template-row">
-      <select formControlName="dayOfWeek">
-        @for (day of days; track day.value) {
-          <option [value]="day.value">{{ day.label }}</option>
-        }
-      </select>
-      <input type="time" formControlName="startTime" />
-      <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
-      <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
-      <input type="text" formControlName="title" placeholder="Titre" />
-      <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
-      <label class="template-row__active">
-        <input type="checkbox" formControlName="active" />
-        Actif
-      </label>
-      <button type="button" class="button-secondary" (click)="saveTemplate(i)">Enregistrer</button>
-      <button type="button" class="button-secondary" (click)="deleteTemplate(i)">Supprimer</button>
+    <form [formGroup]="$any(group)" class="template-card">
+      <div class="template-card__row">
+        <label class="mini-field"><span>Jour</span>
+          <select formControlName="dayOfWeek">
+            @for (day of days; track day.value) {
+              <option [value]="day.value">{{ day.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
+        <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+        <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+      </div>
+      <div class="template-card__row">
+        <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+        <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+        <label class="template-row__active">
+          <input type="checkbox" formControlName="active" />
+          Actif
+        </label>
+      </div>
+      <div class="template-card__actions">
+        <button type="button" class="button-secondary" (click)="saveTemplate(i)">Enregistrer</button>
+        <button type="button" class="button-secondary" (click)="deleteTemplate(i)">Supprimer</button>
+      </div>
     </form>
   }
 
-  <form [formGroup]="newTemplate" class="template-row">
-    <select formControlName="dayOfWeek">
-      @for (day of days; track day.value) {
-        <option [value]="day.value">{{ day.label }}</option>
-      }
-    </select>
-    <input type="time" formControlName="startTime" />
-    <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
-    <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
-    <input type="text" formControlName="title" placeholder="Titre" />
-    <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
-    <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
-      Ajouter un modèle
-    </button>
+  <form [formGroup]="newTemplate" class="template-card template-card--new">
+    <div class="template-card__row">
+      <label class="mini-field"><span>Jour</span>
+        <select formControlName="dayOfWeek">
+          @for (day of days; track day.value) {
+            <option [value]="day.value">{{ day.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
+      <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+      <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+    </div>
+    <div class="template-card__row">
+      <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+      <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+    </div>
+    <div class="template-card__actions">
+      <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
+        Ajouter un modèle
+      </button>
+    </div>
   </form>
 </section>
 
 <section class="admin-section">
   <h2>Générer les créneaux</h2>
   <form [formGroup]="generateForm" class="range-row">
-    <label>
-      Du
-      <input type="date" formControlName="from" />
-    </label>
-    <label>
-      Au
-      <input type="date" formControlName="to" />
-    </label>
+    <label class="mini-field"><span>Du</span><input type="date" formControlName="from" /></label>
+    <label class="mini-field"><span>Au</span><input type="date" formControlName="to" /></label>
     <button type="button" class="button-primary" (click)="generate()">Générer</button>
   </form>
 </section>
@@ -68,19 +78,13 @@
 <section class="admin-section">
   <h2>Créneaux</h2>
   <form [formGroup]="slotsRangeForm" class="range-row">
-    <label>
-      Du
-      <input type="date" formControlName="from" />
-    </label>
-    <label>
-      Au
-      <input type="date" formControlName="to" />
-    </label>
+    <label class="mini-field"><span>Du</span><input type="date" formControlName="from" /></label>
+    <label class="mini-field"><span>Au</span><input type="date" formControlName="to" /></label>
     <button type="button" class="button-secondary" (click)="loadSlots()">Afficher</button>
   </form>
 
-  <label class="enroll-picker">
-    Adhérent à inscrire
+  <label class="mini-field enroll-picker">
+    <span>Adhérent à inscrire</span>
     <select (change)="selectedMemberId.set(+$any($event.target).value)">
       <option [value]="null">—</option>
       @for (member of members(); track member.id) {
@@ -117,15 +121,21 @@
     </article>
   }
 
-  <form [formGroup]="newSlot" class="template-row">
-    <input type="date" formControlName="date" />
-    <input type="time" formControlName="startTime" />
-    <input type="number" formControlName="durationMinutes" min="1" placeholder="Durée (min)" />
-    <input type="number" formControlName="capacity" min="1" placeholder="Capacité" />
-    <input type="text" formControlName="title" placeholder="Titre" />
-    <input type="text" formControlName="coachName" placeholder="Coach (optionnel)" />
-    <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
-      Créer un créneau unique
-    </button>
+  <form [formGroup]="newSlot" class="template-card template-card--new">
+    <div class="template-card__row">
+      <label class="mini-field"><span>Date</span><input type="date" formControlName="date" /></label>
+      <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
+      <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+      <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+    </div>
+    <div class="template-card__row">
+      <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+      <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+    </div>
+    <div class="template-card__actions">
+      <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
+        Créer un créneau unique
+      </button>
+    </div>
   </form>
 </section>

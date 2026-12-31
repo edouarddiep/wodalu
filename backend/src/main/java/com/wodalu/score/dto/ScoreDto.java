@@ -26,6 +26,7 @@ public record ScoreDto(
         String note,
         long sortValue,
         boolean personalRecord,
+        String photoUrl,
         List<SubstitutionDto> substitutions) {
 
     public static ScoreDto from(Score score, boolean personalRecord) {
@@ -47,6 +48,7 @@ public record ScoreDto(
                 score.getNote(),
                 score.getSortValue(),
                 personalRecord,
+                score.getPhotoUrl(),
                 score.getSubstitutions().stream().map(SubstitutionDto::from).toList());
     }
 }

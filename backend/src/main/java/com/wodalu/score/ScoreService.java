@@ -101,7 +101,9 @@ public class ScoreService {
 
     @Transactional
     public ScoreDto saveForBenchmark(Benchmark benchmark, AppUser user, SaveBenchmarkScoreRequest request) {
-        Score score = new Score(user, null, benchmark, request.performedOn(), request.level());
+        Score score = scoreRepository.findByBenchmark_IdAndUserAndPerformedOn(benchmark.getId(), user, request.performedOn())
+                .orElseGet(() -> new Score(user, null, benchmark, request.performedOn(), request.level()));
+        score.setLevel(request.level());
         score.setTimeSeconds(request.timeSeconds());
         score.setCapped(request.capped());
         score.setRounds(request.rounds());
@@ -115,7 +117,8 @@ public class ScoreService {
 
     @Transactional
     public ScoreDto saveCustom(AppUser user, SaveCustomScoreRequest request) {
-        Score score = new Score(user, null, null, request.performedOn(), Level.RX);
+        Score score = scoreRepository.findByCustomTitleAndUserAndPerformedOn(request.title(), user, request.performedOn())
+                .orElseGet(() -> new Score(user, null, null, request.performedOn(), Level.RX));
         score.setCustomTitle(request.title());
         score.setCustomFormat(request.format());
         score.setTimeSeconds(request.timeSeconds());
