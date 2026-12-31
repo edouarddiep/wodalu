@@ -32,3 +32,21 @@ export interface SubscribeRequest {
   planCode: string;
   paymentOption: PaymentOption;
 }
+
+export interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  planName: string;
+  priceCentimes: number;
+  status: 'ISSUED' | 'PAID' | 'CANCELLED';
+  issuedAt: string;
+  paidAt: string | null;
+}
+
+export interface CheckoutSession {
+  url: string;
+}
+
+export interface PaymentStatus {
+  enabled: boolean;
+}

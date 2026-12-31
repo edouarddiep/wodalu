@@ -18,10 +18,13 @@ public class SubscriptionService {
 
     private final AppUserRepository appUserRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final InvoiceRepository invoiceRepository;
 
-    public SubscriptionService(AppUserRepository appUserRepository, SubscriptionRepository subscriptionRepository) {
+    public SubscriptionService(AppUserRepository appUserRepository, SubscriptionRepository subscriptionRepository,
+                                InvoiceRepository invoiceRepository) {
         this.appUserRepository = appUserRepository;
         this.subscriptionRepository = subscriptionRepository;
+        this.invoiceRepository = invoiceRepository;
     }
 
     @Transactional
@@ -45,8 +48,10 @@ public class SubscriptionService {
                 .orElse(today);
         LocalDate end = start.plusMonths(plan.durationMonths()).minusDays(1);
 
-        Subscription subscription = new Subscription(user, plan.code(), request.paymentOption(), price, start, end);
-        return SubscriptionDto.from(subscriptionRepository.save(subscription), today);
+        Subscription subscription = subscriptionRepository.save(
+                new Subscription(user, plan.code(), request.paymentOption(), price, start, end));
+        invoiceRepository.save(new Invoice(subscription, plan.name(), price));
+        return SubscriptionDto.from(subscription, today);
     }
 
     @Transactional(readOnly = true)

@@ -75,6 +75,10 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/public-profile/public-profile.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
       },
+      {
+        path: 'billing/invoices',
+        loadChildren: () => import('./features/billing/invoices/invoices.routes').then((m) => m.INVOICES_ROUTES),
+      },
     ],
   },
   { path: 'login', loadChildren: () => import('./features/auth/login/login.routes').then((m) => m.LOGIN_ROUTES) },

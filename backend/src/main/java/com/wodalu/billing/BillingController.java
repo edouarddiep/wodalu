@@ -1,10 +1,17 @@
 package com.wodalu.billing;
 
+import com.wodalu.billing.dto.CheckoutSessionDto;
+import com.wodalu.billing.dto.InvoiceDto;
 import com.wodalu.billing.dto.MySubscriptionsDto;
+import com.wodalu.billing.dto.PaymentStatusDto;
 import com.wodalu.billing.dto.SubscribeRequest;
 import com.wodalu.billing.dto.SubscriptionDto;
 import com.wodalu.billing.dto.SubscriptionPlanDto;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -21,9 +29,16 @@ import java.util.List;
 public class BillingController {
 
     private final SubscriptionService subscriptionService;
+    private final InvoiceService invoiceService;
+    private final InvoicePdfService invoicePdfService;
+    private final StripePaymentService stripePaymentService;
 
-    public BillingController(SubscriptionService subscriptionService) {
+    public BillingController(SubscriptionService subscriptionService, InvoiceService invoiceService,
+                              InvoicePdfService invoicePdfService, StripePaymentService stripePaymentService) {
         this.subscriptionService = subscriptionService;
+        this.invoiceService = invoiceService;
+        this.invoicePdfService = invoicePdfService;
+        this.stripePaymentService = stripePaymentService;
     }
 
     @GetMapping("/plans")
@@ -46,5 +61,42 @@ public class BillingController {
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
     public SubscriptionDto subscribe(@PathVariable Long userId, @Valid @RequestBody SubscribeRequest request) {
         return subscriptionService.subscribe(userId, request);
+    }
+
+    @GetMapping("/payment-status")
+    public PaymentStatusDto paymentStatus() {
+        return new PaymentStatusDto(stripePaymentService.isEnabled());
+    }
+
+    @GetMapping("/invoices/me")
+    public List<InvoiceDto> myInvoices(Authentication authentication) {
+        return invoiceService.myInvoices(Long.valueOf(authentication.getName()));
+    }
+
+    @GetMapping("/invoices/{id}/pdf")
+    public ResponseEntity<byte[]> invoicePdf(@PathVariable Long id, Authentication authentication) {
+        Invoice invoice = invoiceService.getOwned(id, Long.valueOf(authentication.getName()), isStaff(authentication));
+        byte[] pdf = invoicePdfService.generate(invoice);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"facture-" + id + ".pdf\"")
+                .body(pdf);
+    }
+
+    @PostMapping("/invoices/{id}/checkout")
+    public CheckoutSessionDto checkout(@PathVariable Long id, Authentication authentication,
+                                        HttpServletRequest request) {
+        Invoice invoice = invoiceService.getOwned(id, Long.valueOf(authentication.getName()), isStaff(authentication));
+        String baseUrl = ServletUriComponentsBuilder.fromRequestUri(request).replacePath("/profile").build()
+                .toUriString();
+        String url = stripePaymentService.createCheckoutSession(invoice, baseUrl + "?payment=success",
+                baseUrl + "?payment=cancel");
+        return new CheckoutSessionDto(url);
+    }
+
+    private boolean isStaff(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")
+                        || authority.getAuthority().equals("ROLE_COACH"));
     }
 }

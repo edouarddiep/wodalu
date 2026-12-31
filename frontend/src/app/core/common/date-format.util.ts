@@ -3,6 +3,10 @@ export function formatDisplayDate(iso: string): string {
   return `${day}.${month}.${year}`;
 }
 
+export function formatDisplayInstant(instant: string): string {
+  return formatDisplayDate(instant.slice(0, 10));
+}
+
 const MONTH_ABBREVIATIONS = [
   'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
   'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',

@@ -2,7 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { MySubscriptions, Subscription, SubscribeRequest, SubscriptionPlan } from './billing.model';
+import {
+  CheckoutSession,
+  Invoice,
+  MySubscriptions,
+  PaymentStatus,
+  Subscription,
+  SubscribeRequest,
+  SubscriptionPlan,
+} from './billing.model';
 
 @Injectable({ providedIn: 'root' })
 export class BillingService {
@@ -23,5 +31,21 @@ export class BillingService {
 
   subscribe(userId: number, request: SubscribeRequest): Observable<Subscription> {
     return this.http.post<Subscription>(`${this.baseUrl}/members/${userId}/subscriptions`, request);
+  }
+
+  myInvoices(): Observable<Invoice[]> {
+    return this.http.get<Invoice[]>(`${this.baseUrl}/invoices/me`);
+  }
+
+  downloadInvoicePdf(invoiceId: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/invoices/${invoiceId}/pdf`, { responseType: 'blob' });
+  }
+
+  checkout(invoiceId: number): Observable<CheckoutSession> {
+    return this.http.post<CheckoutSession>(`${this.baseUrl}/invoices/${invoiceId}/checkout`, {});
+  }
+
+  paymentStatus(): Observable<PaymentStatus> {
+    return this.http.get<PaymentStatus>(`${this.baseUrl}/payment-status`);
   }
 }
