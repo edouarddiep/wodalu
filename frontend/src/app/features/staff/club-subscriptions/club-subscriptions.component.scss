@@ -3,6 +3,14 @@
   padding: 0 var(--space-4) var(--space-6);
 }
 
+.back-link {
+  display: block;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-1);
+}
+
 .page-head {
   margin: var(--space-2) 0 var(--space-4);
 
@@ -90,12 +98,15 @@
   font-weight: 700;
 }
 
-.small-btn {
-  font-size: 0.72rem;
-  padding: var(--space-1) var(--space-2);
-  min-height: 0;
+.table-row--clickable {
+  width: 100%;
+  color: var(--color-text);
   text-decoration: none;
-  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  justify-self: end;
 }
 
 .badge {

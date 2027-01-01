@@ -75,6 +75,11 @@ export const routes: Routes = [
           import('./features/coach/planning-admin/planning-admin.routes').then((m) => m.PLANNING_ADMIN_ROUTES),
       },
       {
+        path: 'planning/:id',
+        loadChildren: () =>
+          import('./features/coach/class-detail/class-detail.routes').then((m) => m.CLASS_DETAIL_ROUTES),
+      },
+      {
         path: 'wod',
         loadChildren: () =>
           import('./features/coach/day-editor/day-editor.routes').then((m) => m.DAY_EDITOR_ROUTES),

@@ -3,6 +3,14 @@
   padding: 0 var(--space-4) var(--space-6);
 }
 
+.back-link {
+  display: block;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-1);
+}
+
 .page-head {
   margin: var(--space-2) 0 var(--space-4);
 

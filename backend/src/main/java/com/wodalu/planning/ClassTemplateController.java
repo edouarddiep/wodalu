@@ -32,16 +32,19 @@ public class ClassTemplateController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ClassTemplateDto create(@Valid @RequestBody SaveClassTemplateRequest request) {
         return planningService.createTemplate(request);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ClassTemplateDto update(@PathVariable Long id, @Valid @RequestBody SaveClassTemplateRequest request) {
         return planningService.updateTemplate(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Long id) {
         planningService.deleteTemplate(id);
     }

@@ -1,11 +1,13 @@
 <header class="page-head">
   <div>
     <h1>Planning</h1>
-    <p>Gère les cours et les créneaux</p>
+    <p>Consulte les cours et leurs inscrits</p>
   </div>
-  <button type="button" class="text-btn" (click)="settingsOpen.set(!settingsOpen())">
-    {{ settingsOpen() ? 'Fermer les réglages' : 'Réglages' }}
-  </button>
+  @if (isAdmin()) {
+    <button type="button" class="text-btn" (click)="settingsOpen.set(!settingsOpen())">
+      {{ settingsOpen() ? 'Fermer les réglages' : 'Réglages' }}
+    </button>
+  }
 </header>
 
 <app-day-strip
@@ -21,81 +23,99 @@
   <span>{{ daySlots().length }} créneau(x)</span>
 </div>
 
-<label class="mini-field enroll-picker">
-  <span>Adhérent à inscrire</span>
-  <select (change)="selectedMemberId.set(+$any($event.target).value)">
-    <option [value]="null">—</option>
-    @for (member of members(); track member.id) {
-      <option [value]="member.id">{{ member.displayName }}</option>
-    }
-  </select>
-</label>
-
 <div class="mobile-events">
   @for (slot of daySlots(); track slot.id) {
-    <article class="mobile-event" [class]="'mobile-event--' + classTypeCategories[slot.type]" [class.mobile-event--cancelled]="slot.cancelled">
-      <button type="button" class="mobile-event__main" (click)="slot.cancelled ? null : openEdit(slot)">
-        <span class="mobile-event__icon">
-          @if (slot.type === 'OPEN_GYM') {
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 20H2" /><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z" /><path d="M11 4H8a2 2 0 0 0-2 2v14" /><path d="M14 12h.01" /><path d="M22 20h-3" />
-            </svg>
-          } @else {
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" />
-            </svg>
-          }
-        </span>
-        <span class="mobile-event__words">
-          <time>{{ slot.startTime.slice(0, 5) }}</time>
-          <strong>{{ slot.title }}</strong>
-          <small>{{ slot.coachName || classTypeLabels[slot.type] }}</small>
-        </span>
-        <span class="mobile-event__capacity">
-          <strong>{{ slot.bookedCount }}/{{ slot.capacity }}</strong>
-          <small>{{ slot.cancelled ? 'Annulée' : 'Inscrits' }}</small>
-          <span class="capacity-track"><span [style.width.%]="(slot.bookedCount / slot.capacity) * 100"></span></span>
-        </span>
-        @if (!slot.cancelled) {
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m9 18 6-6-6-6" />
+    <button
+      type="button"
+      class="mobile-event"
+      [class]="'mobile-event--' + classTypeCategories[slot.type]"
+      [class.mobile-event--cancelled]="slot.cancelled"
+      (click)="openSlot(slot)"
+    >
+      <span class="mobile-event__icon">
+        @if (slot.type === 'OPEN_GYM') {
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20H2" /><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z" /><path d="M11 4H8a2 2 0 0 0-2 2v14" /><path d="M14 12h.01" /><path d="M22 20h-3" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" />
           </svg>
         }
-      </button>
+      </span>
+      <span class="mobile-event__words">
+        <time>{{ slot.startTime.slice(0, 5) }}</time>
+        <strong>{{ slot.title }}</strong>
+        <small>{{ slot.coachName || classTypeLabels[slot.type] }}</small>
+      </span>
+      <span class="mobile-event__capacity">
+        <strong>{{ slot.bookedCount }}/{{ slot.capacity }}</strong>
+        <small>{{ slot.cancelled ? 'Annulée' : 'Inscrits' }}</small>
+        <span class="capacity-track"><span [style.width.%]="(slot.bookedCount / slot.capacity) * 100"></span></span>
+      </span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  } @empty {
+    <p class="empty-hint">Aucun créneau ce jour-là.</p>
+  }
+</div>
 
-      @if (slot.attendees.length > 0) {
-        <ul class="slot-row__attendees">
-          @for (attendee of slot.attendees; track attendee.bookingId) {
-            <li>
-              {{ attendee.displayName }}{{ attendee.guest ? ' · Invité' : '' }}
-              @if (attendee.guest) {
-                <button type="button" class="attendee-remove" (click)="removeGuest(slot, attendee.bookingId, attendee.displayName)">retirer</button>
-              } @else {
-                <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId!, attendee.displayName)">retirer</button>
-              }
-            </li>
-          }
-        </ul>
-      }
+@if (isAdmin()) {
+  <div class="mobile-actions">
+    <button type="button" class="button-primary" (click)="openNewSlotForm()">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+      Nouvelle classe
+    </button>
+  </div>
 
-      @if (!slot.cancelled) {
-        <div class="mobile-event__quick-actions">
-          <button type="button" class="button-secondary small-btn" (click)="enrollSelectedMember(slot)">Inscrire l'adhérent</button>
-        </div>
-      }
+  @if (showNewSlotForm()) {
+    <form [formGroup]="newSlot" class="template-card template-card--new">
+      <div class="template-card__row">
+        <label class="mini-field"><span>Date</span><input type="date" formControlName="date" /></label>
+        <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
+        <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+        <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+      </div>
+      <div class="template-card__row">
+        <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+        <label class="mini-field"><span>Type</span>
+          <select formControlName="type">
+            @for (type of classTypes; track type) {
+              <option [value]="type">{{ classTypeLabels[type] }}</option>
+            }
+          </select>
+        </label>
+        <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+      </div>
+      <div class="template-card__actions">
+        <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
+          Créer la classe
+        </button>
+        <button type="button" class="button-secondary" (click)="showNewSlotForm.set(false)">Annuler</button>
+      </div>
+    </form>
+  }
 
-      @if (!slot.cancelled && slot.bookedCount < slot.capacity) {
-        <form [formGroup]="guestForm" class="guest-form">
-          <label class="mini-field"><span>Prénom</span><input type="text" formControlName="firstName" /></label>
-          <label class="mini-field"><span>Nom</span><input type="text" formControlName="lastName" /></label>
-          <button type="button" class="button-secondary" [disabled]="guestForm.invalid" (click)="addGuest(slot)">
-            Ajouter un invité
-          </button>
-        </form>
-      }
+  @if (settingsOpen()) {
+    <section class="admin-section">
+      <h2>Modèles récurrents</h2>
 
-      @if (editingSlotId() === slot.id) {
-        <form [formGroup]="editForm" class="slot-edit">
+      @for (group of templates.controls; track group; let i = $index) {
+        <form [formGroup]="$any(group)" class="template-card">
+          <div class="template-card__row">
+            <label class="mini-field"><span>Jour</span>
+              <select formControlName="dayOfWeek">
+                @for (day of days; track day.value) {
+                  <option [value]="day.value">{{ day.label }}</option>
+                }
+              </select>
+            </label>
+            <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
+            <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+            <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+          </div>
           <div class="template-card__row">
             <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
             <label class="mini-field"><span>Type</span>
@@ -105,73 +125,20 @@
                 }
               </select>
             </label>
-          </div>
-          <div class="template-card__row">
-            <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
-            <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
             <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+            <label class="template-row__active">
+              <input type="checkbox" formControlName="active" />
+              Actif
+            </label>
           </div>
-
           <div class="template-card__actions">
-            <button type="button" class="button-primary" [disabled]="editForm.invalid" (click)="saveSlotEdit(slot)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              Enregistrer
-            </button>
-            <button type="button" class="button-secondary small-btn danger-text" (click)="askCancelSlot(slot)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-              Annuler la classe
-            </button>
-            <button type="button" class="button-secondary" (click)="closeEdit()">Fermer</button>
+            <button type="button" class="button-secondary" (click)="saveTemplate(i)">Enregistrer</button>
+            <button type="button" class="button-secondary" (click)="deleteTemplate(i)">Supprimer</button>
           </div>
         </form>
       }
-    </article>
-  } @empty {
-    <p class="empty-hint">Aucun créneau ce jour-là.</p>
-  }
-</div>
 
-<div class="mobile-actions">
-  <button type="button" class="button-primary" (click)="openNewSlotForm()">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-    Nouvelle classe
-  </button>
-</div>
-
-@if (showNewSlotForm()) {
-  <form [formGroup]="newSlot" class="template-card template-card--new">
-    <div class="template-card__row">
-      <label class="mini-field"><span>Date</span><input type="date" formControlName="date" /></label>
-      <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
-      <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
-      <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
-    </div>
-    <div class="template-card__row">
-      <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
-      <label class="mini-field"><span>Type</span>
-        <select formControlName="type">
-          @for (type of classTypes; track type) {
-            <option [value]="type">{{ classTypeLabels[type] }}</option>
-          }
-        </select>
-      </label>
-      <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
-    </div>
-    <div class="template-card__actions">
-      <button type="button" class="button-primary" [disabled]="newSlot.invalid" (click)="createSlot()">
-        Créer la classe
-      </button>
-      <button type="button" class="button-secondary" (click)="showNewSlotForm.set(false)">Annuler</button>
-    </div>
-  </form>
-}
-
-@if (settingsOpen()) {
-  <section class="admin-section">
-    <h2>Modèles récurrents</h2>
-
-    @for (group of templates.controls; track group; let i = $index) {
-      <form [formGroup]="$any(group)" class="template-card">
+      <form [formGroup]="newTemplate" class="template-card template-card--new">
         <div class="template-card__row">
           <label class="mini-field"><span>Jour</span>
             <select formControlName="dayOfWeek">
@@ -194,56 +161,22 @@
             </select>
           </label>
           <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
-          <label class="template-row__active">
-            <input type="checkbox" formControlName="active" />
-            Actif
-          </label>
         </div>
         <div class="template-card__actions">
-          <button type="button" class="button-secondary" (click)="saveTemplate(i)">Enregistrer</button>
-          <button type="button" class="button-secondary" (click)="deleteTemplate(i)">Supprimer</button>
+          <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
+            Ajouter un modèle
+          </button>
         </div>
       </form>
-    }
+    </section>
 
-    <form [formGroup]="newTemplate" class="template-card template-card--new">
-      <div class="template-card__row">
-        <label class="mini-field"><span>Jour</span>
-          <select formControlName="dayOfWeek">
-            @for (day of days; track day.value) {
-              <option [value]="day.value">{{ day.label }}</option>
-            }
-          </select>
-        </label>
-        <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
-        <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
-        <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
-      </div>
-      <div class="template-card__row">
-        <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
-        <label class="mini-field"><span>Type</span>
-          <select formControlName="type">
-            @for (type of classTypes; track type) {
-              <option [value]="type">{{ classTypeLabels[type] }}</option>
-            }
-          </select>
-        </label>
-        <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
-      </div>
-      <div class="template-card__actions">
-        <button type="button" class="button-primary" [disabled]="newTemplate.invalid" (click)="addTemplate()">
-          Ajouter un modèle
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <section class="admin-section">
-    <h2>Générer les créneaux</h2>
-    <form [formGroup]="generateForm" class="range-row">
-      <label class="mini-field"><span>Du</span><input type="date" formControlName="from" /></label>
-      <label class="mini-field"><span>Au</span><input type="date" formControlName="to" /></label>
-      <button type="button" class="button-primary" (click)="generate()">Générer</button>
-    </form>
-  </section>
+    <section class="admin-section">
+      <h2>Générer les créneaux</h2>
+      <form [formGroup]="generateForm" class="range-row">
+        <label class="mini-field"><span>Du</span><input type="date" formControlName="from" /></label>
+        <label class="mini-field"><span>Au</span><input type="date" formControlName="to" /></label>
+        <button type="button" class="button-primary" (click)="generate()">Générer</button>
+      </form>
+    </section>
+  }
 }

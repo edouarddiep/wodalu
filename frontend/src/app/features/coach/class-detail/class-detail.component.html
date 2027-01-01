@@ -1,0 +1,156 @@
+<header class="page-header">
+  <a class="back-link" routerLink="/staff/planning">‹ Planning</a>
+  <h1>Détail de la classe</h1>
+</header>
+
+@if (loading()) {
+  <p class="status">Chargement…</p>
+} @else if (slot(); as slot) {
+  <section class="class-card">
+    <div class="class-card__top">
+      <h2>{{ slot.title }}</h2>
+      @if (slot.cancelled) {
+        <span class="badge badge--red">Annulée</span>
+      }
+    </div>
+    <p class="class-card__type">{{ classTypeLabels[slot.type] }}</p>
+    <p class="class-card__row">{{ formatDisplayDate(slot.date) }} · {{ timeRange() }}</p>
+    @if (slot.coachName) {
+      <p class="class-card__row">Coach {{ slot.coachName }}</p>
+    }
+    <div class="class-card__capacity">
+      <div class="class-card__capacity-labels">
+        <span>{{ slot.bookedCount }} / {{ slot.capacity }} inscrits</span>
+        <span>{{ slot.capacity - slot.bookedCount }} places libres</span>
+      </div>
+      <div class="class-card__capacity-bar">
+        <div class="class-card__capacity-fill" [style.width.%]="(slot.bookedCount / slot.capacity) * 100"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="roster">
+    <div class="roster__header">
+      <h3>Inscrits</h3>
+      <span>{{ slot.attendees.length }}</span>
+    </div>
+
+    @if (slot.attendees.length === 0) {
+      <p class="status">Aucun inscrit pour le moment.</p>
+    } @else {
+      <ul class="roster__list">
+        @for (attendee of slot.attendees; track attendee.bookingId) {
+          <li class="roster__row">
+            @if (attendee.avatarUrl) {
+              <img class="roster__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
+            } @else {
+              <span class="roster__avatar roster__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
+            }
+            <span class="roster__name">
+              {{ attendee.displayName }}
+              @if (attendee.guest) {
+                <em>· Invité</em>
+              }
+            </span>
+            @if (!attendee.guest) {
+              <button type="button" class="roster__icon-btn" (click)="messageMember(attendee.userId!)" aria-label="Écrire un message">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+              </button>
+            }
+            @if (isAdmin()) {
+              @if (attendee.guest) {
+                <button type="button" class="roster__remove" (click)="removeGuestAttendee(attendee.bookingId, attendee.displayName)">retirer</button>
+              } @else {
+                <button type="button" class="roster__remove" (click)="removeAttendee(attendee.userId!, attendee.displayName)">retirer</button>
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (isAdmin() && !slot.cancelled) {
+    <section class="accordion">
+      <button type="button" class="accordion__header" (click)="toggleAddParticipant()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg>
+        <span>Ajouter un participant</span>
+        <svg class="chevron" [class.chevron--open]="addParticipantOpen()" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+
+      @if (addParticipantOpen()) {
+        <div class="accordion__body">
+          <div class="segment">
+            <button type="button" [class.segment__btn--active]="addMode() === 'member'" class="segment__btn" (click)="addMode.set('member')">Membre existant</button>
+            <button type="button" [class.segment__btn--active]="addMode() === 'guest'" class="segment__btn" (click)="addMode.set('guest')">Invité (drop-in)</button>
+          </div>
+
+          @if (addMode() === 'member') {
+            <div class="autocomplete">
+              <label class="field">
+                <span>Rechercher un membre</span>
+                <input
+                  type="text"
+                  placeholder="Nom du membre…"
+                  [ngModel]="memberSearch()"
+                  (ngModelChange)="onMemberSearchChange($event)"
+                />
+              </label>
+              @if (memberSearch() && !selectedMemberId()) {
+                <ul class="autocomplete__list">
+                  @for (member of memberSuggestions(); track member.id) {
+                    <li>
+                      <button type="button" (click)="selectMember(member.id)">{{ member.displayName }}</button>
+                    </li>
+                  } @empty {
+                    <li class="autocomplete__empty">Aucun membre trouvé.</li>
+                  }
+                </ul>
+              }
+            </div>
+            <button type="button" class="button-primary" [disabled]="!selectedMemberId() || adding()" (click)="bookSelectedMember()">
+              Ajouter ce membre
+            </button>
+          } @else {
+            <label class="field"><span>Prénom</span><input type="text" [ngModel]="guestFirstName()" (ngModelChange)="guestFirstName.set($event)" /></label>
+            <label class="field"><span>Nom</span><input type="text" [ngModel]="guestLastName()" (ngModelChange)="guestLastName.set($event)" /></label>
+            <button type="button" class="button-primary" [disabled]="adding()" (click)="addGuestDropIn()">
+              Ajouter l'invité
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="accordion">
+      <button type="button" class="accordion__header" (click)="toggleEdit()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg>
+        <span>Modifier la classe</span>
+        <svg class="chevron" [class.chevron--open]="editOpen()" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+
+      @if (editOpen()) {
+        <form [formGroup]="editForm" class="accordion__body">
+          <label class="field"><span>Titre</span><input type="text" formControlName="title" /></label>
+          <label class="field">
+            <span>Type</span>
+            <select formControlName="type">
+              @for (type of classTypes; track type) {
+                <option [value]="type">{{ classTypeLabels[type] }}</option>
+              }
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" /></label>
+            <label class="field"><span>Capacité</span><input type="number" formControlName="capacity" /></label>
+          </div>
+          <label class="field"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+          <div class="accordion__actions">
+            <button type="button" class="button-primary" [disabled]="editForm.invalid" (click)="saveEdit()">Enregistrer</button>
+            <button type="button" class="link-danger" (click)="cancelClass()">Annuler la classe</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+}

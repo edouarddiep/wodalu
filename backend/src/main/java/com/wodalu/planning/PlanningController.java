@@ -51,26 +51,26 @@ public class PlanningController {
     }
 
     @PostMapping("/generate")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<SlotDto> generate(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return planningService.generateSlots(from, to);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public SlotDto create(@Valid @RequestBody CreateSlotRequest request) {
         return planningService.createSlot(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public SlotDto update(@PathVariable Long id, @Valid @RequestBody UpdateSlotRequest request) {
         return planningService.updateSlot(id, request);
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public SlotDto cancelSlot(@PathVariable Long id) {
         return planningService.cancelSlot(id);
     }
@@ -86,25 +86,25 @@ public class PlanningController {
     }
 
     @PostMapping("/{id}/book-member/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public BookingDto bookMember(@PathVariable Long id, @PathVariable Long userId) {
         return planningService.book(id, userId);
     }
 
     @DeleteMapping("/{id}/book-member/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public void cancelMemberBooking(@PathVariable Long id, @PathVariable Long userId) {
         planningService.cancelBooking(id, userId);
     }
 
     @PostMapping("/{id}/guests")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public BookingDto addGuest(@PathVariable Long id, @Valid @RequestBody AddGuestRequest request) {
         return planningService.addGuest(id, request.firstName(), request.lastName());
     }
 
     @DeleteMapping("/{id}/guests/{bookingId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    @PreAuthorize("hasRole('ADMIN')")
     public void removeGuest(@PathVariable Long id, @PathVariable Long bookingId) {
         planningService.removeGuest(id, bookingId);
     }

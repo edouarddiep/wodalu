@@ -219,24 +219,6 @@
   }
 }
 
-.pt-plans {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.pt-plan-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-
-  a {
-    text-decoration: none;
-    white-space: nowrap;
-  }
-}
-
 .public-profile__section {
   margin: 0 var(--space-4) var(--space-5);
 

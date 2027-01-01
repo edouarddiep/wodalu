@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BoxService } from '../../../core/box/box.service';
 import { ThemeService } from '../../../core/box/theme.service';
 import { toErrorMessage } from '../../../core/common/http-error.util';
@@ -8,7 +9,7 @@ import { ToastService } from '../../../core/ui/toast/toast.service';
 @Component({
   selector: 'app-box-settings',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './box-settings.component.html',
   styleUrl: './box-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
 import { toErrorMessage } from '../../../core/common/http-error.util';
 import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/day-strip.component';
-import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../core/ui/toast/toast.service';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
 import { CLASS_TYPES, CLASS_TYPE_CATEGORIES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
-import { Member } from '../../../core/user/member.model';
-import { MemberService } from '../../../core/user/member.service';
 
 const TODAY_ISO = toIsoDate(new Date());
 
@@ -34,29 +33,22 @@ const DAYS = [
 export class PlanningAdminComponent {
   private readonly fb = inject(FormBuilder);
   private readonly planningService = inject(PlanningService);
-  private readonly memberService = inject(MemberService);
-  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
 
+  protected readonly isAdmin = computed(() => this.authService.currentUser()?.role === 'ADMIN');
   protected readonly days = DAYS;
   protected readonly classTypes = CLASS_TYPES;
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly classTypeCategories = CLASS_TYPE_CATEGORIES;
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly slots = signal<Slot[]>([]);
-  protected readonly members = signal<Member[]>([]);
-  protected readonly selectedMemberId = signal<number | null>(null);
-  protected readonly editingSlotId = signal<number | null>(null);
-  protected readonly editForm: FormGroup = this.buildEditGroup();
-  protected readonly guestForm: FormGroup = this.fb.group({
-    firstName: ['', Validators.required],
-    lastName: ['', Validators.required],
-  });
+  protected readonly settingsOpen = signal(false);
+  protected readonly showNewSlotForm = signal(false);
 
   protected readonly templates: FormArray = this.fb.array([]);
   protected readonly newTemplate: FormGroup = this.buildTemplateGroup();
-  protected readonly settingsOpen = signal(false);
-  protected readonly showNewSlotForm = signal(false);
 
   protected readonly weekStart = signal(mondayOf(TODAY_ISO));
   protected readonly selectedDate = signal(TODAY_ISO);
@@ -95,7 +87,6 @@ export class PlanningAdminComponent {
   constructor() {
     this.loadTemplates();
     this.loadSlots();
-    this.memberService.list().subscribe((members) => this.members.set(members));
   }
 
   protected onWeekDelta(delta: number): void {
@@ -111,6 +102,10 @@ export class PlanningAdminComponent {
     this.weekStart.set(mondayOf(TODAY_ISO));
     this.selectedDate.set(TODAY_ISO);
     this.loadSlots();
+  }
+
+  protected openSlot(slot: Slot): void {
+    this.router.navigate(['/staff/planning', slot.id]);
   }
 
   protected openNewSlotForm(): void {
@@ -153,20 +148,10 @@ export class PlanningAdminComponent {
     });
   }
 
-  protected async deleteTemplate(index: number): Promise<void> {
+  protected deleteTemplate(index: number): void {
     const id = this.templateGroupAt(index).getRawValue().id as number | null;
     if (!id) {
       this.templates.removeAt(index);
-      return;
-    }
-    const title = this.templateGroupAt(index).getRawValue().title as string;
-    const confirmed = await this.confirmDialogService.confirm({
-      title: 'Supprimer ce modèle récurrent ?',
-      message: `« ${title} » ne sera plus généré automatiquement chaque semaine.`,
-      confirmLabel: 'Supprimer',
-      danger: true,
-    });
-    if (!confirmed) {
       return;
     }
     this.planningService.deleteTemplate(id).subscribe({
@@ -238,125 +223,6 @@ export class PlanningAdminComponent {
     });
   }
 
-  protected openEdit(slot: Slot): void {
-    this.editingSlotId.set(slot.id);
-    this.editForm.reset({
-      durationMinutes: slot.durationMinutes,
-      capacity: slot.capacity,
-      title: slot.title,
-      type: slot.type,
-      coachName: slot.coachName ?? '',
-    });
-  }
-
-  protected closeEdit(): void {
-    this.editingSlotId.set(null);
-  }
-
-  protected saveSlotEdit(slot: Slot): void {
-    const raw = this.editForm.getRawValue();
-    this.planningService
-      .updateSlot(slot.id, {
-        durationMinutes: Number(raw.durationMinutes),
-        capacity: Number(raw.capacity),
-        title: raw.title,
-        type: raw.type,
-        coachName: raw.coachName || null,
-      })
-      .subscribe({
-        next: () => {
-          this.toastService.success('Classe mise à jour.');
-          this.closeEdit();
-          this.loadSlots();
-        },
-        error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-      });
-  }
-
-  protected async askCancelSlot(slot: Slot): Promise<void> {
-    const confirmed = await this.confirmDialogService.confirm({
-      title: 'Annuler cette classe ?',
-      message: `${slot.title} · ${this.formatDisplayDate(slot.date)} à ${slot.startTime.slice(0, 5)} — les inscriptions seront libérées et les inscrits notifiés.`,
-      confirmLabel: 'Confirmer l\'annulation',
-      danger: true,
-    });
-    if (!confirmed) {
-      return;
-    }
-    this.planningService.cancelSlot(slot.id).subscribe({
-      next: () => {
-        this.toastService.success('Classe annulée.');
-        this.closeEdit();
-        this.loadSlots();
-      },
-      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-    });
-  }
-
-  protected enrollSelectedMember(slot: Slot): void {
-    const memberId = this.selectedMemberId();
-    if (!memberId) {
-      return;
-    }
-    this.planningService.bookMember(slot.id, memberId).subscribe({
-      next: () => {
-        this.toastService.success('Adhérent inscrit.');
-        this.loadSlots();
-      },
-      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-    });
-  }
-
-  protected async removeAttendee(slot: Slot, userId: number, displayName: string): Promise<void> {
-    const confirmed = await this.confirmDialogService.confirm({
-      title: 'Retirer cet inscrit ?',
-      message: `${displayName} sera désinscrit·e de ${slot.title}.`,
-      confirmLabel: 'Retirer',
-      danger: true,
-    });
-    if (!confirmed) {
-      return;
-    }
-    this.planningService.cancelMemberBooking(slot.id, userId).subscribe({
-      next: () => {
-        this.loadSlots();
-        this.toastService.success('Inscrit retiré.');
-      },
-      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-    });
-  }
-
-  protected addGuest(slot: Slot): void {
-    const raw = this.guestForm.getRawValue();
-    this.planningService.addGuest(slot.id, raw.firstName, raw.lastName).subscribe({
-      next: () => {
-        this.toastService.success('Invité ajouté.');
-        this.guestForm.reset({ firstName: '', lastName: '' });
-        this.loadSlots();
-      },
-      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-    });
-  }
-
-  protected async removeGuest(slot: Slot, bookingId: number, displayName: string): Promise<void> {
-    const confirmed = await this.confirmDialogService.confirm({
-      title: 'Retirer cet invité ?',
-      message: `${displayName} sera retiré·e de ${slot.title}.`,
-      confirmLabel: 'Retirer',
-      danger: true,
-    });
-    if (!confirmed) {
-      return;
-    }
-    this.planningService.removeGuest(slot.id, bookingId).subscribe({
-      next: () => {
-        this.loadSlots();
-        this.toastService.success('Invité retiré.');
-      },
-      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
-    });
-  }
-
   private buildTemplateGroup(template?: ClassTemplate): FormGroup {
     return this.fb.group({
       id: [template?.id ?? null],
@@ -368,16 +234,6 @@ export class PlanningAdminComponent {
       type: [template?.type ?? 'CROSSFIT_WOD', Validators.required],
       coachName: [template?.coachName ?? ''],
       active: [template?.active ?? true],
-    });
-  }
-
-  private buildEditGroup(): FormGroup {
-    return this.fb.group({
-      durationMinutes: [60, Validators.required],
-      capacity: [12, Validators.required],
-      title: ['', Validators.required],
-      type: ['CROSSFIT_WOD', Validators.required],
-      coachName: [''],
     });
   }
 }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { MySubscriptions, SubscriptionPlan } from '../../core/billing/billing.model';
+import { MySubscriptions } from '../../core/billing/billing.model';
 import { BillingService } from '../../core/billing/billing.service';
 import { benchmarkIconKey } from '../../core/common/benchmark-icon.util';
 import { formatChf } from '../../core/common/money.util';
@@ -41,7 +41,6 @@ export class ProfileComponent {
   protected readonly saving = signal(false);
   protected readonly performance = signal<PublicProfile | null>(null);
   protected readonly subscriptions = signal<MySubscriptions | null>(null);
-  protected readonly ptPlans = signal<SubscriptionPlan[]>([]);
   protected readonly initialsOf = initialsOf;
   protected readonly formatScoreValue = formatScoreValue;
   protected readonly formatChf = formatChf;
@@ -60,7 +59,6 @@ export class ProfileComponent {
     if (user) {
       this.publicProfileService.get(user.id).subscribe((profile) => this.performance.set(profile));
       this.billingService.mySubscriptions().subscribe((subscriptions) => this.subscriptions.set(subscriptions));
-      this.billingService.plans().subscribe((plans) => this.ptPlans.set(plans.filter((plan) => plan.onRequest)));
     }
   }
 

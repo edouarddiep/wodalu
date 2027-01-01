@@ -87,6 +87,9 @@ export class DayEditorComponent {
     blocks: this.fb.array([]),
   });
 
+  protected readonly expandedBlockIndex = signal<number | null>(null);
+  protected readonly expandedItemKey = signal<string | null>(null);
+
   constructor() {
     this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
     this.catalogueService.listComplexes().subscribe((page) => this.complexes.set(page.content));
@@ -168,6 +171,7 @@ export class DayEditorComponent {
 
   protected addBlockOfType(type: BlockType): void {
     this.blocks.push(this.buildBlockGroup(undefined, type));
+    this.expandedBlockIndex.set(this.blocks.length - 1);
   }
 
   protected async removeBlock(index: number): Promise<void> {
@@ -182,6 +186,8 @@ export class DayEditorComponent {
       return;
     }
     this.blocks.removeAt(index);
+    this.expandedBlockIndex.set(null);
+    this.expandedItemKey.set(null);
   }
 
   protected blocksOfType(type: BlockType): FormGroup[] {
@@ -196,8 +202,45 @@ export class DayEditorComponent {
     return TEXT_ONLY_TYPES.includes(group.get('type')?.value);
   }
 
+  protected toggleBlock(index: number): void {
+    this.expandedBlockIndex.update((current) => (current === index ? null : index));
+  }
+
+  protected toggleItem(blockIndex: number, itemIndex: number): void {
+    const key = `${blockIndex}-${itemIndex}`;
+    this.expandedItemKey.update((current) => (current === key ? null : key));
+  }
+
+  protected isItemExpanded(blockIndex: number, itemIndex: number): boolean {
+    return this.expandedItemKey() === `${blockIndex}-${itemIndex}`;
+  }
+
+  protected blockSummary(block: FormGroup): string {
+    const raw = block.getRawValue();
+    if (this.isTextOnly(block)) {
+      return raw.description ? raw.description.slice(0, 70) : 'Texte libre';
+    }
+    const benchmark = this.benchmarks().find((b) => b.id === raw.benchmarkId);
+    const parts = [raw.format, raw.scoreType];
+    if (benchmark) {
+      parts.push(benchmark.name);
+    }
+    return parts.filter(Boolean).join(' · ');
+  }
+
+  protected itemSummary(block: FormGroup, itemIndex: number): string {
+    const raw = this.itemsOf(block).at(itemIndex).getRawValue();
+    const name =
+      raw.targetType === 'complex'
+        ? this.complexes().find((c) => c.id === raw.complexId)?.name
+        : this.movements().find((m) => m.id === raw.movementId)?.name;
+    const reps = raw.reps ? ` · ${raw.reps} reps` : '';
+    return (name ?? 'Mouvement non choisi') + reps;
+  }
+
   protected addItem(block: FormGroup): void {
     this.itemsOf(block).push(this.buildItemGroup());
+    this.expandedItemKey.set(`${this.blockIndex(block)}-${this.itemsOf(block).length - 1}`);
   }
 
   protected async removeItem(block: FormGroup, index: number): Promise<void> {
@@ -211,6 +254,7 @@ export class DayEditorComponent {
       return;
     }
     this.itemsOf(block).removeAt(index);
+    this.expandedItemKey.set(null);
   }
 
   protected addSet(item: FormGroup): void {

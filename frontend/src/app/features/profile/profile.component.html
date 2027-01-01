@@ -83,22 +83,6 @@
     <a class="button-secondary" routerLink="/messages">Contacter KŌA</a>
   </div>
 
-  @if (ptPlans(); as plans) {
-    @if (plans.length > 0) {
-      <section class="placeholder-card pt-plans">
-        <p class="placeholder-card__title">Coaching personnel</p>
-        @for (plan of plans; track plan.code) {
-          <div class="pt-plan-row">
-            <span>{{ plan.name }}</span>
-            <a class="button-secondary" [routerLink]="['/messages']" [queryParams]="{ prefill: 'Bonjour, je suis intéressé·e par la formule ' + plan.name + '. Pouvez-vous me donner un devis ?' }">
-              Demander un devis
-            </a>
-          </div>
-        }
-      </section>
-    }
-  }
-
   @if (performance(); as profile) {
     @if (profile.records.length > 0) {
       <section class="public-profile__section">
@@ -213,8 +197,6 @@
       <a class="button-primary coach-link" routerLink="/staff">Revenir à la gestion du club</a>
     </section>
   }
-  <a class="button-secondary coach-link" routerLink="/blocked-members">Comptes bloqués</a>
-  <a class="button-secondary coach-link" routerLink="/tv">Mode TV</a>
 }
 
 <button type="button" class="button-secondary logout-button" (click)="logout()">Se déconnecter</button>
