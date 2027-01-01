@@ -6,6 +6,8 @@
   <a class="more-link" routerLink="/staff/messages">Messagerie</a>
   @if (currentUser()?.role === 'ADMIN') {
     <a class="more-link" routerLink="/staff/wod/pdf-import">Importer un PDF</a>
+    <a class="more-link" routerLink="/staff/team">Équipe & accès</a>
     <a class="more-link" routerLink="/staff/settings">Paramètres</a>
+    <a class="more-link" routerLink="/staff/audit">Journal d'activité</a>
   }
 </nav>

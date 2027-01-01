@@ -27,6 +27,8 @@ export class BoxSettingsComponent {
     bookingOpenDays: [7, [Validators.required, Validators.min(0)]],
     cancellationHours: [2, [Validators.required, Validators.min(0)]],
     accentColor: ['#ef7a5b', [Validators.required, Validators.pattern(/^#[0-9a-fA-F]{6}$/)]],
+    defaultCapacity: [12, [Validators.required, Validators.min(1)]],
+    waitlistEnabled: [true],
   });
 
   constructor() {

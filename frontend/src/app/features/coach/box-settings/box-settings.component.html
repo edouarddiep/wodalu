@@ -41,5 +41,15 @@
     </div>
   </div>
 
+  <div class="form-field">
+    <label for="defaultCapacity">Capacité par défaut</label>
+    <input id="defaultCapacity" type="number" min="1" formControlName="defaultCapacity" />
+  </div>
+
+  <label class="checkbox-field">
+    <input type="checkbox" formControlName="waitlistEnabled" />
+    Activer la liste d'attente
+  </label>
+
   <button type="button" class="button-primary" [disabled]="form.invalid" (click)="save()">Enregistrer</button>
 </form>

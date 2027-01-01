@@ -4,6 +4,8 @@ export interface BoxSettings {
   bookingOpenDays: number;
   cancellationHours: number;
   accentColor: string;
+  defaultCapacity: number;
+  waitlistEnabled: boolean;
 }
 
 export interface BoxTheme {

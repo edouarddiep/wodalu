@@ -45,9 +45,9 @@ public class AuthService {
         if (appUserRepository.existsByEmail(request.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet e-mail");
         }
-        inviteService.validateAndConsume(request.inviteCode());
+        Role role = inviteService.validateAndConsume(request.inviteCode());
         AppUser user = new AppUser(request.email(), passwordEncoder.encode(request.password()),
-                request.displayName(), Role.MEMBER);
+                request.displayName(), role);
         user.setTermsAcceptedAt(Instant.now());
         appUserRepository.save(user);
         return issueTokenPair(user, UUID.randomUUID());

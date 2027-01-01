@@ -194,9 +194,11 @@ public class PlanningService {
         Booking booking;
         if (bookedCount < slot.getCapacity()) {
             booking = new Booking(slot, user, BookingStatus.BOOKED, null);
-        } else {
+        } else if (settings.isWaitlistEnabled()) {
             long waitlisted = bookingRepository.countBySlot_IdAndStatus(slotId, BookingStatus.WAITLISTED);
             booking = new Booking(slot, user, BookingStatus.WAITLISTED, (int) waitlisted + 1);
+        } else {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce créneau est complet");
         }
         return BookingDto.from(bookingRepository.save(booking));
     }

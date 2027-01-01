@@ -118,6 +118,10 @@ public class AppUser {
         return role;
     }
 
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
     public Sex getSex() {
         return sex;
     }

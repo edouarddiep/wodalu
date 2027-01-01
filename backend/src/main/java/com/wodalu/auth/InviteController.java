@@ -4,6 +4,7 @@ import com.wodalu.auth.dto.CreateInviteRequest;
 import com.wodalu.auth.dto.InviteResponse;
 import com.wodalu.user.AppUser;
 import com.wodalu.user.AppUserRepository;
+import com.wodalu.user.Role;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,8 +36,13 @@ public class InviteController {
     @ResponseStatus(HttpStatus.CREATED)
     public InviteResponse create(@Valid @RequestBody CreateInviteRequest request, Authentication authentication) {
         AppUser coach = currentUser(authentication);
+        Role role = request.role() == null ? Role.MEMBER : request.role();
+        if (role != Role.MEMBER && coach.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Seul l'admin peut inviter un coach ou un admin");
+        }
         InviteService.InviteCreation creation = inviteService.create(coach, request.expiresInHours(),
-                request.maxUses());
+                request.maxUses(), role);
         return InviteResponse.withCode(creation.invite(), creation.plainCode());
     }
 

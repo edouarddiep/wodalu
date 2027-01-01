@@ -110,6 +110,16 @@ export const routes: Routes = [
           import('./features/coach/box-settings/box-settings.routes').then((m) => m.BOX_SETTINGS_ROUTES),
       },
       {
+        path: 'team',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadChildren: () => import('./features/staff/team/team.routes').then((m) => m.TEAM_ROUTES),
+      },
+      {
+        path: 'audit',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadChildren: () => import('./features/staff/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
+      },
+      {
         path: 'more',
         loadChildren: () => import('./features/staff/more/more.routes').then((m) => m.STAFF_MORE_ROUTES),
       },

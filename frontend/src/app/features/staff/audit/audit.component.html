@@ -1,0 +1,27 @@
+<header class="page-header">
+  <a class="back-link" routerLink="/staff/more">‹ Plus</a>
+  <h1>Journal d'activité</h1>
+</header>
+
+<ul class="audit-list">
+  @for (event of events(); track event.id) {
+    <li class="audit-row">
+      <div class="audit-row__top">
+        <span class="audit-row__action">{{ actionLabel(event.action) }}</span>
+        <span class="audit-row__date">{{ formatDisplayInstant(event.createdAt) }}</span>
+      </div>
+      <p class="audit-row__meta">{{ event.actorName }} · {{ event.resourceType }}@if (event.resourceId) { #{{ event.resourceId }} }</p>
+      @if (event.details) {
+        <p class="audit-row__details">{{ event.details }}</p>
+      }
+    </li>
+  } @empty {
+    <p class="empty">Aucun événement.</p>
+  }
+</ul>
+
+<div class="pager">
+  <button type="button" class="button-secondary" [disabled]="page() === 0" (click)="previousPage()">‹ Précédent</button>
+  <span>Page {{ page() + 1 }} / {{ totalPages() || 1 }}</span>
+  <button type="button" class="button-secondary" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">Suivant ›</button>
+</div>

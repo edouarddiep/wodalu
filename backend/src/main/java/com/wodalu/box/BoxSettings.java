@@ -27,6 +27,12 @@ public class BoxSettings {
     @Column(name = "accent_color", nullable = false, length = 7)
     private String accentColor;
 
+    @Column(name = "default_capacity", nullable = false)
+    private int defaultCapacity;
+
+    @Column(name = "waitlist_enabled", nullable = false)
+    private boolean waitlistEnabled;
+
     protected BoxSettings() {
     }
 
@@ -72,5 +78,21 @@ public class BoxSettings {
 
     public void setAccentColor(String accentColor) {
         this.accentColor = accentColor;
+    }
+
+    public int getDefaultCapacity() {
+        return defaultCapacity;
+    }
+
+    public void setDefaultCapacity(int defaultCapacity) {
+        this.defaultCapacity = defaultCapacity;
+    }
+
+    public boolean isWaitlistEnabled() {
+        return waitlistEnabled;
+    }
+
+    public void setWaitlistEnabled(boolean waitlistEnabled) {
+        this.waitlistEnabled = waitlistEnabled;
     }
 }

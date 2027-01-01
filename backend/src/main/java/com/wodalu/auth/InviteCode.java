@@ -1,8 +1,11 @@
 package com.wodalu.auth;
 
 import com.wodalu.user.AppUser;
+import com.wodalu.user.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -36,17 +39,22 @@ public class InviteCode {
     @JoinColumn(name = "created_by")
     private AppUser createdBy;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Role role;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
     protected InviteCode() {
     }
 
-    public InviteCode(String codeHash, Instant expiresAt, int maxUses, AppUser createdBy) {
+    public InviteCode(String codeHash, Instant expiresAt, int maxUses, AppUser createdBy, Role role) {
         this.codeHash = codeHash;
         this.expiresAt = expiresAt;
         this.maxUses = maxUses;
         this.createdBy = createdBy;
+        this.role = role;
     }
 
     public Long getId() {
@@ -71,6 +79,10 @@ public class InviteCode {
 
     public AppUser getCreatedBy() {
         return createdBy;
+    }
+
+    public Role getRole() {
+        return role;
     }
 
     public Instant getCreatedAt() {

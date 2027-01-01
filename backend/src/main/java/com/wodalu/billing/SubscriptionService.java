@@ -1,5 +1,6 @@
 package com.wodalu.billing;
 
+import com.wodalu.audit.AuditService;
 import com.wodalu.billing.dto.AdminGrantRequest;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.SubscribeRequest;
@@ -21,12 +22,14 @@ public class SubscriptionService {
     private final AppUserRepository appUserRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final InvoiceRepository invoiceRepository;
+    private final AuditService auditService;
 
     public SubscriptionService(AppUserRepository appUserRepository, SubscriptionRepository subscriptionRepository,
-                                InvoiceRepository invoiceRepository) {
+                                InvoiceRepository invoiceRepository, AuditService auditService) {
         this.appUserRepository = appUserRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.invoiceRepository = invoiceRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -80,6 +83,9 @@ public class SubscriptionService {
                 request.startDate(), request.endDate());
         subscription.markAsAdminGrant(grantedBy, request.reason());
         subscriptionRepository.save(subscription);
+        auditService.record(grantedByUserId, "ADMIN_SUBSCRIPTION_GRANTED", "subscription", userId.toString(),
+                "%s : %s -> %s (%s)".formatted(user.getDisplayName(), request.startDate(), request.endDate(),
+                        request.reason()));
         return SubscriptionDto.from(subscription, LocalDate.now());
     }
 

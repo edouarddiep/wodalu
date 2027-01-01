@@ -1,0 +1,68 @@
+<header class="page-header">
+  <a class="back-link" routerLink="/staff/more">‹ Plus</a>
+  <h1>Équipe & accès</h1>
+  <p>Les droits du coach sont opérationnels ; les décisions financières sensibles et les permissions restent réservées à l'admin.</p>
+</header>
+
+@if (message(); as msg) {
+  <p class="form-message form-message--success">{{ msg }}</p>
+}
+@if (errorMessage(); as err) {
+  <p class="form-error">{{ err }}</p>
+}
+
+<section class="admin-section">
+  <h2>Équipe du club</h2>
+  @for (member of staff(); track member.id) {
+    <article class="team-row">
+      <div class="team-row__main">
+        <span class="team-row__name">{{ member.displayName }}</span>
+        <span class="team-row__role">{{ member.role === 'ADMIN' ? 'Admin' : 'Coach' }}</span>
+        <span class="team-row__status">{{ member.active ? 'Actif' : 'Suspendu' }}</span>
+        <button type="button" class="button-secondary" (click)="startEdit(member)">Modifier</button>
+      </div>
+
+      @if (editingId() === member.id) {
+        <div class="team-row__edit">
+          <label class="mini-field">
+            <span>Rôle</span>
+            <select [ngModel]="editRole()" (ngModelChange)="editRole.set($event)">
+              <option value="COACH">Coach</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </label>
+          <button type="button" class="button-primary" (click)="saveRole(member)">Enregistrer le rôle</button>
+          <button type="button" class="button-secondary" (click)="toggleActive(member)">
+            {{ member.active ? 'Suspendre' : 'Réactiver' }}
+          </button>
+          <button type="button" class="button-secondary" (click)="cancelEdit()">Fermer</button>
+        </div>
+      }
+    </article>
+  }
+</section>
+
+<section class="admin-section">
+  <h2>Ajouter un membre de l'équipe</h2>
+  <p class="hint">
+    Génère un code d'invitation à communiquer manuellement : la personne choisit son mot de passe en s'inscrivant
+    avec ce code, aucun e-mail n'est envoyé automatiquement.
+  </p>
+  <label class="mini-field">
+    <span>Rôle</span>
+    <select [ngModel]="inviteRole()" (ngModelChange)="inviteRole.set($event)">
+      <option value="COACH">Coach</option>
+      <option value="ADMIN">Admin</option>
+    </select>
+  </label>
+  <button type="button" class="button-primary" [disabled]="creatingInvite()" (click)="createInvite()">
+    Générer le code d'invitation
+  </button>
+
+  @if (createdInvite(); as invite) {
+    <div class="invite-result">
+      <p>Code : <strong>{{ invite.code }}</strong></p>
+      <p class="hint">Valable 72 h, usage unique, rôle {{ invite.role === 'ADMIN' ? 'Admin' : 'Coach' }}.</p>
+    </div>
+  }
+</section>

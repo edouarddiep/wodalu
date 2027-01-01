@@ -2,6 +2,7 @@ package com.wodalu.auth;
 
 import com.wodalu.common.Hashes;
 import com.wodalu.user.AppUser;
+import com.wodalu.user.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -24,10 +25,10 @@ public class InviteService {
     }
 
     @Transactional
-    public InviteCreation create(AppUser createdBy, int expiresInHours, int maxUses) {
+    public InviteCreation create(AppUser createdBy, int expiresInHours, int maxUses, Role role) {
         String plainCode = Hashes.randomHumanCode(CODE_LENGTH);
         Instant expiresAt = Instant.now().plus(expiresInHours, ChronoUnit.HOURS);
-        InviteCode invite = new InviteCode(Hashes.sha256Hex(plainCode), expiresAt, maxUses, createdBy);
+        InviteCode invite = new InviteCode(Hashes.sha256Hex(plainCode), expiresAt, maxUses, createdBy, role);
         inviteCodeRepository.save(invite);
         return new InviteCreation(invite, plainCode);
     }
@@ -37,13 +38,14 @@ public class InviteService {
     }
 
     @Transactional
-    public void validateAndConsume(String plainCode) {
+    public Role validateAndConsume(String plainCode) {
         InviteCode invite = inviteCodeRepository.findByCodeHash(Hashes.sha256Hex(plainCode))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Code d'invitation invalide"));
         if (!invite.isUsable()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Code d'invitation expiré ou épuisé");
         }
         invite.consume();
+        return invite.getRole();
     }
 
     public record InviteCreation(InviteCode invite, String plainCode) {
