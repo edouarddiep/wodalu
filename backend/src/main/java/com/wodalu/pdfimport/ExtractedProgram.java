@@ -16,7 +16,7 @@ public record ExtractedProgram(List<ExtractedDay> days) {
     public record ExtractedBlock(
             @JsonPropertyDescription("Titre court du bloc, par exemple \"Fran\" ou \"Échauffement\"")
             String title,
-            @JsonPropertyDescription("Type de bloc : WARMUP, STRENGTH, SKILL, METCON ou ACCESSORY")
+            @JsonPropertyDescription("Type de bloc : WARMUP (échauffement), STRENGTH_SKILL (force/technique), WOD_METCON (le WOD du jour) ou FINISHER")
             String type,
             @JsonPropertyDescription("Format du bloc : FREE, FOR_TIME, AMRAP, EMOM ou TABATA")
             String format,
@@ -40,10 +40,10 @@ public record ExtractedProgram(List<ExtractedDay> days) {
             @JsonPropertyDescription("Nom du mouvement tel qu'écrit dans le document")
             String movementName,
             Integer reps,
-            @JsonPropertyDescription("Charge Rx en kg pour les hommes si indiquée, sinon null")
-            BigDecimal rxLoadM,
-            @JsonPropertyDescription("Charge Rx en kg pour les femmes si indiquée, sinon null")
-            BigDecimal rxLoadF,
+            @JsonPropertyDescription("Première charge Rx en kg si deux charges sont indiquées (ex. 24/16 kg : la première valeur), sinon la charge unique ; jamais une supposition de sexe")
+            BigDecimal rxLoadA,
+            @JsonPropertyDescription("Seconde charge Rx en kg si deux charges sont indiquées (ex. 24/16 kg : la seconde valeur), sinon null")
+            BigDecimal rxLoadB,
             List<ExtractedSet> prescribedSets) {
     }
 

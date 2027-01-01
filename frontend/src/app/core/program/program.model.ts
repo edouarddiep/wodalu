@@ -1,7 +1,7 @@
 import { ScoreType } from '../catalogue/catalogue.model';
 
 export type ProgramDayStatus = 'DRAFT' | 'PUBLISHED';
-export type BlockType = 'WARMUP' | 'STRENGTH' | 'SKILL' | 'METCON' | 'ACCESSORY';
+export type BlockType = 'WARMUP' | 'STRENGTH_SKILL' | 'WOD_METCON' | 'FINISHER';
 export type BlockFormat = 'FREE' | 'FOR_TIME' | 'AMRAP' | 'EMOM' | 'TABATA';
 
 export interface PrescribedSet {
@@ -19,8 +19,8 @@ export interface BlockItem {
   complexName: string | null;
   reps: number | null;
   note: string | null;
-  rxLoadM: number | null;
-  rxLoadF: number | null;
+  rxLoadA: number | null;
+  rxLoadB: number | null;
   prescribedSets: PrescribedSet[];
 }
 

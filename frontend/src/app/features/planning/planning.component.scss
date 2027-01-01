@@ -123,6 +123,13 @@
   }
 }
 
+.booking-card__type {
+  font-size: 0.7rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
 .booking-card__status {
   flex-shrink: 0;
   font-size: 0.75rem;
@@ -169,6 +176,10 @@
   color: var(--color-primary-contrast);
   font-size: 0.65rem;
   font-weight: 600;
+}
+
+.booking-card__avatar--neutral {
+  background: var(--color-border);
 }
 
 .booking-card__count {

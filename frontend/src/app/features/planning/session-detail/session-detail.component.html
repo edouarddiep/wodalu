@@ -20,6 +20,7 @@
       }
     </header>
 
+    <p class="session-card__type">{{ classTypeLabels[slot.type] }}</p>
     <p class="session-card__day">{{ dayLabel() }}</p>
 
     <p class="session-card__row">🕐 {{ timeRange() }}</p>
@@ -45,15 +46,24 @@
     </div>
 
     <div class="participants__grid">
-      @for (attendee of slot.attendees; track attendee.userId) {
-        <button type="button" class="participant-card" (click)="openProfile(attendee.userId)">
-          @if (attendee.avatarUrl) {
-            <img class="participant-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
-          } @else {
-            <span class="participant-card__avatar participant-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
-          }
-          <span class="participant-card__name">{{ attendee.displayName }}</span>
-        </button>
+      @for (attendee of slot.attendees; track attendee.bookingId) {
+        @if (attendee.guest) {
+          <div class="participant-card participant-card--guest">
+            <span class="participant-card__avatar participant-card__avatar--neutral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="5"></circle></svg>
+            </span>
+            <span class="participant-card__name">{{ attendee.displayName }} <em>· Invité</em></span>
+          </div>
+        } @else {
+          <button type="button" class="participant-card" (click)="openProfile(attendee.userId!)">
+            @if (attendee.avatarUrl) {
+              <img class="participant-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
+            } @else {
+              <span class="participant-card__avatar participant-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
+            }
+            <span class="participant-card__name">{{ attendee.displayName }}</span>
+          </button>
+        }
       }
     </div>
   </section>

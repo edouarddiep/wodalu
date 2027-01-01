@@ -8,7 +8,14 @@ import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-stagi
 import { ProgramService } from '../../../core/program/program.service';
 import { BlockFormat, BlockType, ProgramDay } from '../../../core/program/program.model';
 
-const BLOCK_TYPES: BlockType[] = ['WARMUP', 'STRENGTH', 'SKILL', 'METCON', 'ACCESSORY'];
+const BLOCK_TYPE_ORDER: BlockType[] = ['WARMUP', 'STRENGTH_SKILL', 'WOD_METCON', 'FINISHER'];
+const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
+  WARMUP: 'Warm-up',
+  STRENGTH_SKILL: 'Strength / Skill',
+  WOD_METCON: 'WOD / Metcon',
+  FINISHER: 'Finisher',
+};
+const TEXT_ONLY_TYPES: BlockType[] = ['WARMUP', 'FINISHER'];
 const BLOCK_FORMATS: BlockFormat[] = ['FREE', 'FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
 const SCORE_TYPES = ['FOR_TIME', 'AMRAP', 'LOAD', 'REPS', 'CALORIES', 'NONE'] as const;
 
@@ -27,7 +34,8 @@ export class DayEditorComponent {
   private readonly stagingService = inject(PdfImportStagingService);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly blockTypes = BLOCK_TYPES;
+  protected readonly blockTypeOrder = BLOCK_TYPE_ORDER;
+  protected readonly blockTypeLabels = BLOCK_TYPE_LABELS;
   protected readonly blockFormats = BLOCK_FORMATS;
   protected readonly scoreTypes = SCORE_TYPES;
 
@@ -105,12 +113,24 @@ export class DayEditorComponent {
     this.form.patchValue({ coachNote: day.coachNote ?? '' });
   }
 
-  protected addBlock(): void {
-    this.blocks.push(this.buildBlockGroup());
+  protected addBlockOfType(type: BlockType): void {
+    this.blocks.push(this.buildBlockGroup(undefined, type));
   }
 
   protected removeBlock(index: number): void {
     this.blocks.removeAt(index);
+  }
+
+  protected blocksOfType(type: BlockType): FormGroup[] {
+    return this.blocks.controls.filter((c) => c.get('type')?.value === type) as FormGroup[];
+  }
+
+  protected blockIndex(group: FormGroup): number {
+    return this.blocks.controls.indexOf(group);
+  }
+
+  protected isTextOnly(group: FormGroup): boolean {
+    return TEXT_ONLY_TYPES.includes(group.get('type')?.value);
   }
 
   protected addItem(block: FormGroup): void {
@@ -180,17 +200,19 @@ export class DayEditorComponent {
     });
   }
 
-  private buildBlockGroup(block?: ProgramDay['blocks'][number]): FormGroup {
+  private buildBlockGroup(block?: ProgramDay['blocks'][number], defaultType?: BlockType): FormGroup {
+    const type = block?.type ?? defaultType ?? 'WOD_METCON';
+    const textOnly = TEXT_ONLY_TYPES.includes(type);
     const group = this.fb.group({
-      type: [block?.type ?? 'METCON', Validators.required],
+      type: [type, Validators.required],
       title: [block?.title ?? '', Validators.required],
       description: [block?.description ?? ''],
-      format: [block?.format ?? 'FOR_TIME', Validators.required],
+      format: [block?.format ?? (textOnly ? 'FREE' : 'FOR_TIME'), Validators.required],
       intervalSeconds: [block?.intervalSeconds ?? null],
       rounds: [block?.rounds ?? null],
       workSeconds: [block?.workSeconds ?? null],
       restSeconds: [block?.restSeconds ?? null],
-      scoreType: [block?.scoreType ?? 'FOR_TIME', Validators.required],
+      scoreType: [block?.scoreType ?? (textOnly ? 'NONE' : 'FOR_TIME'), Validators.required],
       timeCapSeconds: [block?.timeCapSeconds ?? null],
       benchmarkId: [block?.benchmarkId ?? null],
       items: this.fb.array((block?.items ?? []).map((item) => this.buildItemGroup(item))),
@@ -205,8 +227,8 @@ export class DayEditorComponent {
       complexId: [item?.complexId ?? null],
       reps: [item?.reps ?? null],
       note: [item?.note ?? ''],
-      rxLoadM: [item?.rxLoadM ?? null],
-      rxLoadF: [item?.rxLoadF ?? null],
+      rxLoadA: [item?.rxLoadA ?? null],
+      rxLoadB: [item?.rxLoadB ?? null],
       prescribedSets: this.fb.array(
         (item?.prescribedSets ?? []).map((set) => this.buildSetGroup(set.setNumber, set.reps, set.percent1rm)),
       ),
@@ -223,18 +245,22 @@ export class DayEditorComponent {
 
   private buildPayload() {
     const raw = this.form.getRawValue();
+    const orderedBlocks = [...raw.blocks].sort(
+      (a: Record<string, unknown>, b: Record<string, unknown>) =>
+        BLOCK_TYPE_ORDER.indexOf(a['type'] as BlockType) - BLOCK_TYPE_ORDER.indexOf(b['type'] as BlockType),
+    );
     return {
       coachNote: raw.coachNote || null,
-      blocks: raw.blocks.map((block: Record<string, unknown>) => ({
-        type: block['type'],
+      blocks: (orderedBlocks as any).map((block: Record<string, unknown>) => ({
+        type: block['type'] as BlockType,
         title: block['title'],
         description: block['description'] || null,
-        format: block['format'],
+        format: TEXT_ONLY_TYPES.includes(block['type'] as BlockType) ? 'FREE' : block['format'],
         intervalSeconds: block['intervalSeconds'] || null,
         rounds: block['rounds'] || null,
         workSeconds: block['workSeconds'] || null,
         restSeconds: block['restSeconds'] || null,
-        scoreType: block['scoreType'],
+        scoreType: TEXT_ONLY_TYPES.includes(block['type'] as BlockType) ? 'NONE' : block['scoreType'],
         timeCapSeconds: block['timeCapSeconds'] || null,
         benchmarkId: block['benchmarkId'] || null,
         items: (block['items'] as Record<string, unknown>[]).map((item) => ({
@@ -242,8 +268,8 @@ export class DayEditorComponent {
           complexId: item['targetType'] === 'complex' ? item['complexId'] || null : null,
           reps: item['reps'] || null,
           note: item['note'] || null,
-          rxLoadM: item['rxLoadM'] || null,
-          rxLoadF: item['rxLoadF'] || null,
+          rxLoadA: item['rxLoadA'] || null,
+          rxLoadB: item['rxLoadB'] || null,
           prescribedSets: item['prescribedSets'],
         })),
       })),

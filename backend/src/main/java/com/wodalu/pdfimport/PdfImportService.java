@@ -260,8 +260,8 @@ public class PdfImportService {
                 movement.map(Movement::getName).orElse(null),
                 item.movementName(),
                 item.reps(),
-                item.rxLoadM(),
-                item.rxLoadF(),
+                item.rxLoadA(),
+                item.rxLoadB(),
                 sets);
     }
 

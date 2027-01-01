@@ -178,8 +178,8 @@ public class ProgramDayService {
             }
             Movement movement = hasMovement ? findMovement(ir.movementId()) : null;
             Complex complex = hasComplex ? findComplex(ir.complexId()) : null;
-            BlockItem item = new BlockItem(position++, movement, complex, ir.reps(), ir.note(), ir.rxLoadM(),
-                    ir.rxLoadF());
+            BlockItem item = new BlockItem(position++, movement, complex, ir.reps(), ir.note(), ir.rxLoadA(),
+                    ir.rxLoadB());
             if (ir.prescribedSets() != null) {
                 item.replacePrescribedSets(ir.prescribedSets().stream()
                         .map(s -> new PrescribedSet(s.setNumber(), s.reps(), s.percent1rm()))
@@ -211,7 +211,7 @@ public class ProgramDayService {
         List<BlockItem> copies = new ArrayList<>();
         for (BlockItem original : source) {
             BlockItem copy = new BlockItem(original.getPosition(), original.getMovement(), original.getComplex(),
-                    original.getReps(), original.getNote(), original.getRxLoadM(), original.getRxLoadF());
+                    original.getReps(), original.getNote(), original.getRxLoadA(), original.getRxLoadB());
             copy.replacePrescribedSets(original.getPrescribedSets().stream()
                     .map(s -> new PrescribedSet(s.getSetNumber(), s.getReps(), s.getPercent1rm()))
                     .toList());

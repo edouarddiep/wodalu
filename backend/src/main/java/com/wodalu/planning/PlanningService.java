@@ -58,7 +58,7 @@ public class PlanningService {
     @Transactional
     public ClassTemplateDto createTemplate(SaveClassTemplateRequest request) {
         ClassTemplate template = new ClassTemplate(request.dayOfWeek(), request.startTime(),
-                request.durationMinutes(), request.capacity(), request.title());
+                request.durationMinutes(), request.capacity(), request.title(), request.type());
         template.setActive(request.active());
         template.setCoachName(request.coachName());
         return ClassTemplateDto.from(classTemplateRepository.save(template));
@@ -73,6 +73,7 @@ public class PlanningService {
         template.setDurationMinutes(request.durationMinutes());
         template.setCapacity(request.capacity());
         template.setTitle(request.title());
+        template.setType(request.type());
         template.setActive(request.active());
         template.setCoachName(request.coachName());
         return ClassTemplateDto.from(template);
@@ -100,7 +101,8 @@ public class PlanningService {
                         .filter(template -> template.getDayOfWeek() == date.getDayOfWeek().getValue())
                         .filter(template -> classSlotRepository.findByDateAndStartTime(date, template.getStartTime()).isEmpty())
                         .map(template -> classSlotRepository.save(new ClassSlot(date, template.getStartTime(),
-                                template.getDurationMinutes(), template.getCapacity(), template.getTitle(), template))))
+                                template.getDurationMinutes(), template.getCapacity(), template.getTitle(),
+                                template.getType(), template))))
                 .toList();
         return created.stream().map(slot -> toSlotDto(slot, null)).toList();
     }
@@ -111,7 +113,7 @@ public class PlanningService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Un créneau existe déjà à cette date et heure");
         }
         ClassSlot slot = new ClassSlot(request.date(), request.startTime(), request.durationMinutes(),
-                request.capacity(), request.title(), null);
+                request.capacity(), request.title(), request.type(), null);
         slot.setCoachName(request.coachName());
         return toSlotDto(classSlotRepository.save(slot), null);
     }
@@ -122,6 +124,7 @@ public class PlanningService {
         slot.setDurationMinutes(request.durationMinutes());
         slot.setCapacity(request.capacity());
         slot.setTitle(request.title());
+        slot.setType(request.type());
         slot.setCoachName(request.coachName());
         return toSlotDto(slot, null);
     }
@@ -199,6 +202,51 @@ public class PlanningService {
     }
 
     @Transactional
+    public BookingDto addGuest(Long slotId, String firstName, String lastName) {
+        ClassSlot slot = classSlotRepository.findWithLockById(slotId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Créneau introuvable"));
+        if (slot.isCancelled()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce créneau est annulé");
+        }
+
+        List<Booking> active = bookingRepository
+                .findAllBySlot_IdInAndStatusNot(List.of(slotId), BookingStatus.CANCELLED);
+        boolean duplicate = active.stream()
+                .anyMatch(b -> b.isGuest() && b.getGuestFirstName().equalsIgnoreCase(firstName)
+                        && b.getGuestLastName().equalsIgnoreCase(lastName));
+        if (duplicate) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet invité est déjà inscrit à ce créneau");
+        }
+
+        long bookedCount = active.stream().filter(b -> b.getStatus() == BookingStatus.BOOKED).count();
+        if (bookedCount >= slot.getCapacity()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Créneau complet");
+        }
+
+        Booking booking = Booking.forGuest(slot, firstName, lastName, BookingStatus.BOOKED, null);
+        return BookingDto.from(bookingRepository.save(booking));
+    }
+
+    @Transactional
+    public void removeGuest(Long slotId, Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+        if (!booking.isGuest() || !booking.getSlot().getId().equals(slotId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Invité introuvable pour ce créneau");
+        }
+        boolean wasBooked = booking.getStatus() == BookingStatus.BOOKED;
+        booking.cancel();
+        if (wasBooked) {
+            bookingRepository.findFirstBySlot_IdAndStatusOrderByWaitlistRankAsc(slotId, BookingStatus.WAITLISTED)
+                    .ifPresent(promoted -> {
+                        promoted.setStatus(BookingStatus.BOOKED);
+                        promoted.setWaitlistRank(null);
+                    });
+        }
+        reRankWaitlist(slotId);
+    }
+
+    @Transactional
     public void cancelBooking(Long slotId, Long userId) {
         ClassSlot slot = classSlotRepository.findWithLockById(slotId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Créneau introuvable"));
@@ -269,14 +317,14 @@ public class PlanningService {
                 .toList();
 
         Optional<Booking> mine = bookings.stream()
-                .filter(b -> b.getUser().getId().equals(currentUserId))
+                .filter(b -> !b.isGuest() && b.getUser().getId().equals(currentUserId))
                 .findFirst();
 
         List<AttendeeDto> attendees = booked.stream().map(AttendeeDto::from).toList();
 
         return new SlotDto(slot.getId(), slot.getDate(), slot.getStartTime(), slot.getDurationMinutes(),
-                slot.getCapacity(), slot.getTitle(), slot.getCoachName(), slot.isCancelled(), booked.size(),
-                waitlisted.size(), mine.map(Booking::getStatus).orElse(null),
+                slot.getCapacity(), slot.getTitle(), slot.getType(), slot.getCoachName(), slot.isCancelled(),
+                booked.size(), waitlisted.size(), mine.map(Booking::getStatus).orElse(null),
                 mine.map(Booking::getWaitlistRank).orElse(null), attendees);
     }
 

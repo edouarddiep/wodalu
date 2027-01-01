@@ -10,7 +10,6 @@ import { formatChf } from '../../core/common/money.util';
 import { formatDisplayDate } from '../../core/common/date-format.util';
 import { initialsOf } from '../../core/common/initials.util';
 import { movementIconKey } from '../../core/common/movement-icon.util';
-import { PdfImportService } from '../../core/pdfimport/pdfimport.service';
 import { PublicProfile } from '../../core/profile/public-profile.model';
 import { PublicProfileService } from '../../core/profile/public-profile.service';
 import { formatScoreValue } from '../../core/score/score-format.util';
@@ -32,7 +31,6 @@ export class ProfileComponent {
   private readonly userProfileService = inject(UserProfileService);
   private readonly publicProfileService = inject(PublicProfileService);
   private readonly billingService = inject(BillingService);
-  private readonly pdfImportService = inject(PdfImportService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
@@ -44,7 +42,6 @@ export class ProfileComponent {
   protected readonly performance = signal<PublicProfile | null>(null);
   protected readonly subscriptions = signal<MySubscriptions | null>(null);
   protected readonly ptPlans = signal<SubscriptionPlan[]>([]);
-  protected readonly pdfImportEnabled = signal(false);
   protected readonly initialsOf = initialsOf;
   protected readonly formatScoreValue = formatScoreValue;
   protected readonly formatChf = formatChf;
@@ -64,12 +61,6 @@ export class ProfileComponent {
       this.publicProfileService.get(user.id).subscribe((profile) => this.performance.set(profile));
       this.billingService.mySubscriptions().subscribe((subscriptions) => this.subscriptions.set(subscriptions));
       this.billingService.plans().subscribe((plans) => this.ptPlans.set(plans.filter((plan) => plan.onRequest)));
-      if (user.role === 'ADMIN' || user.role === 'COACH') {
-        this.pdfImportService.status().subscribe({
-          next: (status) => this.pdfImportEnabled.set(status.enabled),
-          error: () => this.pdfImportEnabled.set(false),
-        });
-      }
     }
   }
 

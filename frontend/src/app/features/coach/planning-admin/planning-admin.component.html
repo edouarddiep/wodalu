@@ -28,6 +28,13 @@
       </div>
       <div class="template-card__row">
         <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+        <label class="mini-field"><span>Type</span>
+          <select formControlName="type">
+            @for (type of classTypes; track type) {
+              <option [value]="type">{{ classTypeLabels[type] }}</option>
+            }
+          </select>
+        </label>
         <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
         <label class="template-row__active">
           <input type="checkbox" formControlName="active" />
@@ -56,6 +63,13 @@
     </div>
     <div class="template-card__row">
       <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+      <label class="mini-field"><span>Type</span>
+        <select formControlName="type">
+          @for (type of classTypes; track type) {
+            <option [value]="type">{{ classTypeLabels[type] }}</option>
+          }
+        </select>
+      </label>
       <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
     </div>
     <div class="template-card__actions">
@@ -98,25 +112,78 @@
       <div class="slot-row__main">
         <span>{{ formatDisplayDate(slot.date) }} {{ slot.startTime.slice(0, 5) }}</span>
         <span>{{ slot.title }}</span>
+        <span class="slot-row__type">{{ classTypeLabels[slot.type] }}</span>
         <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
         @if (!slot.cancelled) {
           <button type="button" class="button-secondary" (click)="enrollSelectedMember(slot)">Inscrire</button>
-          <button type="button" class="button-secondary" (click)="cancelSlot(slot)">Annuler</button>
+          <button type="button" class="button-secondary" (click)="openEdit(slot)">Modifier</button>
         } @else {
           <span>Annulé</span>
         }
       </div>
       @if (slot.attendees.length > 0) {
         <ul class="slot-row__attendees">
-          @for (attendee of slot.attendees; track attendee.userId) {
+          @for (attendee of slot.attendees; track attendee.bookingId) {
             <li>
-              {{ attendee.displayName }}
-              <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId)">
-                retirer
-              </button>
+              {{ attendee.displayName }}{{ attendee.guest ? ' · Invité' : '' }}
+              @if (attendee.guest) {
+                <button type="button" class="attendee-remove" (click)="removeGuest(slot, attendee.bookingId)">
+                  retirer
+                </button>
+              } @else {
+                <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId!)">
+                  retirer
+                </button>
+              }
             </li>
           }
         </ul>
+      }
+
+      @if (!slot.cancelled && slot.bookedCount < slot.capacity) {
+        <form [formGroup]="guestForm" class="guest-form">
+          <label class="mini-field"><span>Prénom</span><input type="text" formControlName="firstName" /></label>
+          <label class="mini-field"><span>Nom</span><input type="text" formControlName="lastName" /></label>
+          <button type="button" class="button-secondary" [disabled]="guestForm.invalid" (click)="addGuest(slot)">
+            Ajouter un invité
+          </button>
+        </form>
+      }
+
+      @if (editingSlotId() === slot.id) {
+        <form [formGroup]="editForm" class="slot-edit">
+          <div class="template-card__row">
+            <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+            <label class="mini-field"><span>Type</span>
+              <select formControlName="type">
+                @for (type of classTypes; track type) {
+                  <option [value]="type">{{ classTypeLabels[type] }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="template-card__row">
+            <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
+            <label class="mini-field mini-field--narrow"><span>Capacité</span><input type="number" formControlName="capacity" min="1" /></label>
+            <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
+          </div>
+
+          @if (confirmingCancelId() === slot.id) {
+            <div class="cancel-confirm">
+              <p>Confirmer l'annulation de cette classe ? Les inscriptions seront libérées et les inscrits notifiés.</p>
+              <div class="template-card__actions">
+                <button type="button" class="button-primary" (click)="confirmCancelSlot(slot)">Confirmer l'annulation</button>
+                <button type="button" class="button-secondary" (click)="abortCancelSlot()">Ne pas annuler</button>
+              </div>
+            </div>
+          } @else {
+            <div class="template-card__actions">
+              <button type="button" class="button-primary" [disabled]="editForm.invalid" (click)="saveSlotEdit(slot)">Enregistrer</button>
+              <button type="button" class="button-secondary" (click)="askCancelSlot(slot.id)">Annuler la classe</button>
+              <button type="button" class="button-secondary" (click)="closeEdit()">Fermer</button>
+            </div>
+          }
+        </form>
       }
     </article>
   }
@@ -130,6 +197,13 @@
     </div>
     <div class="template-card__row">
       <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
+      <label class="mini-field"><span>Type</span>
+        <select formControlName="type">
+          @for (type of classTypes; track type) {
+            <option [value]="type">{{ classTypeLabels[type] }}</option>
+          }
+        </select>
+      </label>
       <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
     </div>
     <div class="template-card__actions">

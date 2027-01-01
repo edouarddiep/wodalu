@@ -1,6 +1,7 @@
 package com.wodalu.planning.dto;
 
 import com.wodalu.planning.BookingStatus;
+import com.wodalu.planning.ClassType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,6 +14,7 @@ public record SlotDto(
         int durationMinutes,
         int capacity,
         String title,
+        ClassType type,
         String coachName,
         boolean cancelled,
         int bookedCount,

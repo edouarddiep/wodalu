@@ -22,7 +22,7 @@
         <span class="member-row__email">{{ member.email }}</span>
       </div>
       <span class="member-row__role">{{ member.role }}</span>
-      <a class="button-secondary" [routerLink]="['/coach/members', member.id, 'billing']">Abonnement</a>
+      <a class="button-secondary" [routerLink]="['/staff/members', member.id, 'billing']">Abonnement</a>
       @if (member.role !== 'ADMIN') {
         <button type="button" class="button-secondary" (click)="toggleActive(member)">
           {{ member.active ? 'Désactiver' : 'Activer' }}

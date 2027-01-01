@@ -14,8 +14,8 @@ public record BlockItemDto(
         String complexName,
         Integer reps,
         String note,
-        BigDecimal rxLoadM,
-        BigDecimal rxLoadF,
+        BigDecimal rxLoadA,
+        BigDecimal rxLoadB,
         List<PrescribedSetDto> prescribedSets) {
 
     public static BlockItemDto from(BlockItem item) {
@@ -28,8 +28,8 @@ public record BlockItemDto(
                 item.getComplex() != null ? item.getComplex().getName() : null,
                 item.getReps(),
                 item.getNote(),
-                item.getRxLoadM(),
-                item.getRxLoadF(),
+                item.getRxLoadA(),
+                item.getRxLoadB(),
                 item.getPrescribedSets().stream().map(PrescribedSetDto::from).toList());
     }
 }

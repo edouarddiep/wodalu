@@ -15,8 +15,8 @@
         @if (item.reps) {
           <span class="block__item-reps">{{ item.reps }} reps</span>
         }
-        @if (item.rxLoadM || item.rxLoadF) {
-          <span class="block__item-load">Rx {{ item.rxLoadM }}/{{ item.rxLoadF }} kg</span>
+        @if (item.rxLoadA || item.rxLoadB) {
+          <span class="block__item-load">Rx {{ item.rxLoadA }}/{{ item.rxLoadB }} kg</span>
         }
         @if (item.note) {
           <span class="block__item-note">{{ item.note }}</span>

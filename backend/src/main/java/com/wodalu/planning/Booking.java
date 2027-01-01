@@ -26,9 +26,15 @@ public class Booking {
     @JoinColumn(name = "slot_id", nullable = false)
     private ClassSlot slot;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "user_id")
     private AppUser user;
+
+    @Column(name = "guest_first_name", length = 100)
+    private String guestFirstName;
+
+    @Column(name = "guest_last_name", length = 100)
+    private String guestLastName;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -46,11 +52,23 @@ public class Booking {
     protected Booking() {
     }
 
-    public Booking(ClassSlot slot, AppUser user, BookingStatus status, Integer waitlistRank) {
+    private Booking(ClassSlot slot, AppUser user, String guestFirstName, String guestLastName, BookingStatus status,
+                     Integer waitlistRank) {
         this.slot = slot;
         this.user = user;
+        this.guestFirstName = guestFirstName;
+        this.guestLastName = guestLastName;
         this.status = status;
         this.waitlistRank = waitlistRank;
+    }
+
+    public Booking(ClassSlot slot, AppUser user, BookingStatus status, Integer waitlistRank) {
+        this(slot, user, null, null, status, waitlistRank);
+    }
+
+    public static Booking forGuest(ClassSlot slot, String firstName, String lastName, BookingStatus status,
+                                    Integer waitlistRank) {
+        return new Booking(slot, null, firstName, lastName, status, waitlistRank);
     }
 
     public Long getId() {
@@ -63,6 +81,22 @@ public class Booking {
 
     public AppUser getUser() {
         return user;
+    }
+
+    public String getGuestFirstName() {
+        return guestFirstName;
+    }
+
+    public String getGuestLastName() {
+        return guestLastName;
+    }
+
+    public boolean isGuest() {
+        return user == null;
+    }
+
+    public String displayName() {
+        return isGuest() ? guestFirstName + " " + guestLastName : user.getDisplayName();
     }
 
     public BookingStatus getStatus() {

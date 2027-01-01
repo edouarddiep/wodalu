@@ -6,11 +6,10 @@ import { ScoreEntryComponent } from '../score-entry/score-entry.component';
 import { LeaderboardComponent } from '../leaderboard/leaderboard.component';
 
 const BLOCK_TYPE_LABELS: Record<Block['type'], string> = {
-  WARMUP: 'Échauffement',
-  STRENGTH: 'Force',
-  SKILL: 'Technique',
-  METCON: 'Metcon',
-  ACCESSORY: 'Accessoire',
+  WARMUP: 'Warm-up',
+  STRENGTH_SKILL: 'Strength / Skill',
+  WOD_METCON: 'WOD / Metcon',
+  FINISHER: 'Finisher',
 };
 
 @Component({

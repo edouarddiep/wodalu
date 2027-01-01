@@ -48,11 +48,13 @@ public class BlockItem {
     @Column(columnDefinition = "text")
     private String note;
 
-    @Column(name = "rx_load_m", precision = 6, scale = 2)
-    private BigDecimal rxLoadM;
+    /** Catégorie RX A : définie librement par le coach, jamais liée au sexe. */
+    @Column(name = "rx_load_a", precision = 6, scale = 2)
+    private BigDecimal rxLoadA;
 
-    @Column(name = "rx_load_f", precision = 6, scale = 2)
-    private BigDecimal rxLoadF;
+    /** Catégorie RX B : définie librement par le coach, jamais liée au sexe. */
+    @Column(name = "rx_load_b", precision = 6, scale = 2)
+    private BigDecimal rxLoadB;
 
     @OneToMany(mappedBy = "blockItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("setNumber asc")
@@ -62,14 +64,14 @@ public class BlockItem {
     }
 
     public BlockItem(int position, Movement movement, Complex complex, Integer reps, String note,
-                      BigDecimal rxLoadM, BigDecimal rxLoadF) {
+                      BigDecimal rxLoadA, BigDecimal rxLoadB) {
         this.position = position;
         this.movement = movement;
         this.complex = complex;
         this.reps = reps;
         this.note = note;
-        this.rxLoadM = rxLoadM;
-        this.rxLoadF = rxLoadF;
+        this.rxLoadA = rxLoadA;
+        this.rxLoadB = rxLoadB;
     }
 
     void setBlock(Block block) {
@@ -104,12 +106,12 @@ public class BlockItem {
         return note;
     }
 
-    public BigDecimal getRxLoadM() {
-        return rxLoadM;
+    public BigDecimal getRxLoadA() {
+        return rxLoadA;
     }
 
-    public BigDecimal getRxLoadF() {
-        return rxLoadF;
+    public BigDecimal getRxLoadB() {
+        return rxLoadB;
     }
 
     public List<PrescribedSet> getPrescribedSets() {

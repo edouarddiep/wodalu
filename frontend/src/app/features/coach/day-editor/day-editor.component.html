@@ -29,126 +29,128 @@
   </div>
 
   <div formArrayName="blocks" class="blocks">
-    @for (block of blocks.controls; track block; let blockIndex = $index) {
-      <fieldset [formGroupName]="blockIndex" class="block-editor">
-        <div class="block-editor__header">
-          <label class="mini-field">
-            <span>Type de bloc</span>
-            <select formControlName="type">
-              @for (type of blockTypes; track type) {
-                <option [value]="type">{{ type }}</option>
-              }
-            </select>
-          </label>
-          <label class="mini-field mini-field--grow">
-            <span>Titre</span>
-            <input type="text" formControlName="title" />
-          </label>
-          <button type="button" class="button-secondary" (click)="removeBlock(blockIndex)">Supprimer</button>
-        </div>
+    @for (type of blockTypeOrder; track type) {
+      <section class="block-category">
+        <h2 class="block-category__title">{{ blockTypeLabels[type] }}</h2>
 
-        <label class="mini-field mini-field--full">
-          <span>Description (optionnel)</span>
-          <textarea formControlName="description"></textarea>
-        </label>
+        @for (block of blocksOfType(type); track block) {
+          <fieldset [formGroupName]="blockIndex(block)" class="block-editor">
+            <div class="block-editor__header">
+              <label class="mini-field mini-field--grow">
+                <span>Titre</span>
+                <input type="text" formControlName="title" />
+              </label>
+              <button type="button" class="button-secondary" (click)="removeBlock(blockIndex(block))">Supprimer</button>
+            </div>
 
-        <div class="block-editor__row">
-          <label class="mini-field">
-            <span>Format</span>
-            <select formControlName="format">
-              @for (format of blockFormats; track format) {
-                <option [value]="format">{{ format }}</option>
-              }
-            </select>
-          </label>
-          <label class="mini-field">
-            <span>Type de score</span>
-            <select formControlName="scoreType">
-              @for (type of scoreTypes; track type) {
-                <option [value]="type">{{ type }}</option>
-              }
-            </select>
-          </label>
-          <label class="mini-field">
-            <span>Benchmark</span>
-            <select formControlName="benchmarkId">
-              <option [value]="null">—</option>
-              @for (b of benchmarks(); track b.id) {
-                <option [value]="b.id">{{ b.name }}</option>
-              }
-            </select>
-          </label>
-        </div>
+            <label class="mini-field mini-field--full">
+              <span>Texte (prescription exacte)</span>
+              <textarea formControlName="description"></textarea>
+            </label>
 
-        <div class="block-editor__row">
-          <label class="mini-field mini-field--narrow"><span>Intervalle (s)</span><input type="number" formControlName="intervalSeconds" /></label>
-          <label class="mini-field mini-field--narrow"><span>Tours</span><input type="number" formControlName="rounds" /></label>
-          <label class="mini-field mini-field--narrow"><span>Travail (s)</span><input type="number" formControlName="workSeconds" /></label>
-          <label class="mini-field mini-field--narrow"><span>Repos (s)</span><input type="number" formControlName="restSeconds" /></label>
-          <label class="mini-field mini-field--narrow"><span>Temps limite (s)</span><input type="number" formControlName="timeCapSeconds" /></label>
-        </div>
-
-        <div [formArrayName]="'items'" class="items">
-          @for (item of itemsOf(block).controls; track item; let itemIndex = $index) {
-            <div [formGroupName]="itemIndex" class="item-editor">
-              <div class="item-editor__row">
+            @if (!isTextOnly(block)) {
+              <div class="block-editor__row">
                 <label class="mini-field">
-                  <span>Cible</span>
-                  <select formControlName="targetType">
-                    <option value="movement">Mouvement</option>
-                    <option value="complex">Complexe</option>
+                  <span>Format</span>
+                  <select formControlName="format">
+                    @for (format of blockFormats; track format) {
+                      <option [value]="format">{{ format }}</option>
+                    }
                   </select>
                 </label>
-                @if (item.get('targetType')?.value === 'movement') {
-                  <label class="mini-field mini-field--grow">
-                    <span>Mouvement</span>
-                    <select formControlName="movementId">
-                      <option [value]="null">—</option>
-                      @for (m of movements(); track m.id) {
-                        <option [value]="m.id">{{ m.name }}</option>
-                      }
-                    </select>
-                  </label>
-                } @else {
-                  <label class="mini-field mini-field--grow">
-                    <span>Complexe</span>
-                    <select formControlName="complexId">
-                      <option [value]="null">—</option>
-                      @for (c of complexes(); track c.id) {
-                        <option [value]="c.id">{{ c.name }}</option>
-                      }
-                    </select>
-                  </label>
-                }
-                <label class="mini-field mini-field--narrow"><span>Répétitions</span><input type="number" formControlName="reps" /></label>
-                <button type="button" class="button-secondary item-editor__remove" (click)="removeItem(block, itemIndex)" aria-label="Supprimer l'item">×</button>
-              </div>
-              <div class="item-editor__row">
-                <label class="mini-field mini-field--narrow"><span>Rx H (kg)</span><input type="number" formControlName="rxLoadM" /></label>
-                <label class="mini-field mini-field--narrow"><span>Rx F (kg)</span><input type="number" formControlName="rxLoadF" /></label>
-                <label class="mini-field mini-field--grow"><span>Note</span><input type="text" formControlName="note" /></label>
+                <label class="mini-field">
+                  <span>Type de score</span>
+                  <select formControlName="scoreType">
+                    @for (scoreType of scoreTypes; track scoreType) {
+                      <option [value]="scoreType">{{ scoreType }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="mini-field">
+                  <span>Benchmark</span>
+                  <select formControlName="benchmarkId">
+                    <option [value]="null">—</option>
+                    @for (b of benchmarks(); track b.id) {
+                      <option [value]="b.id">{{ b.name }}</option>
+                    }
+                  </select>
+                </label>
               </div>
 
-              <div [formArrayName]="'prescribedSets'" class="sets">
-                @for (set of setsOf(item).controls; track set; let setIndex = $index) {
-                  <div [formGroupName]="setIndex" class="set-editor">
-                    <label class="mini-field mini-field--narrow"><span>Série #</span><input type="number" formControlName="setNumber" /></label>
-                    <label class="mini-field mini-field--narrow"><span>Répétitions</span><input type="number" formControlName="reps" /></label>
-                    <label class="mini-field mini-field--narrow"><span>% 1RM</span><input type="number" formControlName="percent1rm" /></label>
-                    <button type="button" class="button-secondary set-editor__remove" (click)="removeSet(item, setIndex)" aria-label="Supprimer la série">×</button>
+              <div class="block-editor__row">
+                <label class="mini-field mini-field--narrow"><span>Intervalle (s)</span><input type="number" formControlName="intervalSeconds" /></label>
+                <label class="mini-field mini-field--narrow"><span>Tours</span><input type="number" formControlName="rounds" /></label>
+                <label class="mini-field mini-field--narrow"><span>Travail (s)</span><input type="number" formControlName="workSeconds" /></label>
+                <label class="mini-field mini-field--narrow"><span>Repos (s)</span><input type="number" formControlName="restSeconds" /></label>
+                <label class="mini-field mini-field--narrow"><span>Temps limite (s)</span><input type="number" formControlName="timeCapSeconds" /></label>
+              </div>
+
+              <div [formArrayName]="'items'" class="items">
+                @for (item of itemsOf(block).controls; track item; let itemIndex = $index) {
+                  <div [formGroupName]="itemIndex" class="item-editor">
+                    <div class="item-editor__row">
+                      <label class="mini-field">
+                        <span>Cible</span>
+                        <select formControlName="targetType">
+                          <option value="movement">Mouvement</option>
+                          <option value="complex">Complexe</option>
+                        </select>
+                      </label>
+                      @if (item.get('targetType')?.value === 'movement') {
+                        <label class="mini-field mini-field--grow">
+                          <span>Mouvement</span>
+                          <select formControlName="movementId">
+                            <option [value]="null">—</option>
+                            @for (m of movements(); track m.id) {
+                              <option [value]="m.id">{{ m.name }}</option>
+                            }
+                          </select>
+                        </label>
+                      } @else {
+                        <label class="mini-field mini-field--grow">
+                          <span>Complexe</span>
+                          <select formControlName="complexId">
+                            <option [value]="null">—</option>
+                            @for (c of complexes(); track c.id) {
+                              <option [value]="c.id">{{ c.name }}</option>
+                            }
+                          </select>
+                        </label>
+                      }
+                      <label class="mini-field mini-field--narrow"><span>Répétitions</span><input type="number" formControlName="reps" /></label>
+                      <button type="button" class="button-secondary item-editor__remove" (click)="removeItem(block, itemIndex)" aria-label="Supprimer l'item">×</button>
+                    </div>
+                    <div class="item-editor__row">
+                      <label class="mini-field mini-field--narrow"><span>Rx A (kg)</span><input type="number" formControlName="rxLoadA" /></label>
+                      <label class="mini-field mini-field--narrow"><span>Rx B (kg)</span><input type="number" formControlName="rxLoadB" /></label>
+                      <label class="mini-field mini-field--grow"><span>Note</span><input type="text" formControlName="note" /></label>
+                    </div>
+
+                    <div [formArrayName]="'prescribedSets'" class="sets">
+                      @for (set of setsOf(item).controls; track set; let setIndex = $index) {
+                        <div [formGroupName]="setIndex" class="set-editor">
+                          <label class="mini-field mini-field--narrow"><span>Série #</span><input type="number" formControlName="setNumber" /></label>
+                          <label class="mini-field mini-field--narrow"><span>Répétitions</span><input type="number" formControlName="reps" /></label>
+                          <label class="mini-field mini-field--narrow"><span>% 1RM</span><input type="number" formControlName="percent1rm" /></label>
+                          <button type="button" class="button-secondary set-editor__remove" (click)="removeSet(item, setIndex)" aria-label="Supprimer la série">×</button>
+                        </div>
+                      }
+                      <button type="button" class="button-secondary" (click)="addSet(item)">+ série</button>
+                    </div>
                   </div>
                 }
-                <button type="button" class="button-secondary" (click)="addSet(item)">+ série</button>
+                <button type="button" class="button-secondary" (click)="addItem(block)">+ item</button>
               </div>
-            </div>
-          }
-          <button type="button" class="button-secondary" (click)="addItem(block)">+ item</button>
-        </div>
-      </fieldset>
+            }
+          </fieldset>
+        }
+
+        <button type="button" class="button-secondary" (click)="addBlockOfType(type)">
+          Ajouter un {{ blockTypeLabels[type] }}
+        </button>
+      </section>
     }
   </div>
-
-  <button type="button" class="button-secondary" (click)="addBlock()">+ bloc</button>
 </form>
 
 <div class="editor-actions">

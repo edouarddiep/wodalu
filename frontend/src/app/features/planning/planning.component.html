@@ -35,6 +35,7 @@
         </div>
         <div class="booking-card__info">
           <h3>{{ booking.title }}</h3>
+          <p class="booking-card__type">{{ classTypeLabels[booking.type] }}</p>
           <p>{{ dayLabel(booking) }} · {{ timeRange(booking) }}</p>
         </div>
         <span class="booking-card__status" [class.booking-card__status--waitlisted]="booking.status === 'WAITLISTED'">
@@ -44,9 +45,11 @@
 
       <div class="booking-card__footer">
         <div class="booking-card__avatars">
-          @for (attendee of booking.attendees.slice(0, 3); track attendee.userId) {
+          @for (attendee of booking.attendees.slice(0, 3); track attendee.bookingId) {
             @if (attendee.avatarUrl) {
               <img class="booking-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
+            } @else if (attendee.guest) {
+              <span class="booking-card__avatar booking-card__avatar--neutral" aria-hidden="true"></span>
             } @else {
               <span class="booking-card__avatar booking-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
             }

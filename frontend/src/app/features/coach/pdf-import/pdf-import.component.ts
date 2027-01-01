@@ -68,7 +68,7 @@ export class PdfImportComponent implements OnInit {
     const date = this.dayDates()[index];
     const day = toProgramDay(date, preview.days[index]);
     this.stagingService.stage(day);
-    this.router.navigate(['/coach/day-editor'], { queryParams: { date } });
+    this.router.navigate(['/staff/wod'], { queryParams: { date } });
   }
 }
 
@@ -86,7 +86,7 @@ function toBlock(block: ImportedBlock, position: number): ProgramDay['blocks'][n
   return {
     id: null,
     position,
-    type: block.type ?? 'METCON',
+    type: block.type ?? 'WOD_METCON',
     title: block.title,
     description: block.description,
     format: block.format ?? 'FOR_TIME',
@@ -107,8 +107,8 @@ function toBlock(block: ImportedBlock, position: number): ProgramDay['blocks'][n
       complexName: null,
       reps: item.reps,
       note: item.movementId ? null : `Mouvement non reconnu : "${item.movementNameRaw ?? ''}"`,
-      rxLoadM: item.rxLoadM,
-      rxLoadF: item.rxLoadF,
+      rxLoadA: item.rxLoadA,
+      rxLoadB: item.rxLoadB,
       prescribedSets: item.prescribedSets,
     })),
   };

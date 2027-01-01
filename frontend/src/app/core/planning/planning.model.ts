@@ -1,9 +1,12 @@
 export type BookingStatus = 'BOOKED' | 'WAITLISTED' | 'CANCELLED';
+export type ClassType = 'CROSSFIT_WOD' | 'OPEN_GYM' | 'WEIGHTLIFTING' | 'GYMNASTICS' | 'HYROX' | 'PERSONAL_TRAINING';
 
 export interface Attendee {
-  userId: number;
+  bookingId: number;
+  userId: number | null;
   displayName: string;
   avatarUrl: string | null;
+  guest: boolean;
 }
 
 export interface Slot {
@@ -13,6 +16,7 @@ export interface Slot {
   durationMinutes: number;
   capacity: number;
   title: string;
+  type: ClassType;
   coachName: string | null;
   cancelled: boolean;
   bookedCount: number;
@@ -36,6 +40,7 @@ export interface MyBooking {
   startTime: string;
   durationMinutes: number;
   title: string;
+  type: ClassType;
   capacity: number;
   status: BookingStatus;
   waitlistRank: number | null;
@@ -49,6 +54,7 @@ export interface ClassTemplate {
   durationMinutes: number;
   capacity: number;
   title: string;
+  type: ClassType;
   coachName: string | null;
   active: boolean;
 }
@@ -59,6 +65,7 @@ export interface SaveClassTemplateRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  type: ClassType;
   coachName: string | null;
   active: boolean;
 }
@@ -69,6 +76,7 @@ export interface CreateSlotRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  type: ClassType;
   coachName: string | null;
 }
 
@@ -76,5 +84,6 @@ export interface UpdateSlotRequest {
   durationMinutes: number;
   capacity: number;
   title: string;
+  type: ClassType;
   coachName: string | null;
 }

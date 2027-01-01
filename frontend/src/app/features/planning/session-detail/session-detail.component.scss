@@ -67,6 +67,15 @@
   color: var(--color-danger);
 }
 
+.session-card__type {
+  margin: var(--space-1) 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+
 .session-card__day {
   margin: var(--space-1) 0 var(--space-3);
   color: var(--color-text-muted);
@@ -157,11 +166,25 @@
   font-weight: 600;
 }
 
+.participant-card__avatar--neutral {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.participant-card--guest {
+  cursor: default;
+}
+
 .participant-card__name {
   font-size: 0.85rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  em {
+    font-style: normal;
+    color: var(--color-text-muted);
+  }
 }
 
 .session-detail__cancel {

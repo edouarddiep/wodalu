@@ -1,0 +1,48 @@
+<header class="page-header">
+  <h1>Tableau de bord</h1>
+  @if (currentUser(); as user) {
+    <p>{{ formatDisplayDate(today) }} · {{ user.role === 'ADMIN' ? 'Admin' : 'Coach' }}</p>
+  }
+</header>
+
+@if (currentUser()?.role === 'ADMIN') {
+  <a class="import-entry" routerLink="/staff/wod/pdf-import">
+    <span>
+      <strong>Importer la programmation</strong>
+      <small>Une semaine en une seule opération</small>
+    </span>
+    <span aria-hidden="true">→</span>
+  </a>
+}
+
+<div class="metric-grid">
+  <a class="metric" routerLink="/staff/planning">
+    <span class="metric-value">{{ todaySlots().length }}</span>
+    <span class="metric-name">Classes aujourd'hui</span>
+  </a>
+  <a class="metric" routerLink="/staff/planning">
+    <span class="metric-value">{{ bookedTotal() }}/{{ capacityTotal() }}</span>
+    <span class="metric-name">Places réservées</span>
+  </a>
+  <a class="metric" routerLink="/staff/messages">
+    <span class="metric-value">{{ unreadMessages() }}</span>
+    <span class="metric-name">Messages non lus</span>
+  </a>
+</div>
+
+<section class="panel">
+  <h2>Classes d'aujourd'hui</h2>
+  @if (todaySlots().length === 0) {
+    <p class="empty">Aucune classe aujourd'hui</p>
+  } @else {
+    <ul class="today-list">
+      @for (slot of todaySlots(); track slot.id) {
+        <li>
+          <span>{{ slot.startTime.slice(0, 5) }} · {{ slot.title }}</span>
+          <span class="today-list__type">{{ classTypeLabels[slot.type] }}</span>
+          <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

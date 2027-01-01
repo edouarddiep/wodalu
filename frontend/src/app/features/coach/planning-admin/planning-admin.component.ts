@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { formatDisplayDate } from '../../../core/common/date-format.util';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
+import { CLASS_TYPES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
 import { Member } from '../../../core/user/member.model';
 import { MemberService } from '../../../core/user/member.service';
 
@@ -31,12 +32,21 @@ export class PlanningAdminComponent {
   private readonly memberService = inject(MemberService);
 
   protected readonly days = DAYS;
+  protected readonly classTypes = CLASS_TYPES;
+  protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly slots = signal<Slot[]>([]);
   protected readonly members = signal<Member[]>([]);
   protected readonly selectedMemberId = signal<number | null>(null);
+  protected readonly editingSlotId = signal<number | null>(null);
+  protected readonly confirmingCancelId = signal<number | null>(null);
+  protected readonly editForm: FormGroup = this.buildEditGroup();
+  protected readonly guestForm: FormGroup = this.fb.group({
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
+  });
 
   protected readonly templates: FormArray = this.fb.array([]);
   protected readonly newTemplate: FormGroup = this.buildTemplateGroup();
@@ -57,6 +67,7 @@ export class PlanningAdminComponent {
     durationMinutes: [60, Validators.required],
     capacity: [12, Validators.required],
     title: ['', Validators.required],
+    type: ['CROSSFIT_WOD', Validators.required],
     coachName: [''],
   });
 
@@ -86,6 +97,7 @@ export class PlanningAdminComponent {
       durationMinutes: Number(raw.durationMinutes),
       capacity: Number(raw.capacity),
       title: raw.title,
+      type: raw.type,
       coachName: raw.coachName || null,
       active: raw.active,
     };
@@ -121,6 +133,7 @@ export class PlanningAdminComponent {
         durationMinutes: Number(raw.durationMinutes),
         capacity: Number(raw.capacity),
         title: raw.title,
+        type: raw.type,
         coachName: raw.coachName || null,
         active: true,
       })
@@ -133,6 +146,7 @@ export class PlanningAdminComponent {
             durationMinutes: 60,
             capacity: 12,
             title: '',
+            type: 'CROSSFIT_WOD',
             coachName: '',
           });
           this.loadTemplates();
@@ -169,9 +183,58 @@ export class PlanningAdminComponent {
     });
   }
 
-  protected cancelSlot(slot: Slot): void {
+  protected openEdit(slot: Slot): void {
+    this.editingSlotId.set(slot.id);
+    this.confirmingCancelId.set(null);
+    this.editForm.reset({
+      durationMinutes: slot.durationMinutes,
+      capacity: slot.capacity,
+      title: slot.title,
+      type: slot.type,
+      coachName: slot.coachName ?? '',
+    });
+  }
+
+  protected closeEdit(): void {
+    this.editingSlotId.set(null);
+    this.confirmingCancelId.set(null);
+  }
+
+  protected saveSlotEdit(slot: Slot): void {
+    const raw = this.editForm.getRawValue();
+    this.planningService
+      .updateSlot(slot.id, {
+        durationMinutes: Number(raw.durationMinutes),
+        capacity: Number(raw.capacity),
+        title: raw.title,
+        type: raw.type,
+        coachName: raw.coachName || null,
+      })
+      .subscribe({
+        next: () => {
+          this.message.set('Classe mise à jour.');
+          this.closeEdit();
+          this.loadSlots();
+        },
+        error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      });
+  }
+
+  protected askCancelSlot(slotId: number): void {
+    this.confirmingCancelId.set(slotId);
+  }
+
+  protected abortCancelSlot(): void {
+    this.confirmingCancelId.set(null);
+  }
+
+  protected confirmCancelSlot(slot: Slot): void {
     this.planningService.cancelSlot(slot.id).subscribe({
-      next: () => this.loadSlots(),
+      next: () => {
+        this.message.set('Classe annulée.');
+        this.closeEdit();
+        this.loadSlots();
+      },
       error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
     });
   }
@@ -199,6 +262,27 @@ export class PlanningAdminComponent {
     });
   }
 
+  protected addGuest(slot: Slot): void {
+    const raw = this.guestForm.getRawValue();
+    this.errorMessage.set(null);
+    this.planningService.addGuest(slot.id, raw.firstName, raw.lastName).subscribe({
+      next: () => {
+        this.message.set('Invité ajouté.');
+        this.guestForm.reset({ firstName: '', lastName: '' });
+        this.loadSlots();
+      },
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
+  protected removeGuest(slot: Slot, bookingId: number): void {
+    this.errorMessage.set(null);
+    this.planningService.removeGuest(slot.id, bookingId).subscribe({
+      next: () => this.loadSlots(),
+      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+    });
+  }
+
   private buildTemplateGroup(template?: ClassTemplate): FormGroup {
     return this.fb.group({
       id: [template?.id ?? null],
@@ -207,8 +291,19 @@ export class PlanningAdminComponent {
       durationMinutes: [template?.durationMinutes ?? 60, Validators.required],
       capacity: [template?.capacity ?? 12, Validators.required],
       title: [template?.title ?? '', Validators.required],
+      type: [template?.type ?? 'CROSSFIT_WOD', Validators.required],
       coachName: [template?.coachName ?? ''],
       active: [template?.active ?? true],
+    });
+  }
+
+  private buildEditGroup(): FormGroup {
+    return this.fb.group({
+      durationMinutes: [60, Validators.required],
+      capacity: [12, Validators.required],
+      title: ['', Validators.required],
+      type: ['CROSSFIT_WOD', Validators.required],
+      coachName: [''],
     });
   }
 }

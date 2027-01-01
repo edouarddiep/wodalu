@@ -1,0 +1,11 @@
+<header class="page-header">
+  <h1>Plus</h1>
+</header>
+
+<nav class="more-list">
+  <a class="more-link" routerLink="/staff/messages">Messagerie</a>
+  @if (currentUser()?.role === 'ADMIN') {
+    <a class="more-link" routerLink="/staff/wod/pdf-import">Importer un PDF</a>
+    <a class="more-link" routerLink="/staff/settings">Paramètres</a>
+  }
+</nav>

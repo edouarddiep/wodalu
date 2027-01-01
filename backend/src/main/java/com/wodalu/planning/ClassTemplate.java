@@ -2,6 +2,8 @@ package com.wodalu.planning;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,6 +34,10 @@ public class ClassTemplate {
     @Column(nullable = false)
     private String title;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "class_type", nullable = false, length = 30)
+    private ClassType type;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -41,12 +47,14 @@ public class ClassTemplate {
     protected ClassTemplate() {
     }
 
-    public ClassTemplate(int dayOfWeek, LocalTime startTime, int durationMinutes, int capacity, String title) {
+    public ClassTemplate(int dayOfWeek, LocalTime startTime, int durationMinutes, int capacity, String title,
+                          ClassType type) {
         this.dayOfWeek = dayOfWeek;
         this.startTime = startTime;
         this.durationMinutes = durationMinutes;
         this.capacity = capacity;
         this.title = title;
+        this.type = type;
     }
 
     public Long getId() {
@@ -91,6 +99,14 @@ public class ClassTemplate {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public ClassType getType() {
+        return type;
+    }
+
+    public void setType(ClassType type) {
+        this.type = type;
     }
 
     public boolean isActive() {

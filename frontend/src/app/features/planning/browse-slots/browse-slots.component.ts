@@ -6,6 +6,7 @@ import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs'
 import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { Slot } from '../../../core/planning/planning.model';
+import { CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
 
 interface DayGroup {
@@ -34,6 +35,7 @@ export class BrowseSlotsComponent {
 
   protected readonly weekStart = signal(mondayOf(toIsoDate(new Date())));
   protected readonly formatDisplayDate = formatDisplayDate;
+  protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly actionError = signal<string | null>(null);
   protected readonly expandedSlotId = signal<number | null>(null);
   private readonly refreshTick = signal(0);

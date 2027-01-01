@@ -32,8 +32,8 @@ public record SaveProgramDayRequest(String coachNote, @Valid List<BlockRequest> 
             Long complexId,
             Integer reps,
             String note,
-            BigDecimal rxLoadM,
-            BigDecimal rxLoadF,
+            BigDecimal rxLoadA,
+            BigDecimal rxLoadB,
             @Valid List<PrescribedSetRequest> prescribedSets) {
     }
 

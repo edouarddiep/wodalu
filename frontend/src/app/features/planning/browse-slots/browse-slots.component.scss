@@ -85,6 +85,14 @@
   color: var(--color-accent);
 }
 
+.slot__type {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+
 .slot__capacity {
   font-size: 0.8rem;
   color: var(--color-text-muted);

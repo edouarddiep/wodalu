@@ -216,16 +216,7 @@
 
   @if (user.role === 'ADMIN' || user.role === 'COACH') {
     <section class="coach-links">
-      <a class="button-secondary coach-link" routerLink="/coach/day-editor">Espace coach</a>
-      @if (pdfImportEnabled()) {
-        <a class="button-secondary coach-link" routerLink="/coach/pdf-import">Importer un PDF</a>
-      }
-      <a class="button-secondary coach-link" routerLink="/coach/planning-admin">Réglages du planning</a>
-      <a class="button-secondary coach-link" routerLink="/coach/messages">Messagerie</a>
-      <a class="button-secondary coach-link" routerLink="/coach/members">Membres</a>
-      @if (user.role === 'ADMIN') {
-        <a class="button-secondary coach-link" routerLink="/coach/box-settings">Réglages de la box</a>
-      }
+      <a class="button-primary coach-link" routerLink="/staff">Revenir à la gestion du club</a>
     </section>
   }
   <a class="button-secondary coach-link" routerLink="/blocked-members">Comptes bloqués</a>

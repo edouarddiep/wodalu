@@ -5,6 +5,7 @@ import com.wodalu.movement.Movement;
 import com.wodalu.movement.MovementRepository;
 import com.wodalu.program.Block;
 import com.wodalu.program.BlockItem;
+import com.wodalu.program.BlockType;
 import com.wodalu.program.BlockRepository;
 import com.wodalu.score.dto.LeaderboardEntryDto;
 import com.wodalu.score.dto.SaveBenchmarkScoreRequest;
@@ -58,6 +59,10 @@ public class ScoreService {
     public ScoreDto saveForBlock(Long blockId, AppUser user, SaveScoreRequest request) {
         Block block = blockRepository.findById(blockId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bloc introuvable"));
+        if (block.getType() == BlockType.WARMUP || block.getType() == BlockType.FINISHER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Un Warm-up ou un Finisher n'accepte aucun score");
+        }
 
         Score score = scoreRepository.findByBlockIdAndUser(blockId, user)
                 .orElseGet(() -> new Score(user, block, block.getBenchmark(), request.performedOn(), request.level()));

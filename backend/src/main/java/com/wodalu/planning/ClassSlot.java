@@ -2,6 +2,8 @@ package com.wodalu.planning;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -35,6 +37,10 @@ public class ClassSlot {
     @Column(nullable = false)
     private String title;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "class_type", nullable = false, length = 30)
+    private ClassType type;
+
     @ManyToOne
     @JoinColumn(name = "template_id")
     private ClassTemplate template;
@@ -49,12 +55,13 @@ public class ClassSlot {
     }
 
     public ClassSlot(LocalDate date, LocalTime startTime, int durationMinutes, int capacity, String title,
-                      ClassTemplate template) {
+                      ClassType type, ClassTemplate template) {
         this.date = date;
         this.startTime = startTime;
         this.durationMinutes = durationMinutes;
         this.capacity = capacity;
         this.title = title;
+        this.type = type;
         this.template = template;
         this.coachName = template != null ? template.getCoachName() : null;
     }
@@ -93,6 +100,14 @@ public class ClassSlot {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public ClassType getType() {
+        return type;
+    }
+
+    public void setType(ClassType type) {
+        this.type = type;
     }
 
     public ClassTemplate getTemplate() {

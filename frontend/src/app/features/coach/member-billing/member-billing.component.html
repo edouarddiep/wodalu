@@ -1,7 +1,7 @@
 <header class="page-header">
-  <a class="back-link" routerLink="/coach/members">‹ Membres</a>
+  <a class="back-link" routerLink="/staff/members">‹ Membres</a>
   <h1>Abonnement{{ member() ? ' · ' + member()?.displayName : '' }}</h1>
-  <a class="button-secondary" [routerLink]="['/coach/messages', userId]">Envoyer un message</a>
+  <a class="button-secondary" [routerLink]="['/staff/messages', userId]">Envoyer un message</a>
 </header>
 
 @if (message(); as msg) {

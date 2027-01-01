@@ -33,8 +33,8 @@ public record PdfImportPreviewDto(List<ImportedDayDto> days) {
             String movementName,
             String movementNameRaw,
             Integer reps,
-            BigDecimal rxLoadM,
-            BigDecimal rxLoadF,
+            BigDecimal rxLoadA,
+            BigDecimal rxLoadB,
             List<ImportedSetDto> prescribedSets) {
     }
 

@@ -1,5 +1,6 @@
 package com.wodalu.planning;
 
+import com.wodalu.planning.dto.AddGuestRequest;
 import com.wodalu.planning.dto.BookingDto;
 import com.wodalu.planning.dto.CreateSlotRequest;
 import com.wodalu.planning.dto.MyBookingDto;
@@ -94,5 +95,17 @@ public class PlanningController {
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
     public void cancelMemberBooking(@PathVariable Long id, @PathVariable Long userId) {
         planningService.cancelBooking(id, userId);
+    }
+
+    @PostMapping("/{id}/guests")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public BookingDto addGuest(@PathVariable Long id, @Valid @RequestBody AddGuestRequest request) {
+        return planningService.addGuest(id, request.firstName(), request.lastName());
+    }
+
+    @DeleteMapping("/{id}/guests/{bookingId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public void removeGuest(@PathVariable Long id, @PathVariable Long bookingId) {
+        planningService.removeGuest(id, bookingId);
     }
 }

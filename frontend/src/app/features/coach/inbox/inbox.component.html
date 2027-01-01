@@ -9,7 +9,7 @@
     <ul class="conversation-list">
       @for (conversation of list; track conversation.memberId) {
         <li>
-          <a class="conversation-row" [routerLink]="['/coach/messages', conversation.memberId]">
+          <a class="conversation-row" [routerLink]="['/staff/messages', conversation.memberId]">
             @if (conversation.memberAvatarUrl) {
               <img class="conversation-row__avatar" [src]="conversation.memberAvatarUrl" [alt]="conversation.memberDisplayName" />
             } @else {

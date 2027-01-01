@@ -5,6 +5,7 @@ import { addMinutes, dayName, dayNumber, monthAbbreviation } from '../../core/co
 import { initialsOf } from '../../core/common/initials.util';
 import { MyBooking } from '../../core/planning/planning.model';
 import { PlanningService } from '../../core/planning/planning.service';
+import { CLASS_TYPE_LABELS } from '../../core/planning/class-type.util';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
 
 @Component({
@@ -19,6 +20,7 @@ export class PlanningComponent {
   private readonly planningService = inject(PlanningService);
   private readonly boxService = inject(BoxService);
 
+  protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly bookings = signal<MyBooking[]>([]);

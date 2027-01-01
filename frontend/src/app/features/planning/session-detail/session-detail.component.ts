@@ -5,6 +5,7 @@ import { dayName, formatDisplayDate } from '../../../core/common/date-format.uti
 import { initialsOf } from '../../../core/common/initials.util';
 import { Slot } from '../../../core/planning/planning.model';
 import { PlanningService } from '../../../core/planning/planning.service';
+import { CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
 
 @Component({
   selector: 'app-session-detail',
@@ -21,6 +22,7 @@ export class SessionDetailComponent {
 
   private readonly slotId = Number(this.route.snapshot.paramMap.get('id'));
 
+  protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly slot = signal<Slot | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);

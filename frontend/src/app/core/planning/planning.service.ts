@@ -45,6 +45,14 @@ export class PlanningService {
     return this.http.delete<void>(`${this.baseUrl}/planning/slots/${slotId}/book-member/${userId}`);
   }
 
+  addGuest(slotId: number, firstName: string, lastName: string): Observable<Booking> {
+    return this.http.post<Booking>(`${this.baseUrl}/planning/slots/${slotId}/guests`, { firstName, lastName });
+  }
+
+  removeGuest(slotId: number, bookingId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/planning/slots/${slotId}/guests/${bookingId}`);
+  }
+
   generate(from: string, to: string): Observable<Slot[]> {
     return this.http.post<Slot[]>(`${this.baseUrl}/planning/slots/generate`, null, { params: { from, to } });
   }

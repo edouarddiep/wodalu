@@ -12,8 +12,8 @@ export interface SaveBlockItemRequest {
   complexId: number | null;
   reps: number | null;
   note: string | null;
-  rxLoadM: number | null;
-  rxLoadF: number | null;
+  rxLoadA: number | null;
+  rxLoadB: number | null;
   prescribedSets: SavePrescribedSetRequest[];
 }
 
