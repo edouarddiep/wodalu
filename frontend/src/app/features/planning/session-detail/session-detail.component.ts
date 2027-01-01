@@ -1,8 +1,10 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { dayName, formatDisplayDate } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { initialsOf } from '../../../core/common/initials.util';
+import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 import { Slot } from '../../../core/planning/planning.model';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
@@ -19,6 +21,8 @@ export class SessionDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly planningService = inject(PlanningService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly toastService = inject(ToastService);
 
   private readonly slotId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -74,26 +78,46 @@ export class SessionDetailComponent {
     this.router.navigate(['/members', userId], { queryParams: { from: `/planning/session/${this.slotId}` } });
   }
 
-  protected reserve(): void {
-    this.error.set(null);
+  protected async reserve(): Promise<void> {
+    const slot = this.slot();
+    if (!slot) {
+      return;
+    }
+    const waitlist = slot.bookedCount >= slot.capacity;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: waitlist ? "Rejoindre la liste d'attente ?" : 'Confirmer la réservation ?',
+      message: `${slot.title} · ${this.dayLabel()} à ${this.timeRange()}`,
+      confirmLabel: waitlist ? "Rejoindre la liste d'attente" : 'Réserver',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.planningService.book(this.slotId).subscribe({
-      next: () => this.load(),
-      error: (err: unknown) => this.error.set(toErrorMessage(err)),
+      next: () => {
+        this.load();
+        this.toastService.success(waitlist ? "Inscription en liste d'attente confirmée." : 'Réservation confirmée.');
+      },
+      error: (err: unknown) => this.toastService.error(toErrorMessage(err)),
     });
   }
 
-  protected cancel(): void {
-    this.error.set(null);
+  protected async cancel(): Promise<void> {
+    const slot = this.slot();
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Annuler cette réservation ?',
+      message: slot ? `${slot.title} · ${this.dayLabel()} à ${this.timeRange()}` : 'Cette réservation sera annulée.',
+      confirmLabel: 'Annuler la réservation',
+      danger: true,
+    });
+    if (!confirmed) {
+      return;
+    }
     this.planningService.cancelBooking(this.slotId).subscribe({
-      next: () => this.load(),
-      error: (err: unknown) => this.error.set(toErrorMessage(err)),
+      next: () => {
+        this.load();
+        this.toastService.success('Réservation annulée.');
+      },
+      error: (err: unknown) => this.toastService.error(toErrorMessage(err)),
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

@@ -1,15 +1,16 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Movement, MovementCategory } from '../../../core/catalogue/catalogue.model';
 import { movementCategoryOf } from '../../../core/catalogue/catalogue.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { Block } from '../../../core/program/program.model';
 import { formatScoreValue } from '../../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
 import { Level, ScoreDto, ScoreIntervalRequest, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
 import { ScoreService } from '../../../core/score/score.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 
 interface SetEntry {
   blockItemId: number;
@@ -50,6 +51,7 @@ type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
 export class ScoreEntryComponent implements OnInit {
   private readonly scoreService = inject(ScoreService);
   private readonly catalogueService = inject(CatalogueService);
+  private readonly toastService = inject(ToastService);
 
   readonly block = input.required<Block>();
 
@@ -69,8 +71,6 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly itemSubstitutions = signal<Record<number, ItemSubstitutionState>>({});
 
   protected readonly saving = signal(false);
-  protected readonly savedMessage = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly savedScore = signal<ScoreDto | null>(null);
   protected readonly photoSaving = signal(false);
@@ -152,8 +152,6 @@ export class ScoreEntryComponent implements OnInit {
         : [];
 
     this.saving.set(true);
-    this.savedMessage.set(null);
-    this.errorMessage.set(null);
     this.savedScore.set(null);
     this.photoSaved.set(false);
 
@@ -181,12 +179,12 @@ export class ScoreEntryComponent implements OnInit {
       .subscribe({
         next: (score) => {
           this.saving.set(false);
-          this.savedMessage.set(score.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'Score enregistré.');
+          this.toastService.success(score.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'Score enregistré.');
           this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.errorMessage.set(toErrorMessage(error));
+          this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer le score"));
         },
       });
   }
@@ -230,20 +228,14 @@ export class ScoreEntryComponent implements OnInit {
       .then(() => {
         this.photoSaving.set(false);
         this.photoSaved.set(true);
+        this.toastService.success('Photo enregistrée avec le score en filigrane.');
       })
       .catch(() => {
         this.photoSaving.set(false);
-        this.errorMessage.set("Impossible d'enregistrer la photo");
+        this.toastService.error("Impossible d'enregistrer la photo");
       })
       .finally(() => {
         input.value = '';
       });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Impossible d\'enregistrer le score';
 }

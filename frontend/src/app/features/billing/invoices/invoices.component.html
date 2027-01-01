@@ -3,10 +3,6 @@
   <h1>Mes factures</h1>
 </header>
 
-@if (errorMessage(); as err) {
-  <p class="form-error">{{ err }}</p>
-}
-
 @if (invoices(); as list) {
   @if (list.length === 0) {
     <app-empty-state title="Aucune facture pour le moment" message="Tes factures apparaîtront ici après ton premier abonnement." />

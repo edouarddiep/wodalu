@@ -20,12 +20,6 @@
       </div>
     </div>
 
-    @if (message(); as msg) {
-      <p class="form-message form-message--success">{{ msg }}</p>
-    }
-    @if (errorMessage(); as err) {
-      <p class="form-message form-message--error">{{ err }}</p>
-    }
 
     @if (!editing()) {
       <div class="contact-box">

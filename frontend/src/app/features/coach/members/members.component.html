@@ -9,10 +9,6 @@
   </button>
 </header>
 
-@if (errorMessage(); as err) {
-  <p class="form-error">{{ err }}</p>
-}
-
 @if (newMemberCode(); as code) {
   <p class="editor-message editor-message--success">
     Code d'invitation généré : <strong>{{ code }}</strong> (valable 72 h, usage unique) — à transmettre au nouveau membre pour qu'il s'inscrive.

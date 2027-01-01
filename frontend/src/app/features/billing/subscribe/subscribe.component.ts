@@ -1,10 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PaymentOption, SubscriptionPlan } from '../../../core/billing/billing.model';
 import { BillingService } from '../../../core/billing/billing.service';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { formatChf } from '../../../core/common/money.util';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 
 @Component({
   selector: 'app-subscribe',
@@ -16,13 +17,13 @@ import { formatChf } from '../../../core/common/money.util';
 })
 export class SubscribeComponent {
   private readonly billingService = inject(BillingService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly plans = signal<SubscriptionPlan[]>([]);
   protected readonly selectedPlanCode = signal<string | null>(null);
   protected readonly paymentOption = signal<PaymentOption>('MONTHLY');
   protected readonly paymentEnabled = signal(false);
   protected readonly confirming = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
   protected readonly registered = signal(false);
   protected readonly formatChf = formatChf;
 
@@ -53,7 +54,6 @@ export class SubscribeComponent {
     this.selectedPlanCode.set(code);
     const plan = this.plans().find((p) => p.code === code);
     this.paymentOption.set(plan?.nature === 'SINGLE' ? 'UPFRONT' : 'MONTHLY');
-    this.errorMessage.set(null);
   }
 
   protected confirm(): void {
@@ -62,7 +62,6 @@ export class SubscribeComponent {
       return;
     }
     this.confirming.set(true);
-    this.errorMessage.set(null);
     this.billingService.subscribeMe({ planCode, paymentOption: this.paymentOption() }).subscribe({
       next: (result) => {
         if (this.paymentEnabled()) {
@@ -72,7 +71,7 @@ export class SubscribeComponent {
             },
             error: (error: unknown) => {
               this.confirming.set(false);
-              this.errorMessage.set(toErrorMessage(error));
+              this.toastService.error(toErrorMessage(error));
             },
           });
         } else {
@@ -82,15 +81,8 @@ export class SubscribeComponent {
       },
       error: (error: unknown) => {
         this.confirming.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

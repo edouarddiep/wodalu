@@ -1,9 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs';
 import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
+import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { Slot } from '../../../core/planning/planning.model';
 import { CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
@@ -32,11 +34,12 @@ const LOADING_VM: PlanningViewModel = { loading: true, error: false, days: [] };
 })
 export class BrowseSlotsComponent {
   private readonly planningService = inject(PlanningService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly weekStart = signal(mondayOf(toIsoDate(new Date())));
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
-  protected readonly actionError = signal<string | null>(null);
   protected readonly expandedSlotId = signal<number | null>(null);
   private readonly refreshTick = signal(0);
 
@@ -69,19 +72,41 @@ export class BrowseSlotsComponent {
     return new Date(`${slot.date}T${slot.startTime}`).getTime() < Date.now();
   }
 
-  protected reserve(slot: Slot): void {
-    this.actionError.set(null);
+  protected async reserve(slot: Slot): Promise<void> {
+    const waitlist = slot.bookedCount >= slot.capacity;
+    const confirmed = await this.confirmDialogService.confirm({
+      title: waitlist ? "Rejoindre la liste d'attente ?" : 'Confirmer la réservation ?',
+      message: `${slot.title} · ${this.formatDisplayDate(slot.date)} à ${slot.startTime.slice(0, 5)}`,
+      confirmLabel: waitlist ? "Rejoindre la liste d'attente" : 'Réserver',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.planningService.book(slot.id).subscribe({
-      next: () => this.refresh(),
-      error: (error: unknown) => this.actionError.set(toErrorMessage(error)),
+      next: () => {
+        this.refresh();
+        this.toastService.success(waitlist ? "Inscription en liste d'attente confirmée." : 'Réservation confirmée.');
+      },
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
     });
   }
 
-  protected cancel(slot: Slot): void {
-    this.actionError.set(null);
+  protected async cancel(slot: Slot): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Annuler cette réservation ?',
+      message: `${slot.title} · ${this.formatDisplayDate(slot.date)} à ${slot.startTime.slice(0, 5)}`,
+      confirmLabel: 'Annuler la réservation',
+      danger: true,
+    });
+    if (!confirmed) {
+      return;
+    }
     this.planningService.cancelBooking(slot.id).subscribe({
-      next: () => this.refresh(),
-      error: (error: unknown) => this.actionError.set(toErrorMessage(error)),
+      next: () => {
+        this.refresh();
+        this.toastService.success('Réservation annulée.');
+      },
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
     });
   }
 
@@ -97,9 +122,3 @@ function groupByDay(weekStart: string, slots: Slot[]): DayGroup[] {
   });
 }
 
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
-}

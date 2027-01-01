@@ -9,10 +9,6 @@
     </nav>
   </header>
 
-  @if (actionError(); as error) {
-    <p class="form-error">{{ error }}</p>
-  }
-
   @if (vm.loading) {
     <p class="planning__status">Chargement…</p>
   } @else if (vm.error) {

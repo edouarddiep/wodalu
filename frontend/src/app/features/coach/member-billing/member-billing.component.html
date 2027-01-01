@@ -4,12 +4,6 @@
   <a class="button-secondary" [routerLink]="['/staff/messages', userId]">Envoyer un message</a>
 </header>
 
-@if (message(); as msg) {
-  <p class="form-message form-message--success">{{ msg }}</p>
-}
-@if (errorMessage(); as err) {
-  <p class="form-error">{{ err }}</p>
-}
 
 @if (subscriptions(); as subs) {
   <section class="current-card">

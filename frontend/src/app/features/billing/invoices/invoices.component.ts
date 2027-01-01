@@ -1,11 +1,12 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Invoice } from '../../../core/billing/billing.model';
 import { BillingService } from '../../../core/billing/billing.service';
 import { formatDisplayDate, formatDisplayInstant } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { formatChf } from '../../../core/common/money.util';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 
 @Component({
   selector: 'app-invoices',
@@ -17,11 +18,11 @@ import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.co
 })
 export class InvoicesComponent {
   private readonly billingService = inject(BillingService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly invoices = signal<Invoice[] | null>(null);
   protected readonly paymentEnabled = signal(false);
   protected readonly payingId = signal<number | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
   protected readonly formatChf = formatChf;
   protected readonly formatDisplayInstant = formatDisplayInstant;
   protected readonly formatDisplayDate = formatDisplayDate;
@@ -49,22 +50,14 @@ export class InvoicesComponent {
 
   protected pay(invoice: Invoice): void {
     this.payingId.set(invoice.id);
-    this.errorMessage.set(null);
     this.billingService.checkout(invoice.id).subscribe({
       next: (session) => {
         window.location.href = session.url;
       },
       error: (error: unknown) => {
         this.payingId.set(null);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

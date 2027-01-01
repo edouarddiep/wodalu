@@ -25,10 +25,7 @@
 @if (loading()) {
   <p class="editor-message">Chargement…</p>
 }
-@if (message(); as msg) {
-  <p class="editor-message editor-message--success">{{ msg }}</p>
-}
-@if (errorMessage(); as err) {
+@if (loadError(); as err) {
   <p class="form-error">{{ err }}</p>
 }
 

@@ -193,18 +193,9 @@
     <input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" />
   </div>
 
-  @if (savedMessage(); as msg) {
-    <p class="score-entry__success">{{ msg }}</p>
-  }
-  @if (errorMessage(); as err) {
-    <p class="form-error">{{ err }}</p>
-  }
-
   @if (savedScore()) {
     <div class="score-entry__photo">
-      @if (photoSaved()) {
-        <p class="score-entry__success">Photo enregistrée avec le score en filigrane.</p>
-      } @else {
+      @if (!photoSaved()) {
         <label class="score-entry__photo-label">
           <span>Ajouter une photo à ce score (optionnel)</span>
           <input type="file" accept="image/jpeg,image/png" [disabled]="photoSaving()" (change)="onPhotoSelected($event)" />

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,11 +5,13 @@ import { firstValueFrom } from 'rxjs';
 import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { movementCategoryOf } from '../../core/catalogue/catalogue.util';
+import { toErrorMessage } from '../../core/common/http-error.util';
 import { BlockFormat } from '../../core/program/program.model';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../core/score/score-watermark.util';
 import { Level, ScoreDto, SubstitutionRequest } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
+import { ToastService } from '../../core/ui/toast/toast.service';
 
 type QuickAddMode = 'movement' | 'complex' | 'benchmark' | 'custom' | null;
 type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
@@ -29,6 +30,7 @@ export class QuickAddComponent {
   private readonly catalogueService = inject(CatalogueService);
   private readonly scoreService = inject(ScoreService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   protected readonly mode = signal<QuickAddMode>(null);
   protected readonly movements = signal<Movement[]>([]);
@@ -55,8 +57,6 @@ export class QuickAddComponent {
   protected readonly customFormat = signal<BlockFormat>('FOR_TIME');
 
   protected readonly saving = signal(false);
-  protected readonly message = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly savedScore = signal<ScoreDto | null>(null);
   protected readonly photoSaving = signal(false);
@@ -64,8 +64,6 @@ export class QuickAddComponent {
 
   protected selectMode(mode: QuickAddMode): void {
     this.mode.set(mode);
-    this.message.set(null);
-    this.errorMessage.set(null);
     if (mode === 'movement' && this.movements().length === 0) {
       this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
     }
@@ -105,8 +103,6 @@ export class QuickAddComponent {
 
   protected save(): void {
     this.saving.set(true);
-    this.message.set(null);
-    this.errorMessage.set(null);
     this.savedScore.set(null);
     this.photoSaved.set(false);
 
@@ -140,11 +136,11 @@ export class QuickAddComponent {
     request$.subscribe({
       next: (result) => {
         this.saving.set(false);
-        this.message.set(result.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'PR enregistré.');
+        this.toastService.success(result.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'PR enregistré.');
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
       },
     });
   }
@@ -175,12 +171,12 @@ export class QuickAddComponent {
       .subscribe({
         next: (score) => {
           this.saving.set(false);
-          this.message.set('Score enregistré.');
+          this.toastService.success('Score enregistré.');
           this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.errorMessage.set(toErrorMessage(error));
+          this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
         },
       });
   }
@@ -208,12 +204,12 @@ export class QuickAddComponent {
       .subscribe({
         next: (score) => {
           this.saving.set(false);
-          this.message.set('WOD enregistré.');
+          this.toastService.success('WOD enregistré.');
           this.savedScore.set(score);
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.errorMessage.set(toErrorMessage(error));
+          this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
         },
       });
   }
@@ -247,10 +243,11 @@ export class QuickAddComponent {
       .then(() => {
         this.photoSaving.set(false);
         this.photoSaved.set(true);
+        this.toastService.success('Photo enregistrée avec le score en filigrane.');
       })
       .catch(() => {
         this.photoSaving.set(false);
-        this.errorMessage.set("Impossible d'enregistrer la photo");
+        this.toastService.error("Impossible d'enregistrer la photo");
       })
       .finally(() => {
         input.value = '';
@@ -271,11 +268,4 @@ function customScoreType(format: BlockFormat): ScoreType {
     default:
       return 'REPS';
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Impossible d\'enregistrer';
 }

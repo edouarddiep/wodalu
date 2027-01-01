@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ImportDraftDay, ProgramImport, PublishImportResult } from '../../../core/pdfimport/program-import.model';
@@ -7,6 +6,8 @@ import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-stagi
 import { ImportedBlock, ImportedDay, PdfImportPreview } from '../../../core/pdfimport/pdfimport.model';
 import { PdfImportService } from '../../../core/pdfimport/pdfimport.service';
 import { formatDisplayDate } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 import { SaveBlockRequest } from '../../../core/program/save-program-day-request.model';
 import { ProgramDay } from '../../../core/program/program.model';
 
@@ -22,11 +23,10 @@ export class PdfImportComponent implements OnInit {
   private readonly programImportService = inject(ProgramImportService);
   private readonly stagingService = inject(PdfImportStagingService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   protected readonly enabled = signal(true);
   protected readonly uploading = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
-  protected readonly message = signal<string | null>(null);
   protected readonly preview = signal<PdfImportPreview | null>(null);
   protected readonly dayDates = signal<string[]>([]);
   protected readonly formatDisplayDate = formatDisplayDate;
@@ -53,8 +53,6 @@ export class PdfImportComponent implements OnInit {
       return;
     }
     this.uploading.set(true);
-    this.errorMessage.set(null);
-    this.message.set(null);
     this.preview.set(null);
     this.publishResult.set(null);
     this.pdfImportService.importFile(file).subscribe({
@@ -65,7 +63,7 @@ export class PdfImportComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.uploading.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error, "Impossible d'analyser ce document"));
       },
       complete: () => {
         input.value = '';
@@ -95,16 +93,15 @@ export class PdfImportComponent implements OnInit {
     }
     const days: ImportDraftDay[] = preview.days.map((day, index) => toImportDraftDay(this.dayDates()[index], day));
     this.savingDraft.set(true);
-    this.errorMessage.set(null);
     this.programImportService.create(days).subscribe({
       next: (draft) => {
         this.savingDraft.set(false);
         this.draft.set(draft);
-        this.message.set('Import enregistré en brouillon ; aucune programmation publiée n\'a été modifiée.');
+        this.toastService.success("Import enregistré en brouillon ; aucune programmation publiée n'a été modifiée.");
       },
       error: (error: unknown) => {
         this.savingDraft.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error, "Impossible d'analyser ce document"));
       },
     });
   }
@@ -116,7 +113,7 @@ export class PdfImportComponent implements OnInit {
     }
     this.preview.set({ days: draft.days.map(fromImportDraftDay) });
     this.dayDates.set(draft.days.map((day) => day.date));
-    this.message.set('Brouillon repris.');
+    this.toastService.success('Brouillon repris.');
   }
 
   protected publish(confirmReplace: boolean): void {
@@ -124,17 +121,16 @@ export class PdfImportComponent implements OnInit {
     if (!draft) {
       return;
     }
-    this.errorMessage.set(null);
     this.programImportService.publish(draft.id, confirmReplace).subscribe({
       next: (result) => {
         this.publishResult.set(result);
         if (result.published) {
-          this.message.set('Semaine publiée.');
+          this.toastService.success('Semaine publiée.');
           this.draft.set(null);
           this.preview.set(null);
         }
       },
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error, "Impossible d'analyser ce document")),
     });
   }
 
@@ -147,9 +143,9 @@ export class PdfImportComponent implements OnInit {
       next: () => {
         this.draft.set(null);
         this.publishResult.set(null);
-        this.message.set('Brouillon abandonné.');
+        this.toastService.success('Brouillon abandonné.');
       },
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error, "Impossible d'analyser ce document")),
     });
   }
 }
@@ -251,11 +247,4 @@ function fromImportDraftDay(day: ImportDraftDay): ImportedDay {
       ambiguities: [],
     })),
   };
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return "Impossible d'analyser ce document";
 }

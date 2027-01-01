@@ -13,9 +13,6 @@
     <a class="button-primary" routerLink="/profile">Retour au profil</a>
   </div>
 } @else {
-  @if (errorMessage(); as err) {
-    <p class="form-error">{{ err }}</p>
-  }
 
   <ul class="plan-list">
     @for (plan of plans(); track plan.code) {

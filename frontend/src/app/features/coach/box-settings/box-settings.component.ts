@@ -1,8 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BoxService } from '../../../core/box/box.service';
 import { ThemeService } from '../../../core/box/theme.service';
+import { toErrorMessage } from '../../../core/common/http-error.util';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 
 @Component({
   selector: 'app-box-settings',
@@ -16,10 +17,10 @@ export class BoxSettingsComponent {
   private readonly fb = inject(FormBuilder);
   private readonly boxService = inject(BoxService);
   private readonly themeService = inject(ThemeService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly loading = signal(true);
-  protected readonly message = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly loadError = signal<string | null>(null);
 
   protected readonly form: FormGroup = this.fb.group({
     name: ['', Validators.required],
@@ -39,27 +40,18 @@ export class BoxSettingsComponent {
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Impossible de charger les réglages');
+        this.loadError.set('Impossible de charger les réglages');
       },
     });
   }
 
   protected save(): void {
-    this.message.set(null);
-    this.errorMessage.set(null);
     this.boxService.updateSettings(this.form.getRawValue()).subscribe({
       next: () => {
-        this.message.set('Réglages enregistrés.');
+        this.toastService.success('Réglages enregistrés.');
         this.themeService.applyBoxTheme();
       },
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

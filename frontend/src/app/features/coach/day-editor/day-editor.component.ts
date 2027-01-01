@@ -1,14 +1,16 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Benchmark, Complex, Movement } from '../../../core/catalogue/catalogue.model';
 import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/day-strip.component';
 import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-staging.service';
 import { ProgramService } from '../../../core/program/program.service';
 import { BlockFormat, BlockType, DayStatus, ProgramDay } from '../../../core/program/program.model';
+import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 
 const TODAY_ISO = toIsoDate(new Date());
 
@@ -47,6 +49,8 @@ export class DayEditorComponent {
   private readonly catalogueService = inject(CatalogueService);
   private readonly stagingService = inject(PdfImportStagingService);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly blockTypeOrder = BLOCK_TYPE_ORDER;
@@ -63,8 +67,7 @@ export class DayEditorComponent {
   protected readonly dayStatus = signal<ProgramDay['status']>(null);
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
-  protected readonly message = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly loadError = signal<string | null>(null);
 
   protected readonly todayIso = TODAY_ISO;
   protected readonly weekStart = signal(mondayOf(this.date()));
@@ -136,13 +139,12 @@ export class DayEditorComponent {
   }
 
   protected loadDay(): void {
-    this.message.set(null);
-    this.errorMessage.set(null);
+    this.loadError.set(null);
 
     const staged = this.stagingService.consume(this.date());
     if (staged) {
       this.applyDay(staged);
-      this.message.set('Pré-rempli depuis un import PDF — vérifiez puis enregistrez.');
+      this.toastService.success('Pré-rempli depuis un import PDF — vérifiez puis enregistrez.');
       return;
     }
 
@@ -151,7 +153,7 @@ export class DayEditorComponent {
       next: (day) => this.applyDay(day),
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Impossible de charger ce jour');
+        this.loadError.set('Impossible de charger ce jour');
       },
     });
   }
@@ -168,7 +170,17 @@ export class DayEditorComponent {
     this.blocks.push(this.buildBlockGroup(undefined, type));
   }
 
-  protected removeBlock(index: number): void {
+  protected async removeBlock(index: number): Promise<void> {
+    const title = this.blocks.at(index).get('title')?.value || 'ce bloc';
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Supprimer ce bloc ?',
+      message: `« ${title} » et son contenu seront retirés de ce jour (pas encore enregistré tant que vous ne cliquez pas sur Enregistrer).`,
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!confirmed) {
+      return;
+    }
     this.blocks.removeAt(index);
   }
 
@@ -188,7 +200,16 @@ export class DayEditorComponent {
     this.itemsOf(block).push(this.buildItemGroup());
   }
 
-  protected removeItem(block: FormGroup, index: number): void {
+  protected async removeItem(block: FormGroup, index: number): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Supprimer ce mouvement ?',
+      message: 'Ce mouvement et ses séries prescrites seront retirés du bloc.',
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!confirmed) {
+      return;
+    }
     this.itemsOf(block).removeAt(index);
   }
 
@@ -197,40 +218,55 @@ export class DayEditorComponent {
     sets.push(this.buildSetGroup(sets.length + 1));
   }
 
-  protected removeSet(item: FormGroup, index: number): void {
+  protected async removeSet(item: FormGroup, index: number): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Supprimer cette série ?',
+      message: 'Cette série prescrite sera retirée.',
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!confirmed) {
+      return;
+    }
     this.setsOf(item).removeAt(index);
   }
 
   protected save(): void {
     this.saving.set(true);
-    this.message.set(null);
-    this.errorMessage.set(null);
     const payload = this.buildPayload();
     this.programService.save(this.date(), payload).subscribe({
       next: (day) => {
         this.saving.set(false);
         this.dayStatus.set(day.status);
-        this.message.set('Enregistré.');
+        this.toastService.success('Enregistré.');
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
 
-  protected publish(): void {
+  protected async publish(): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Publier cette programmation ?',
+      message: `Le programme du ${this.formatDisplayDate(this.date())} sera visible par les membres.`,
+      confirmLabel: 'Publier',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.saving.set(true);
     this.programService.publish(this.date()).subscribe({
       next: (day) => {
         this.saving.set(false);
         this.dayStatus.set(day.status);
-        this.message.set('Publié.');
+        this.toastService.success('Publié.');
         this.loadWeekStatuses();
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
@@ -243,11 +279,11 @@ export class DayEditorComponent {
     this.programService.duplicateDay(this.date(), this.duplicateTargetDate()).subscribe({
       next: () => {
         this.saving.set(false);
-        this.message.set(`Dupliqué vers le ${this.duplicateTargetDate()}.`);
+        this.toastService.success(`Dupliqué vers le ${this.duplicateTargetDate()}.`);
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
@@ -327,11 +363,4 @@ export class DayEditorComponent {
       })),
     };
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

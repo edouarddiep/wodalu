@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -8,12 +7,14 @@ import { BillingService } from '../../core/billing/billing.service';
 import { benchmarkIconKey } from '../../core/common/benchmark-icon.util';
 import { formatChf } from '../../core/common/money.util';
 import { formatDisplayDate } from '../../core/common/date-format.util';
+import { toErrorMessage } from '../../core/common/http-error.util';
 import { initialsOf } from '../../core/common/initials.util';
 import { movementIconKey } from '../../core/common/movement-icon.util';
 import { PublicProfile } from '../../core/profile/public-profile.model';
 import { PublicProfileService } from '../../core/profile/public-profile.service';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
+import { ToastService } from '../../core/ui/toast/toast.service';
 import { UserProfileService } from '../../core/user/user-profile.service';
 
 const CARD_COLORS = ['card--rose', 'card--amber', 'card--mint', 'card--violet', 'card--sky'];
@@ -33,12 +34,11 @@ export class ProfileComponent {
   private readonly billingService = inject(BillingService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   protected readonly currentUser = this.authService.currentUser;
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
-  protected readonly message = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
   protected readonly performance = signal<PublicProfile | null>(null);
   protected readonly subscriptions = signal<MySubscriptions | null>(null);
   protected readonly ptPlans = signal<SubscriptionPlan[]>([]);
@@ -71,8 +71,6 @@ export class ProfileComponent {
     }
     this.editForm.setValue({ displayName: user.displayName, email: user.email, phone: user.phone ?? '' });
     this.editing.set(true);
-    this.message.set(null);
-    this.errorMessage.set(null);
   }
 
   protected cancelEdit(): void {
@@ -84,17 +82,16 @@ export class ProfileComponent {
       return;
     }
     this.saving.set(true);
-    this.errorMessage.set(null);
     this.userProfileService.updateProfile(this.editForm.getRawValue()).subscribe({
       next: (user) => {
         this.saving.set(false);
         this.editing.set(false);
-        this.message.set('Profil mis à jour.');
+        this.toastService.success('Profil mis à jour.');
         this.authService.setCurrentUser(user);
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
@@ -107,10 +104,10 @@ export class ProfileComponent {
     }
     this.userProfileService.uploadAvatar(file).subscribe({
       next: (user) => {
-        this.message.set('Photo mise à jour.');
+        this.toastService.success('Photo mise à jour.');
         this.authService.setCurrentUser(user);
       },
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
       complete: () => {
         input.value = '';
       },
@@ -127,11 +124,4 @@ export class ProfileComponent {
       error: () => this.router.navigate(['/login']),
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

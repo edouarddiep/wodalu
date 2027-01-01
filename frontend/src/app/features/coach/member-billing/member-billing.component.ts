@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,7 +5,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { MySubscriptions, PaymentOption, SubscriptionPlan } from '../../../core/billing/billing.model';
 import { BillingService } from '../../../core/billing/billing.service';
 import { formatDisplayDate } from '../../../core/common/date-format.util';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { formatChf } from '../../../core/common/money.util';
+import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 import { Member } from '../../../core/user/member.model';
 import { MemberService } from '../../../core/user/member.service';
 
@@ -23,6 +25,8 @@ export class MemberBillingComponent {
   private readonly billingService = inject(BillingService);
   private readonly memberService = inject(MemberService);
   private readonly authService = inject(AuthService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly userId = Number(this.route.snapshot.paramMap.get('id'));
   protected readonly member = signal<Member | null>(null);
@@ -31,8 +35,6 @@ export class MemberBillingComponent {
   protected readonly selectedPlanCode = signal<string | null>(null);
   protected readonly paymentOption = signal<PaymentOption>('MONTHLY');
   protected readonly saving = signal(false);
-  protected readonly message = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
   protected readonly formatChf = formatChf;
   protected readonly formatDisplayDate = formatDisplayDate;
 
@@ -56,16 +58,23 @@ export class MemberBillingComponent {
     return this.authService.currentUser()?.role === 'ADMIN';
   }
 
-  protected grantAdminFree(): void {
+  protected async grantAdminFree(): Promise<void> {
+    const member = this.member();
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Attribuer un accès Admin KŌA gratuit ?',
+      message: `${member?.displayName ?? 'Ce membre'} obtiendra un accès gratuit du ${this.grantStart()} au ${this.grantEnd()}.`,
+      confirmLabel: 'Attribuer',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.saving.set(true);
-    this.message.set(null);
-    this.errorMessage.set(null);
     this.billingService
       .adminGrant(this.userId, { startDate: this.grantStart(), endDate: this.grantEnd(), reason: this.grantReason() })
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.message.set('Admin KŌA attribué.');
+          this.toastService.success('Admin KŌA attribué.');
           this.grantStart.set('');
           this.grantEnd.set('');
           this.grantReason.set('');
@@ -73,7 +82,7 @@ export class MemberBillingComponent {
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.errorMessage.set(toErrorMessage(error));
+          this.toastService.error(toErrorMessage(error));
         },
       });
   }
@@ -82,32 +91,33 @@ export class MemberBillingComponent {
     this.billingService.memberSubscriptions(this.userId).subscribe((subscriptions) => this.subscriptions.set(subscriptions));
   }
 
-  protected subscribe(): void {
+  protected async subscribe(): Promise<void> {
     const planCode = this.selectedPlanCode();
     if (!planCode) {
       return;
     }
+    const member = this.member();
+    const plan = this.selectedPlan();
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Enregistrer cet abonnement ?',
+      message: `${plan?.name ?? planCode} pour ${member?.displayName ?? 'ce membre'}.`,
+      confirmLabel: 'Enregistrer',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.saving.set(true);
-    this.message.set(null);
-    this.errorMessage.set(null);
     this.billingService.subscribe(this.userId, { planCode, paymentOption: this.paymentOption() }).subscribe({
       next: () => {
         this.saving.set(false);
-        this.message.set('Abonnement enregistré.');
+        this.toastService.success('Abonnement enregistré.');
         this.selectedPlanCode.set(null);
         this.load();
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.errorMessage.set(toErrorMessage(error));
+        this.toastService.error(toErrorMessage(error));
       },
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }

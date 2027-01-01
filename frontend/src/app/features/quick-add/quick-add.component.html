@@ -251,18 +251,9 @@
       <input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" />
     </div>
 
-    @if (message(); as msg) {
-      <p class="quick-add__success">{{ msg }}</p>
-    }
-    @if (errorMessage(); as err) {
-      <p class="form-error">{{ err }}</p>
-    }
-
     @if (savedScore() && scoreTitleAndValue()) {
       <div class="quick-add__photo">
-        @if (photoSaved()) {
-          <p class="quick-add__success">Photo enregistrée avec le score en filigrane.</p>
-        } @else {
+        @if (!photoSaved()) {
           <label class="quick-add__photo-label">
             <span>Ajouter une photo à ce score (optionnel)</span>
             <input type="file" accept="image/jpeg,image/png" [disabled]="photoSaving()" (change)="onPhotoSelected($event)" />

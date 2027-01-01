@@ -5,13 +5,6 @@
 @if (!enabled()) {
   <p class="editor-message">Import PDF non configuré sur ce serveur.</p>
 } @else {
-  @if (message(); as msg) {
-    <p class="editor-message editor-message--success">{{ msg }}</p>
-  }
-  @if (errorMessage(); as error) {
-    <p class="form-error">{{ error }}</p>
-  }
-
   @if (draft(); as d) {
     <section class="draft-banner">
       <p>Brouillon en cours ({{ d.days.length }} jour(s), mis à jour le {{ formatDisplayDate(d.updatedAt.slice(0, 10)) }}).</p>

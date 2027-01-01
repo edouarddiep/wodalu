@@ -8,13 +8,6 @@
   </button>
 </header>
 
-@if (message(); as msg) {
-  <p class="editor-message editor-message--success">{{ msg }}</p>
-}
-@if (errorMessage(); as err) {
-  <p class="form-error">{{ err }}</p>
-}
-
 <app-day-strip
   [days]="dayStripDays()"
   [selectedDate]="selectedDate()"
@@ -76,9 +69,9 @@
             <li>
               {{ attendee.displayName }}{{ attendee.guest ? ' · Invité' : '' }}
               @if (attendee.guest) {
-                <button type="button" class="attendee-remove" (click)="removeGuest(slot, attendee.bookingId)">retirer</button>
+                <button type="button" class="attendee-remove" (click)="removeGuest(slot, attendee.bookingId, attendee.displayName)">retirer</button>
               } @else {
-                <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId!)">retirer</button>
+                <button type="button" class="attendee-remove" (click)="removeAttendee(slot, attendee.userId!, attendee.displayName)">retirer</button>
               }
             </li>
           }
@@ -119,27 +112,17 @@
             <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
           </div>
 
-          @if (confirmingCancelId() === slot.id) {
-            <div class="cancel-confirm">
-              <p>Confirmer l'annulation de cette classe ? Les inscriptions seront libérées et les inscrits notifiés.</p>
-              <div class="template-card__actions">
-                <button type="button" class="button-primary" (click)="confirmCancelSlot(slot)">Confirmer l'annulation</button>
-                <button type="button" class="button-secondary" (click)="abortCancelSlot()">Ne pas annuler</button>
-              </div>
-            </div>
-          } @else {
-            <div class="template-card__actions">
-              <button type="button" class="button-primary" [disabled]="editForm.invalid" (click)="saveSlotEdit(slot)">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                Enregistrer
-              </button>
-              <button type="button" class="button-secondary small-btn danger-text" (click)="askCancelSlot(slot.id)">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                Annuler la classe
-              </button>
-              <button type="button" class="button-secondary" (click)="closeEdit()">Fermer</button>
-            </div>
-          }
+          <div class="template-card__actions">
+            <button type="button" class="button-primary" [disabled]="editForm.invalid" (click)="saveSlotEdit(slot)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              Enregistrer
+            </button>
+            <button type="button" class="button-secondary small-btn danger-text" (click)="askCancelSlot(slot)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+              Annuler la classe
+            </button>
+            <button type="button" class="button-secondary" (click)="closeEdit()">Fermer</button>
+          </div>
         </form>
       }
     </article>

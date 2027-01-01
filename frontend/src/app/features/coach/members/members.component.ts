@@ -1,11 +1,13 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BillingService } from '../../../core/billing/billing.service';
 import { MemberSubscriptionSummary } from '../../../core/billing/billing.model';
 import { InviteService } from '../../../core/auth/invite.service';
+import { toErrorMessage } from '../../../core/common/http-error.util';
 import { initialsOf } from '../../../core/common/initials.util';
+import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
+import { ToastService } from '../../../core/ui/toast/toast.service';
 import { Member } from '../../../core/user/member.model';
 import { MemberService } from '../../../core/user/member.service';
 
@@ -26,12 +28,13 @@ export class MembersComponent {
   private readonly memberService = inject(MemberService);
   private readonly billingService = inject(BillingService);
   private readonly inviteService = inject(InviteService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly initialsOf = initialsOf;
   protected readonly members = signal<Member[]>([]);
   protected readonly subscriptionByUserId = signal<Map<number, MemberSubscriptionSummary>>(new Map());
   protected readonly search = signal('');
-  protected readonly errorMessage = signal<string | null>(null);
   protected readonly newMemberCode = signal<string | null>(null);
 
   protected readonly rows = computed<MemberRow[]>(() => {
@@ -69,26 +72,31 @@ export class MembersComponent {
   }
 
   protected inviteNewMember(): void {
-    this.errorMessage.set(null);
     this.newMemberCode.set(null);
     this.inviteService.create({ expiresInHours: 72, maxUses: 1, role: 'MEMBER' }).subscribe({
       next: (invite) => this.newMemberCode.set(invite.code),
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
     });
   }
 
-  protected toggleActive(member: Member): void {
-    this.errorMessage.set(null);
+  protected async toggleActive(member: Member): Promise<void> {
+    if (member.active) {
+      const confirmed = await this.confirmDialogService.confirm({
+        title: 'Désactiver ce membre ?',
+        message: `${member.displayName} ne pourra plus se connecter tant que son compte n'est pas réactivé.`,
+        confirmLabel: 'Désactiver',
+        danger: true,
+      });
+      if (!confirmed) {
+        return;
+      }
+    }
     this.memberService.setActive(member.id, !member.active).subscribe({
-      next: () => this.load(),
-      error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
+      next: () => {
+        this.load();
+        this.toastService.success(member.active ? 'Membre désactivé.' : 'Membre réactivé.');
+      },
+      error: (error: unknown) => this.toastService.error(toErrorMessage(error)),
     });
   }
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error?.detail) {
-    return error.error.detail;
-  }
-  return 'Une erreur est survenue';
 }
