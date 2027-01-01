@@ -18,6 +18,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -87,13 +88,16 @@ public class Score {
 
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("setNumber asc")
+    @BatchSize(size = 50)
     private List<ScoreSet> scoreSets = new ArrayList<>();
 
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("roundNumber asc")
+    @BatchSize(size = 50)
     private List<ScoreInterval> scoreIntervals = new ArrayList<>();
 
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @BatchSize(size = 50)
     private List<ScoreSubstitution> substitutions = new ArrayList<>();
 
     protected Score() {
