@@ -1,0 +1,24 @@
+<div class="calendar-swipe" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+  <nav class="week-nav">
+    <button type="button" class="week-nav__button" [disabled]="!canGoPrevious()" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
+    <span class="week-nav__label">{{ weekRangeLabel() }}</span>
+    <button type="button" class="week-nav__button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
+  </nav>
+
+  <div class="day-strip">
+    @for (date of weekDays(); track date) {
+      <button
+        type="button"
+        class="day-strip__day"
+        [class.day-strip__day--selected]="date === selectedDate()"
+        [class.day-strip__day--today]="date === todayIso"
+        (click)="selectDay(date)"
+      >
+        <span class="day-strip__abbr">{{ dayAbbreviation(date) }}</span>
+        <span class="day-strip__number">{{ dayNumber(date) }}</span>
+        <span class="day-strip__dot" [class.day-strip__dot--scored]="scoredDates().has(date)"
+              [class.day-strip__dot--hidden]="!publishedDates().has(date)"></span>
+      </button>
+    }
+  </div>
+</div>

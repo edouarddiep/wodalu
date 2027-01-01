@@ -3,24 +3,15 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs';
 import { BoxService } from '../../core/box/box.service';
-import {
-  addDays,
-  addMinutes,
-  dayAbbreviation,
-  dayName,
-  dayNumber,
-  formatDisplayDate,
-  monthAbbreviation,
-  toIsoDate,
-} from '../../core/common/date-format.util';
-import { initialsOf } from '../../core/common/initials.util';
+import { formatDisplayDate } from '../../core/common/date-format.util';
 import { MyBooking } from '../../core/planning/planning.model';
 import { PlanningService } from '../../core/planning/planning.service';
-import { CLASS_TYPE_LABELS } from '../../core/planning/class-type.util';
 import { DayStatus, ProgramDay } from '../../core/program/program.model';
 import { ProgramService } from '../../core/program/program.service';
 import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
 import { BlockComponent } from '../today/block/block.component';
+import { DayCalendarComponent, TODAY_ISO } from './day-calendar/day-calendar.component';
+import { SlotCardComponent, SlotCardData } from './slot-card/slot-card.component';
 
 interface DayViewModel {
   loading: boolean;
@@ -28,18 +19,12 @@ interface DayViewModel {
   error: boolean;
 }
 
-interface StripDay {
-  date: string;
-  status: DayStatus | undefined;
-}
-
 const LOADING_VM: DayViewModel = { loading: true, day: null, error: false };
-const TODAY_ISO = toIsoDate(new Date());
 
 @Component({
   selector: 'app-planning',
   standalone: true,
-  imports: [EmptyStateComponent, RouterLink, BlockComponent],
+  imports: [EmptyStateComponent, RouterLink, BlockComponent, DayCalendarComponent, SlotCardComponent],
   templateUrl: './planning.component.html',
   styleUrl: './planning.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,41 +34,31 @@ export class PlanningComponent {
   private readonly boxService = inject(BoxService);
   private readonly programService = inject(ProgramService);
 
-  protected readonly classTypeLabels = CLASS_TYPE_LABELS;
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly bookings = signal<MyBooking[]>([]);
   protected readonly boxName = signal('');
 
-  protected readonly dayNumber = dayNumber;
-  protected readonly monthAbbreviation = monthAbbreviation;
-  protected readonly initialsOf = initialsOf;
-
   protected readonly todayIso = TODAY_ISO;
   protected readonly formatDisplayDate = formatDisplayDate;
-  protected readonly dayAbbreviation = dayAbbreviation;
   private readonly refreshTick = signal(0);
 
   protected readonly selectedDate = signal(TODAY_ISO);
-  protected readonly weekStart = signal(TODAY_ISO);
-  protected readonly canGoPrevious = computed(() => this.weekStart() > this.todayIso);
-  private touchStartX: number | null = null;
+  private readonly weekRange = signal({ start: TODAY_ISO, end: TODAY_ISO });
 
-  protected readonly weekDays = toSignal(
-    combineLatest([toObservable(this.weekStart), toObservable(this.refreshTick)]).pipe(
-      switchMap(([start]) =>
-        this.programService.weekStatus(start, addDays(start, 6)).pipe(
-          map((statuses): StripDay[] =>
-            Array.from({ length: 7 }, (_, i) => {
-              const date = addDays(start, i);
-              return { date, status: statuses.find((s) => s.date === date) };
-            }),
-          ),
-          catchError(() => of(Array.from({ length: 7 }, (_, i) => ({ date: addDays(start, i), status: undefined })))),
-        ),
-      ),
+  protected readonly publishedDates = computed(
+    () => new Set(this.weekStatuses().filter((s) => s.published).map((s) => s.date)),
+  );
+  private readonly weekStatuses = toSignal(
+    combineLatest([toObservable(this.weekRange), toObservable(this.refreshTick)]).pipe(
+      switchMap(([range]) => this.programService.weekStatus(range.start, range.end)),
+      catchError(() => of([] as DayStatus[])),
     ),
-    { initialValue: [] as StripDay[] },
+    { initialValue: [] as DayStatus[] },
+  );
+
+  protected readonly scoredDates = computed(
+    () => new Set(this.weekStatuses().filter((s) => s.scored).map((s) => s.date)),
   );
 
   protected readonly dayVm = toSignal(
@@ -96,6 +71,20 @@ export class PlanningComponent {
       ),
     ),
     { initialValue: LOADING_VM },
+  );
+
+  protected readonly bookingSlots = computed<SlotCardData[]>(() =>
+    this.bookings().map((b) => ({
+      slotId: b.slotId,
+      date: b.date,
+      startTime: b.startTime,
+      durationMinutes: b.durationMinutes,
+      title: b.title,
+      type: b.type,
+      attendees: b.attendees,
+      myStatus: b.status,
+      cancelled: false,
+    })),
   );
 
   constructor() {
@@ -118,65 +107,20 @@ export class PlanningComponent {
     });
   }
 
-  protected previousWeek(): void {
-    this.weekStart.update((start) => {
-      const prev = addDays(start, -7);
-      return prev < this.todayIso ? this.todayIso : prev;
-    });
-  }
-
-  protected nextWeek(): void {
-    this.weekStart.update((start) => addDays(start, 7));
-  }
-
-  protected selectDay(date: string): void {
+  protected onSelectedDateChange(date: string): void {
     this.selectedDate.set(date);
   }
 
-  protected weekRangeLabel(): string {
-    const start = this.weekStart();
-    const end = addDays(start, 6);
-    return `${formatDisplayDate(start)} – ${formatDisplayDate(end)}`;
-  }
-
-  protected isSelectedDayPast(): boolean {
-    return this.selectedDate() < this.todayIso;
+  protected onWeekRangeChange(range: { start: string; end: string }): void {
+    this.weekRange.set(range);
   }
 
   protected programmeTitle(): string {
     return `Programme du ${formatDisplayDate(this.selectedDate())}`;
   }
 
-  protected onTouchStart(event: TouchEvent): void {
-    this.touchStartX = event.touches[0]?.clientX ?? null;
-  }
-
-  protected onTouchEnd(event: TouchEvent): void {
-    if (this.touchStartX === null) {
-      return;
-    }
-    const endX = event.changedTouches[0]?.clientX ?? this.touchStartX;
-    const deltaX = endX - this.touchStartX;
-    this.touchStartX = null;
-    const SWIPE_THRESHOLD = 40;
-    if (deltaX <= -SWIPE_THRESHOLD) {
-      this.nextWeek();
-    } else if (deltaX >= SWIPE_THRESHOLD) {
-      this.previousWeek();
-    }
-  }
-
-  protected timeRange(booking: MyBooking): string {
-    return `${booking.startTime.slice(0, 5)}–${addMinutes(booking.startTime.slice(0, 5), booking.durationMinutes)}`;
-  }
-
-  protected dayLabel(booking: MyBooking): string {
-    const name = dayName(booking.date);
-    return name.charAt(0).toUpperCase() + name.slice(1);
-  }
-
-  protected statusLabel(booking: MyBooking): string {
-    return booking.status === 'WAITLISTED' ? 'Liste d’attente' : 'Confirmé';
+  protected isSelectedDayPast(): boolean {
+    return this.selectedDate() < this.todayIso;
   }
 
   private isPastBooking(booking: MyBooking): boolean {

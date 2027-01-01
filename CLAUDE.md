@@ -145,6 +145,29 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     jugé inutile : une modification du WOD classe simplement en Scaled. `Level.RX_PLUS`
     reste dans l'énum et les règles de classement serveur (compatibilité des scores déjà
     saisis), seul le choix dans l'UI de saisie disparaît.
+- **Corrections UX du 2027-01-01, quatrième lot (déployées)** :
+  - Deux composants extraits de `planning.component` pour être partagés entre Accueil et
+    la réservation, et garantir un visuel strictement identique entre les deux écrans :
+    - `features/planning/day-calendar` : le calendrier (week-nav + day-strip + swipe,
+      fenêtre glissante ancrée sur aujourd'hui) — `[publishedDates]`/`[scoredDates]`
+      optionnels pour les puces de statut (Accueil uniquement), `(selectedDateChange)` /
+      `(weekRangeChange)` en sortie.
+    - `features/planning/slot-card` : la carte de créneau (date / titre / type / statut /
+      avatars / « Voir la classe ›» vers `session-detail`), construite à partir d'un DTO
+      `SlotCardData` commun auquel `MyBooking` (Accueil) et `Slot` (réservation) sont
+      mappés côté composant parent.
+  - Accueil (`planning.component`) : titre de la première rubrique repassé à
+    « Mes réservations » ; le petit « + » a été remplacé par un bandeau
+    « Réserve ton prochain WOD » pleinement cliquable (icône + libellé dans un seul lien,
+    toujours visible, pas seulement à vide) vers `/planning/browse`.
+  - `browse-slots` (réservation, `/planning/browse`) entièrement refondu : reprend le même
+    `day-calendar` qu'Accueil et affiche les créneaux du **jour sélectionné uniquement**
+    (plus de groupement par semaine) sous forme de `slot-card`. La réservation/annulation
+    inline et le détail du roster ont été retirés de cet écran — ils se font désormais en
+    passant par « Voir la classe › » vers `session-detail`, qui les gérait déjà ; évite la
+    duplication de cette logique entre deux écrans.
+  - `BlockComponent` : le bouton classement porte maintenant un libellé « Classement » à
+    côté du picto trophée (`.block__icon-btn--labelled`), le bouton timer reste icône seule.
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
@@ -304,13 +327,15 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 ### Navigation
 Révisée le 2027-01-01 suite aux retours utilisateur (divergence assumée par rapport au
 prototype KŌA d'origine sur ce point précis — le reste du prototype fait toujours foi).
-3 onglets en bas : **Accueil** (`/planning`, écran par défaut), de haut en bas : (1) la
-liste des réservations à venir du membre (cartes, ou CTA « Nouvelle réservation » vers
-`/planning/browse` si aucune), jamais de créneaux passés ; (2) le calendrier, fenêtre
-glissante de 7 jours **ancrée sur aujourd'hui** (plus de semaine lundi-dimanche, pas de
-navigation vers le passé, swipe tactile) + le WOD du jour sélectionné sous le titre
-« Programme du dd.MM.yyyy » (ex-contenu de `/scores`) ; **Scores** (`/scores`) n'est plus
-un calendrier mais un bookmark
+3 onglets en bas : **Accueil** (`/planning`, écran par défaut), de haut en bas : (1) titre
+« Mes réservations » + bandeau pleinement cliquable « Réserve ton prochain WOD » vers
+`/planning/browse`, puis la liste des réservations à venir du membre (cartes), jamais de
+créneaux passés ; (2) le calendrier, fenêtre glissante de 7 jours **ancrée sur aujourd'hui**
+(plus de semaine lundi-dimanche, pas de navigation vers le passé, swipe tactile) + le WOD
+du jour sélectionné sous le titre « Programme du dd.MM.yyyy » (ex-contenu de `/scores`).
+`/planning/browse` (réservation d'un nouveau créneau) reprend le même calendrier et affiche
+les créneaux du jour sélectionné (et non plus groupés par semaine) sous la même carte que
+celles d'Accueil. **Scores** (`/scores`) n'est plus un calendrier mais un bookmark
 exclusif de l'historique des PRs/benchmarks saisis par l'utilisateur pour lui-même (même
 agrégat que l'ancien bloc « Records » du profil, déplacé ici) ; **Profil** (`/profile`,
 identité, coordonnées privées, abonnement/factures/contact owner) ne garde de ses anciens

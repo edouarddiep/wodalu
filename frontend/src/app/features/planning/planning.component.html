@@ -3,59 +3,30 @@
 </header>
 
 <div class="section-heading">
-  <h2>Réserve ton prochain WOD</h2>
-  <a class="section-heading__add" routerLink="/planning/browse" aria-label="Réserver un créneau">+</a>
+  <h2>Mes réservations</h2>
 </div>
+
+<a class="reserve-cta" routerLink="/planning/browse">
+  <span class="reserve-cta__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </span>
+  <span class="reserve-cta__label">Réserve ton prochain WOD</span>
+</a>
 
 @if (loading()) {
   <p class="planning__status">Chargement…</p>
 } @else if (error()) {
   <app-empty-state title="Impossible de charger tes réservations" message="Vérifie ta connexion et réessaie." />
-} @else if (bookings().length === 0) {
-  <a class="promo-card" routerLink="/planning/browse">
-    <span class="promo-card__eyebrow">{{ boxName() }}</span>
-    <h3 class="promo-card__title">Aucune réservation à venir</h3>
-    <span class="promo-card__cta">
-      <span class="promo-card__cta-icon">+</span>
-      Nouvelle réservation
-    </span>
-  </a>
+} @else if (bookingSlots().length === 0) {
+  <app-empty-state
+    title="Aucune réservation à venir"
+    message="Réserve ton prochain WOD pour le voir apparaître ici."
+  />
 } @else {
-  @for (booking of bookings(); track booking.bookingId) {
-    <article class="booking-card">
-      <div class="booking-card__main">
-        <div class="booking-card__date">
-          <span class="booking-card__day">{{ dayNumber(booking.date) }}</span>
-          <span class="booking-card__month">{{ monthAbbreviation(booking.date) }}</span>
-        </div>
-        <div class="booking-card__info">
-          <h3>{{ booking.title }}</h3>
-          <p class="booking-card__type">{{ classTypeLabels[booking.type] }}</p>
-          <p>{{ dayLabel(booking) }} · {{ timeRange(booking) }}</p>
-        </div>
-        <span class="booking-card__status" [class.booking-card__status--waitlisted]="booking.status === 'WAITLISTED'">
-          {{ statusLabel(booking) }}
-        </span>
-      </div>
-
-      <div class="booking-card__footer">
-        <div class="booking-card__avatars">
-          @for (attendee of booking.attendees.slice(0, 3); track attendee.bookingId) {
-            @if (attendee.avatarUrl) {
-              <img class="booking-card__avatar" [src]="attendee.avatarUrl" [alt]="attendee.displayName" />
-            } @else if (attendee.guest) {
-              <span class="booking-card__avatar booking-card__avatar--neutral" aria-hidden="true"></span>
-            } @else {
-              <span class="booking-card__avatar booking-card__avatar--placeholder">{{ initialsOf(attendee.displayName) }}</span>
-            }
-          }
-          <span class="booking-card__count">{{ booking.attendees.length }} inscrit{{ booking.attendees.length > 1 ? 's' : '' }}</span>
-        </div>
-        <a class="booking-card__link" [routerLink]="['/planning/session', booking.slotId]">
-          Voir la classe ›
-        </a>
-      </div>
-    </article>
+  @for (slot of bookingSlots(); track slot.slotId) {
+    <app-slot-card [slot]="slot" />
   }
 }
 
@@ -63,30 +34,12 @@
   <h2>Calendrier</h2>
 </div>
 
-<div class="calendar-swipe" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
-  <nav class="week-nav">
-    <button type="button" class="week-nav__button" [disabled]="!canGoPrevious()" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
-    <span class="week-nav__label">{{ weekRangeLabel() }}</span>
-    <button type="button" class="week-nav__button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
-  </nav>
-
-  <div class="day-strip">
-    @for (day of weekDays(); track day.date) {
-      <button
-        type="button"
-        class="day-strip__day"
-        [class.day-strip__day--selected]="day.date === selectedDate()"
-        [class.day-strip__day--today]="day.date === todayIso"
-        (click)="selectDay(day.date)"
-      >
-        <span class="day-strip__abbr">{{ dayAbbreviation(day.date) }}</span>
-        <span class="day-strip__number">{{ dayNumber(day.date) }}</span>
-        <span class="day-strip__dot" [class.day-strip__dot--scored]="day.status?.scored"
-              [class.day-strip__dot--hidden]="!day.status?.published"></span>
-      </button>
-    }
-  </div>
-</div>
+<app-day-calendar
+  [publishedDates]="publishedDates()"
+  [scoredDates]="scoredDates()"
+  (selectedDateChange)="onSelectedDateChange($event)"
+  (weekRangeChange)="onWeekRangeChange($event)"
+/>
 
 <h2 class="programme-title">{{ programmeTitle() }}</h2>
 
