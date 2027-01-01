@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.autocomplete {
+  position: relative;
+}
+
+.autocomplete__input {
+  width: 100%;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: 0 calc(var(--touch-target) + var(--space-1)) 0 var(--space-3);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.autocomplete__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.autocomplete__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.autocomplete__option {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 0.9rem;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-bg);
+  }
+}

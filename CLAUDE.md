@@ -109,6 +109,42 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
   - `quick-add` : le query param `mode` saute directement à l'étape de saisie (plus
     besoin de repasser par la grille de choix) ; le libellé du fil d'ariane de retour est
     maintenant dynamique (`fromLabel`, repli « Profil ») plutôt que figé sur « Profil ».
+- **Corrections UX du 2027-01-01, troisième lot (déployées)** :
+  - **Correctif de bug de fuseau horaire** dans `core/common/date-format.util.ts` :
+    `toIsoDate` utilisait `date.toISOString().slice(0, 10)`, qui convertit en UTC avant de
+    tronquer — dans un fuseau en avance sur UTC (`Europe/Zurich`, celui de la box), ça
+    décale silencieusement `addDays`/`mondayOf` d'un jour en arrière (minuit local devient
+    la veille 23h UTC). Corrigé pour utiliser les composants de date **locaux**
+    (`getFullYear`/`getMonth`/`getDate`). Les copies/usages dupliqués de ce même pattern
+    bogué (`new Date().toISOString().slice(0, 10)` dans `score-entry`, `quick-add`,
+    `day-editor`, `pdf-import`, et un `toIsoDate` dupliqué dans `tv.component`) ont tous
+    été remplacés par l'import partagé, maintenant corrigé. Bug pré-existant, découvert en
+    testant la nouvelle logique de calendrier ci-dessous.
+  - Nouveau composant partagé `core/ui/autocomplete` (`ControlValueAccessor`, compatible
+    `[(ngModel)]` et `formControlName`) : remplace les `<select>` à choix long (catalogue
+    de mouvements/complexes/benchmarks) par un champ texte avec suggestions filtrées.
+    Appliqué à `quick-add` (mouvement/complexe/benchmark + substitution), `score-entry`
+    (substitution) et `day-editor` (mouvement/complexe/benchmark du bloc). Les `<select>`
+    à choix courts et fermés (format, type de score, rôle, type de classe, jour de
+    semaine, niveau Rx/Scaled, option de paiement…) restent des `<select>` natifs —
+    délibérément non convertis, le problème ne concernait que les longues listes.
+  - Accueil (`planning.component`) réorganisé : la rubrique « Réserve ton prochain WOD »
+    (réservations à venir sous forme de cartes, ou CTA si aucune) passe en première
+    position tout en haut, le calendrier descend en seconde position. Le calendrier est
+    désormais une fenêtre **glissante de 7 jours ancrée sur aujourd'hui** (plus de semaine
+    lundi-dimanche) : navigation arrière bloquée avant aujourd'hui (bouton « ‹ » grisé),
+    swipe tactile gauche/droite supporté (`onTouchStart`/`onTouchEnd`, seuil 40px). Le WOD
+    du jour sélectionné est précédé du titre « Programme du dd.MM.yyyy ».
+  - `day-editor` : champ « Titre » du bloc rendu optionnel (plus de `Validators.required`)
+    et masqué pour les types `WARMUP`/`FINISHER` (jamais de nom de WOD sur ces blocs).
+  - `score-entry`, scoreType `LOAD` : les reps par série ne sont éditables **qu'en
+    Scaled** (en Rx elles restent du texte fixe, conformément à la prescription) ; la
+    charge reste toujours éditable (jamais prescrite dans le modèle de données). Volume
+    total cumulé (Σ reps × charge) affiché juste au-dessus du bouton « Enregistrer mon
+    score ». Niveau **Rx+ retiré** des choix (`score-entry` et `quick-add` benchmark) —
+    jugé inutile : une modification du WOD classe simplement en Scaled. `Level.RX_PLUS`
+    reste dans l'énum et les règles de classement serveur (compatibilité des scores déjà
+    saisis), seul le choix dans l'UI de saisie disparaît.
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
@@ -268,10 +304,13 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 ### Navigation
 Révisée le 2027-01-01 suite aux retours utilisateur (divergence assumée par rapport au
 prototype KŌA d'origine sur ce point précis — le reste du prototype fait toujours foi).
-3 onglets en bas : **Accueil** (`/planning`, écran par défaut) fusionne désormais le
-calendrier hebdomadaire lundi-dimanche + le WOD du jour sélectionné (ex-contenu de
-`/scores`) **et** la liste des réservations du membre + l'accès au réservateur de créneaux
-(`/planning/browse`) ; **Scores** (`/scores`) n'est plus un calendrier mais un bookmark
+3 onglets en bas : **Accueil** (`/planning`, écran par défaut), de haut en bas : (1) la
+liste des réservations à venir du membre (cartes, ou CTA « Nouvelle réservation » vers
+`/planning/browse` si aucune), jamais de créneaux passés ; (2) le calendrier, fenêtre
+glissante de 7 jours **ancrée sur aujourd'hui** (plus de semaine lundi-dimanche, pas de
+navigation vers le passé, swipe tactile) + le WOD du jour sélectionné sous le titre
+« Programme du dd.MM.yyyy » (ex-contenu de `/scores`) ; **Scores** (`/scores`) n'est plus
+un calendrier mais un bookmark
 exclusif de l'historique des PRs/benchmarks saisis par l'utilisateur pour lui-même (même
 agrégat que l'ancien bloc « Records » du profil, déplacé ici) ; **Profil** (`/profile`,
 identité, coordonnées privées, abonnement/factures/contact owner) ne garde de ses anciens
@@ -280,8 +319,10 @@ PR/complexe/benchmark/WOD personnalisé) — c'est le **seul** point d'entrée d
 le FAB global « + » du shell a été supprimé. Le détail d'une classe réservée
 (`/planning/session/:id`) reste un écran accessible en profondeur depuis Accueil ; son
 titre affiche la date (dd.MM.yyyy) de la classe plutôt qu'un libellé générique, et le
-classement du bloc WOD n'est consultable que si la classe est passée (bouton grisé sinon).
-L'ancienne route `/today` a été supprimée (plus rien ne la référençait). Toutes les pages
+classement du bloc WOD n'est consultable que si le jour sélectionné dans le calendrier est
+passé (bouton grisé sinon) — en pratique peu atteignable depuis Accueil tant que celui-ci
+n'autorise pas la navigation vers le passé (voir ci-dessus), point non soulevé par le owner
+à ce stade. L'ancienne route `/today` a été supprimée (plus rien ne la référençait). Toutes les pages
 de second niveau portent désormais un fil d'ariane visible (« ‹ Profil », « ‹ Accueil », …)
 au lieu d'une simple flèche muette, et la consultation du profil public d'un membre affiche
 sa photo ainsi qu'un titre contextuel (« Classe du dd.MM.yyyy ») reflétant l'écran d'où l'on

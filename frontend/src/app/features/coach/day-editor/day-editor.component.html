@@ -55,7 +55,9 @@
 
             @if (expandedBlockIndex() === blockIndex(block)) {
               <div class="block-accordion__body">
-                <label class="field"><span>Titre</span><input type="text" formControlName="title" /></label>
+                @if (!isTextOnly(block)) {
+                  <label class="field"><span>Titre (optionnel, nom du WOD)</span><input type="text" formControlName="title" /></label>
+                }
                 <label class="field">
                   <span>Texte (prescription exacte)</span>
                   <textarea formControlName="description"></textarea>
@@ -80,12 +82,7 @@
                   </label>
                   <label class="field">
                     <span>Benchmark</span>
-                    <select formControlName="benchmarkId">
-                      <option [value]="null">—</option>
-                      @for (b of benchmarks(); track b.id) {
-                        <option [value]="b.id">{{ b.name }}</option>
-                      }
-                    </select>
+                    <app-autocomplete [options]="benchmarkOptions()" placeholder="Rechercher un benchmark…" formControlName="benchmarkId" />
                   </label>
 
                   <div class="field-row">
@@ -118,22 +115,12 @@
                             @if (item.get('targetType')?.value === 'movement') {
                               <label class="field">
                                 <span>Mouvement</span>
-                                <select formControlName="movementId">
-                                  <option [value]="null">—</option>
-                                  @for (m of movements(); track m.id) {
-                                    <option [value]="m.id">{{ m.name }}</option>
-                                  }
-                                </select>
+                                <app-autocomplete [options]="movementOptions()" placeholder="Rechercher un mouvement…" formControlName="movementId" />
                               </label>
                             } @else {
                               <label class="field">
                                 <span>Complexe</span>
-                                <select formControlName="complexId">
-                                  <option [value]="null">—</option>
-                                  @for (c of complexes(); track c.id) {
-                                    <option [value]="c.id">{{ c.name }}</option>
-                                  }
-                                </select>
+                                <app-autocomplete [options]="complexOptions()" placeholder="Rechercher un complexe…" formControlName="complexId" />
                               </label>
                             }
                             <label class="field"><span>Répétitions</span><input type="number" formControlName="reps" /></label>

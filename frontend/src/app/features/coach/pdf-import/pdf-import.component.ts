@@ -5,7 +5,7 @@ import { ProgramImportService } from '../../../core/pdfimport/program-import.ser
 import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-staging.service';
 import { ImportedBlock, ImportedDay, PdfImportPreview } from '../../../core/pdfimport/pdfimport.model';
 import { PdfImportService } from '../../../core/pdfimport/pdfimport.service';
-import { formatDisplayDate } from '../../../core/common/date-format.util';
+import { formatDisplayDate, toIsoDate } from '../../../core/common/date-format.util';
 import { toErrorMessage } from '../../../core/common/http-error.util';
 import { ToastService } from '../../../core/ui/toast/toast.service';
 import { SaveBlockRequest } from '../../../core/program/save-program-day-request.model';
@@ -59,7 +59,7 @@ export class PdfImportComponent implements OnInit {
       next: (preview) => {
         this.uploading.set(false);
         this.preview.set(preview);
-        this.dayDates.set(preview.days.map((day) => day.date ?? new Date().toISOString().slice(0, 10)));
+        this.dayDates.set(preview.days.map((day) => day.date ?? toIsoDate(new Date())));
       },
       error: (error: unknown) => {
         this.uploading.set(false);

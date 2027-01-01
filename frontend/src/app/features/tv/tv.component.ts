@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, catchError, forkJoin, map, of, switchMap, timer } from 'rxjs';
 import { BoxService } from '../../core/box/box.service';
-import { formatDisplayDate } from '../../core/common/date-format.util';
+import { formatDisplayDate, toIsoDate } from '../../core/common/date-format.util';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { LeaderboardEntry } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
@@ -68,8 +68,4 @@ export class TvComponent {
       ),
     ).pipe(map((pairs) => ({ day, leaderboards: Object.fromEntries(pairs) })));
   }
-}
-
-function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }

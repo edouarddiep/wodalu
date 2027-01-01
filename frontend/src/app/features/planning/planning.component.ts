@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, combineLatest, map, of, switchMap } from 'rxjs';
@@ -10,7 +10,6 @@ import {
   dayName,
   dayNumber,
   formatDisplayDate,
-  mondayOf,
   monthAbbreviation,
   toIsoDate,
 } from '../../core/common/date-format.util';
@@ -66,7 +65,9 @@ export class PlanningComponent {
   private readonly refreshTick = signal(0);
 
   protected readonly selectedDate = signal(TODAY_ISO);
-  protected readonly weekStart = signal(mondayOf(TODAY_ISO));
+  protected readonly weekStart = signal(TODAY_ISO);
+  protected readonly canGoPrevious = computed(() => this.weekStart() > this.todayIso);
+  private touchStartX: number | null = null;
 
   protected readonly weekDays = toSignal(
     combineLatest([toObservable(this.weekStart), toObservable(this.refreshTick)]).pipe(
@@ -118,7 +119,10 @@ export class PlanningComponent {
   }
 
   protected previousWeek(): void {
-    this.weekStart.update((start) => addDays(start, -7));
+    this.weekStart.update((start) => {
+      const prev = addDays(start, -7);
+      return prev < this.todayIso ? this.todayIso : prev;
+    });
   }
 
   protected nextWeek(): void {
@@ -137,6 +141,29 @@ export class PlanningComponent {
 
   protected isSelectedDayPast(): boolean {
     return this.selectedDate() < this.todayIso;
+  }
+
+  protected programmeTitle(): string {
+    return `Programme du ${formatDisplayDate(this.selectedDate())}`;
+  }
+
+  protected onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.touches[0]?.clientX ?? null;
+  }
+
+  protected onTouchEnd(event: TouchEvent): void {
+    if (this.touchStartX === null) {
+      return;
+    }
+    const endX = event.changedTouches[0]?.clientX ?? this.touchStartX;
+    const deltaX = endX - this.touchStartX;
+    this.touchStartX = null;
+    const SWIPE_THRESHOLD = 40;
+    if (deltaX <= -SWIPE_THRESHOLD) {
+      this.nextWeek();
+    } else if (deltaX >= SWIPE_THRESHOLD) {
+      this.previousWeek();
+    }
   }
 
   protected timeRange(booking: MyBooking): string {

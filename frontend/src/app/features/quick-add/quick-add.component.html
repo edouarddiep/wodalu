@@ -36,12 +36,12 @@
     @if (mode() === 'movement') {
       <div class="form-field">
         <label>Mouvement</label>
-        <select [ngModel]="movementId()" (ngModelChange)="movementId.set($event)">
-          <option [ngValue]="null">—</option>
-          @for (m of movements(); track m.id) {
-            <option [ngValue]="m.id">{{ m.name }}</option>
-          }
-        </select>
+        <app-autocomplete
+          [options]="movementOptions()"
+          placeholder="Rechercher un mouvement…"
+          [ngModel]="movementId()"
+          (ngModelChange)="movementId.set($event)"
+        />
       </div>
       <div class="form-field">
         <label>Répétitions</label>
@@ -56,12 +56,12 @@
     @if (mode() === 'complex') {
       <div class="form-field">
         <label>Complexe</label>
-        <select [ngModel]="complexId()" (ngModelChange)="complexId.set($event)">
-          <option [ngValue]="null">—</option>
-          @for (c of complexes(); track c.id) {
-            <option [ngValue]="c.id">{{ c.name }}</option>
-          }
-        </select>
+        <app-autocomplete
+          [options]="complexOptions()"
+          placeholder="Rechercher un complexe…"
+          [ngModel]="complexId()"
+          (ngModelChange)="complexId.set($event)"
+        />
       </div>
       <div class="form-field">
         <label>Charge (kg)</label>
@@ -72,12 +72,12 @@
     @if (mode() === 'benchmark') {
       <div class="form-field">
         <label>Benchmark</label>
-        <select [ngModel]="benchmarkId()" (ngModelChange)="benchmarkId.set($event)">
-          <option [ngValue]="null">—</option>
-          @for (b of benchmarks(); track b.id) {
-            <option [ngValue]="b.id">{{ b.name }}</option>
-          }
-        </select>
+        <app-autocomplete
+          [options]="benchmarkOptions()"
+          placeholder="Rechercher un benchmark…"
+          [ngModel]="benchmarkId()"
+          (ngModelChange)="benchmarkId.set($event)"
+        />
       </div>
       @if (selectedBenchmark(); as benchmark) {
         @switch (benchmark.scoreType) {
@@ -138,7 +138,6 @@
       <div class="form-field">
         <label>Niveau</label>
         <select [ngModel]="level()" (ngModelChange)="level.set($event)">
-          <option value="RX_PLUS">Rx+</option>
           <option value="RX">Rx</option>
           <option value="SCALED">Scaled</option>
         </select>
@@ -148,15 +147,12 @@
           <p class="quick-add__substitutions-title">Mouvements modifiés</p>
           @for (substitution of substitutions(); track $index) {
             <div class="quick-add__substitution-row">
-              <select
+              <app-autocomplete
+                [options]="movementOptions()"
+                placeholder="Mouvement substitué…"
                 [ngModel]="substitution.movementId"
-                (ngModelChange)="updateSubstitution($index, { movementId: $event })"
-              >
-                <option [ngValue]="0">Mouvement substitué…</option>
-                @for (m of movements(); track m.id) {
-                  <option [ngValue]="m.id">{{ m.name }}</option>
-                }
-              </select>
+                (ngModelChange)="updateSubstitution($index, { movementId: $event ?? 0 })"
+              />
               @if (movementCategory(substitution.movementId) === 'MONOSTRUCTURAL') {
                 <input
                   type="number"

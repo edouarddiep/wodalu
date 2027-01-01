@@ -9,6 +9,7 @@ import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/d
 import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-staging.service';
 import { ProgramService } from '../../../core/program/program.service';
 import { BlockFormat, BlockType, DayStatus, ProgramDay } from '../../../core/program/program.model';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../core/ui/toast/toast.service';
 
@@ -38,7 +39,7 @@ const SCORE_TYPES = [
 @Component({
   selector: 'app-day-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, DayStripComponent],
+  imports: [ReactiveFormsModule, DayStripComponent, AutocompleteComponent],
   templateUrl: './day-editor.component.html',
   styleUrl: './day-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,8 +62,13 @@ export class DayEditorComponent {
   protected readonly movements = signal<Movement[]>([]);
   protected readonly complexes = signal<Complex[]>([]);
   protected readonly benchmarks = signal<Benchmark[]>([]);
+  protected readonly movementOptions = computed(() => this.movements().map((m) => ({ id: m.id, label: m.name })));
+  protected readonly complexOptions = computed(() => this.complexes().map((c) => ({ id: c.id, label: c.name })));
+  protected readonly benchmarkOptions = computed(() =>
+    this.benchmarks().map((b) => ({ id: b.id, label: b.name })),
+  );
 
-  protected readonly date = signal(new Date().toISOString().slice(0, 10));
+  protected readonly date = signal(toIsoDate(new Date()));
   protected readonly duplicateTargetDate = signal('');
   protected readonly dayStatus = signal<ProgramDay['status']>(null);
   protected readonly loading = signal(false);
@@ -337,7 +343,7 @@ export class DayEditorComponent {
     const textOnly = TEXT_ONLY_TYPES.includes(type);
     const group = this.fb.group({
       type: [type, Validators.required],
-      title: [block?.title ?? '', Validators.required],
+      title: [block?.title ?? ''],
       description: [block?.description ?? ''],
       format: [block?.format ?? (textOnly ? 'FREE' : 'FOR_TIME'), Validators.required],
       intervalSeconds: [block?.intervalSeconds ?? null],

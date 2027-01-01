@@ -4,12 +4,14 @@ import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Movement, MovementCategory } from '../../../core/catalogue/catalogue.model';
 import { movementCategoryOf } from '../../../core/catalogue/catalogue.util';
+import { toIsoDate } from '../../../core/common/date-format.util';
 import { toErrorMessage } from '../../../core/common/http-error.util';
 import { Block } from '../../../core/program/program.model';
 import { formatScoreValue } from '../../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
 import { Level, ScoreDto, ScoreIntervalRequest, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
 import { ScoreService } from '../../../core/score/score.service';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 import { ToastService } from '../../../core/ui/toast/toast.service';
 
 interface SetEntry {
@@ -43,7 +45,7 @@ type TimingMode = 'TIMED' | 'NOT_TIMED' | 'CAPPED';
 @Component({
   selector: 'app-score-entry',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, AutocompleteComponent],
   templateUrl: './score-entry.component.html',
   styleUrl: './score-entry.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,9 +67,13 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly loadKg = signal<number | null>(null);
   protected readonly note = signal('');
   protected readonly sets = signal<SetEntry[]>([]);
+  protected readonly totalVolume = computed(() =>
+    this.sets().reduce((sum, set) => sum + (set.reps || 0) * (set.loadKg || 0), 0),
+  );
   protected readonly intervals = signal<number[]>([]);
   protected readonly intervalsTotal = computed(() => this.intervals().reduce((sum, value) => sum + (value || 0), 0));
   protected readonly movements = signal<Movement[]>([]);
+  protected readonly movementOptions = computed(() => this.movements().map((m) => ({ id: m.id, label: m.name })));
   protected readonly itemSubstitutions = signal<Record<number, ItemSubstitutionState>>({});
 
   protected readonly saving = signal(false);
@@ -158,7 +164,7 @@ export class ScoreEntryComponent implements OnInit {
     this.scoreService
       .saveForBlock(block.id ?? 0, {
         level: this.level(),
-        performedOn: new Date().toISOString().slice(0, 10),
+        performedOn: toIsoDate(new Date()),
         timeSeconds:
           block.scoreType === 'FOR_TIME' && this.timingMode() === 'TIMED'
             ? this.hours() * 3600 + this.minutes() * 60 + this.seconds()

@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { movementCategoryOf } from '../../core/catalogue/catalogue.util';
+import { toIsoDate } from '../../core/common/date-format.util';
 import { toErrorMessage } from '../../core/common/http-error.util';
 import { BlockFormat } from '../../core/program/program.model';
 import { formatScoreValue } from '../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../core/score/score-watermark.util';
 import { Level, ScoreDto, SubstitutionRequest } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
+import { AutocompleteComponent } from '../../core/ui/autocomplete/autocomplete.component';
 import { ToastService } from '../../core/ui/toast/toast.service';
 
 type QuickAddMode = 'movement' | 'complex' | 'benchmark' | 'custom' | null;
@@ -21,7 +23,7 @@ const CUSTOM_FORMATS: BlockFormat[] = ['FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
 @Component({
   selector: 'app-quick-add',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AutocompleteComponent],
   templateUrl: './quick-add.component.html',
   styleUrl: './quick-add.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,12 +43,20 @@ export class QuickAddComponent {
   protected readonly benchmarks = signal<Benchmark[]>([]);
   protected readonly customFormats = CUSTOM_FORMATS;
 
+  protected readonly movementOptions = computed(() =>
+    this.movements().map((m) => ({ id: m.id, label: m.name })),
+  );
+  protected readonly complexOptions = computed(() => this.complexes().map((c) => ({ id: c.id, label: c.name })));
+  protected readonly benchmarkOptions = computed(() =>
+    this.benchmarks().map((b) => ({ id: b.id, label: b.name })),
+  );
+
   protected readonly movementId = signal<number | null>(null);
   protected readonly complexId = signal<number | null>(null);
   protected readonly benchmarkId = signal<number | null>(null);
   protected readonly reps = signal(1);
   protected readonly loadKg = signal<number | null>(null);
-  protected readonly performedOn = signal(new Date().toISOString().slice(0, 10));
+  protected readonly performedOn = signal(toIsoDate(new Date()));
   protected readonly level = signal<Level>('RX');
   protected readonly hours = signal(0);
   protected readonly minutes = signal(0);

@@ -1,10 +1,6 @@
 <div class="score-entry">
   <div class="score-entry__level">
     <label>
-      <input type="radio" name="level" value="RX_PLUS" [checked]="level() === 'RX_PLUS'" (change)="level.set('RX_PLUS')" />
-      Rx+
-    </label>
-    <label>
       <input type="radio" name="level" value="RX" [checked]="level() === 'RX'" (change)="level.set('RX')" />
       Rx
     </label>
@@ -62,13 +58,17 @@
         <ul class="score-entry__sets">
           @for (set of sets(); track set.setNumber; let i = $index) {
             <li>
-              <span>Série {{ set.setNumber }}</span>
-              <input
-                type="number"
-                placeholder="reps"
-                [ngModel]="set.reps"
-                (ngModelChange)="updateSetReps(i, $event)"
-              />
+              @if (level() === 'SCALED') {
+                <input
+                  type="number"
+                  class="score-entry__set-reps"
+                  placeholder="reps"
+                  [ngModel]="set.reps"
+                  (ngModelChange)="updateSetReps(i, $event)"
+                />
+              } @else {
+                <span>Série {{ set.setNumber }} · {{ set.reps }} reps</span>
+              }
               <input
                 type="number"
                 placeholder="kg"
@@ -145,15 +145,12 @@
 
           @if (substitutionState(item.id!).enabled) {
             <div class="score-entry__substitution-row">
-              <select
+              <app-autocomplete
+                [options]="movementOptions()"
+                placeholder="Mouvement substitué…"
                 [ngModel]="substitutionState(item.id!).movementId"
                 (ngModelChange)="updateSubstitution(item.id!, { movementId: $event })"
-              >
-                <option [ngValue]="null">Mouvement substitué…</option>
-                @for (m of movements(); track m.id) {
-                  <option [ngValue]="m.id">{{ m.name }}</option>
-                }
-              </select>
+              />
 
               @if (movementCategory(substitutionState(item.id!).movementId) === 'MONOSTRUCTURAL') {
                 <input
@@ -204,6 +201,10 @@
         </label>
       }
     </div>
+  }
+
+  @if (block().scoreType === 'LOAD' && sets().length > 0) {
+    <p class="score-entry__total">Volume total : {{ totalVolume() }} kg</p>
   }
 
   <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer mon score</button>

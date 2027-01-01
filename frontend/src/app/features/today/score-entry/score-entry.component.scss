@@ -76,6 +76,12 @@
   }
 }
 
+.score-entry__total {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-koa-blue-700);
+}
+
 .score-entry__photo {
   padding: var(--space-3);
   border-radius: var(--radius-m);
