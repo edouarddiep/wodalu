@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+.back-link {
+  display: block;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-1);
+}
+
+.page-header p {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin: var(--space-1) 0 0;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.week-nav__range {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  margin-bottom: var(--space-4);
+
+  select {
+    min-height: var(--touch-target);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 0 var(--space-2);
+    font-size: 0.9rem;
+    font-weight: 400;
+    text-transform: none;
+  }
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+}
+
+.metric-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.metric-name {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  margin: 0 0 var(--space-5);
+}
+
+.detail h2 {
+  font-size: 1rem;
+  margin: 0 0 var(--space-3);
+}
+
+.detail__date {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  margin-bottom: var(--space-2);
+  font-size: 0.8rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.detail-row__type {
+  flex: 1;
+  font-weight: 600;
+}
+
+.detail-row__coach,
+.detail-row__free {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}

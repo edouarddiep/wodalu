@@ -1,0 +1,65 @@
+<header class="page-header">
+  <a class="back-link" routerLink="/staff/more">‹ Plus</a>
+  <h1>Rapports</h1>
+  <p>Inscriptions et capacité par classe</p>
+</header>
+
+<div class="week-nav">
+  <button type="button" class="button-secondary" (click)="previousWeek()">‹</button>
+  <span class="week-nav__range">{{ formatDisplayDate(weekStart()) }} – {{ formatDisplayDate(weekEnd()) }}</span>
+  <button type="button" class="button-secondary" (click)="nextWeek()">›</button>
+  <button type="button" class="button-secondary" (click)="thisWeek()">Cette semaine</button>
+</div>
+
+<label class="mini-field">
+  <span>Type de classe</span>
+  <select [ngModel]="typeFilter() ?? ''" (ngModelChange)="onTypeChange($event)">
+    <option value="">Toutes</option>
+    @for (type of classTypes; track type) {
+      <option [value]="type">{{ classTypeLabels[type] }}</option>
+    }
+  </select>
+</label>
+
+@if (report(); as report) {
+  <div class="metric-grid">
+    <div class="metric">
+      <span class="metric-value">{{ report.plannedClasses }}</span>
+      <span class="metric-name">Classes planifiées</span>
+    </div>
+    <div class="metric">
+      <span class="metric-value">{{ report.totalBooked }}/{{ report.totalCapacity }}</span>
+      <span class="metric-name">Places réservées</span>
+    </div>
+    <div class="metric">
+      <span class="metric-value">{{ report.occupancyPercent | number: '1.0-0' }}%</span>
+      <span class="metric-name">Taux de réservation</span>
+    </div>
+    <div class="metric">
+      <span class="metric-value">{{ report.fullClasses }}</span>
+      <span class="metric-name">Classes complètes</span>
+    </div>
+  </div>
+  <p class="hint">
+    Le taux correspond aux places réservées rapportées à la capacité totale (invités inclus, annulées exclues). Il
+    ne mesure pas la présence effective.
+  </p>
+
+  <section class="detail">
+    <h2>Détail par classe</h2>
+    @for (group of classesByDate(); track group[0]) {
+      <h3 class="detail__date">{{ formatDisplayDate(group[0]) }}</h3>
+      @for (classReport of group[1]; track classReport.slotId) {
+        <a class="detail-row" [routerLink]="['/staff/planning']">
+          <span class="detail-row__type">{{ classTypeLabels[classReport.type] }}</span>
+          <span class="detail-row__time">{{ classReport.startTime.slice(0, 5) }}</span>
+          <span class="detail-row__coach">{{ classReport.coachName || '—' }}</span>
+          <span class="detail-row__counts">{{ classReport.bookedCount }}/{{ classReport.capacity }} · {{ classReport.occupancyPercent | number: '1.0-0' }}%</span>
+          <span class="detail-row__free">{{ classReport.free }} libre{{ classReport.free > 1 ? 's' : '' }}</span>
+        </a>
+      }
+    } @empty {
+      <p class="empty">Aucune classe sur cette période.</p>
+    }
+  </section>
+}

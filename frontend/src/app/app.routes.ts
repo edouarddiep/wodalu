@@ -115,6 +115,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/staff/team/team.routes').then((m) => m.TEAM_ROUTES),
       },
       {
+        path: 'reports',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadChildren: () => import('./features/staff/reports/reports.routes').then((m) => m.REPORTS_ROUTES),
+      },
+      {
         path: 'audit',
         canActivate: [roleGuard(['ADMIN'])],
         loadChildren: () => import('./features/staff/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
