@@ -3,6 +3,7 @@ package com.wodalu.score;
 import com.wodalu.movement.Benchmark;
 import com.wodalu.movement.Movement;
 import com.wodalu.movement.MovementRepository;
+import com.wodalu.movement.ScoreType;
 import com.wodalu.program.Block;
 import com.wodalu.program.BlockItem;
 import com.wodalu.program.BlockType;
@@ -72,10 +73,10 @@ public class ScoreService {
         score.setTimeSeconds(request.timeSeconds());
         score.setCapped(request.capped());
         score.setRounds(request.rounds());
-        score.setReps(request.reps());
         score.setLoadKg(request.loadKg());
         score.setNote(request.note());
         score.setBenchmark(block.getBenchmark());
+        score.setPrescriptionSnapshot(buildPrescriptionSnapshot(block));
 
         liftRecordService.deleteForScore(score.getId());
 
@@ -83,6 +84,12 @@ public class ScoreService {
         score.replaceScoreSets(newSets);
         List<ScoreSubstitution> newSubstitutions = buildSubstitutions(request.substitutions(), block);
         score.replaceSubstitutions(newSubstitutions);
+
+        List<ScoreInterval> newIntervals = buildScoreIntervals(block.getScoreType(), request.intervals());
+        score.replaceScoreIntervals(newIntervals);
+        score.setReps(isIntervalType(block.getScoreType())
+                ? newIntervals.stream().mapToInt(ScoreInterval::getValue).sum()
+                : request.reps());
 
         boolean personalRecord = detectPersonalRecords(user, newSets, newSubstitutions);
 
@@ -166,6 +173,30 @@ public class ScoreService {
             sets.add(new ScoreSet(item, r.setNumber(), r.reps(), r.loadKg(), r.success()));
         }
         return sets;
+    }
+
+    private List<ScoreInterval> buildScoreIntervals(ScoreType scoreType, List<SaveScoreRequest.ScoreIntervalRequest> requests) {
+        if (!isIntervalType(scoreType) || requests == null) {
+            return List.of();
+        }
+        return requests.stream()
+                .map(r -> new ScoreInterval(r.roundNumber(), r.value()))
+                .toList();
+    }
+
+    private boolean isIntervalType(ScoreType scoreType) {
+        return scoreType == ScoreType.INTERVAL_REPS || scoreType == ScoreType.INTERVAL_CAL;
+    }
+
+    private String buildPrescriptionSnapshot(Block block) {
+        StringBuilder snapshot = new StringBuilder(block.getTitle());
+        if (block.getDescription() != null && !block.getDescription().isBlank()) {
+            snapshot.append('\n').append(block.getDescription());
+        }
+        if (block.getBenchmark() != null) {
+            snapshot.append('\n').append("Benchmark : ").append(block.getBenchmark().getName());
+        }
+        return snapshot.toString();
     }
 
     private List<ScoreSubstitution> buildSubstitutions(List<SubstitutionRequest> requests, Block block) {

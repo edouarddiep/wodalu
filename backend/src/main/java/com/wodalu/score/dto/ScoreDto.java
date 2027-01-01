@@ -3,6 +3,7 @@ package com.wodalu.score.dto;
 import com.wodalu.program.BlockFormat;
 import com.wodalu.score.Level;
 import com.wodalu.score.Score;
+import com.wodalu.score.ScoreInterval;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,7 +28,16 @@ public record ScoreDto(
         long sortValue,
         boolean personalRecord,
         String photoUrl,
+        String prescriptionSnapshot,
+        List<ScoreIntervalDto> intervals,
         List<SubstitutionDto> substitutions) {
+
+    public record ScoreIntervalDto(int roundNumber, int value) {
+
+        public static ScoreIntervalDto from(ScoreInterval interval) {
+            return new ScoreIntervalDto(interval.getRoundNumber(), interval.getValue());
+        }
+    }
 
     public static ScoreDto from(Score score, boolean personalRecord) {
         return new ScoreDto(
@@ -49,6 +59,8 @@ public record ScoreDto(
                 score.getSortValue(),
                 personalRecord,
                 score.getPhotoUrl(),
+                score.getPrescriptionSnapshot(),
+                score.getScoreIntervals().stream().map(ScoreIntervalDto::from).toList(),
                 score.getSubstitutions().stream().map(SubstitutionDto::from).toList());
     }
 }

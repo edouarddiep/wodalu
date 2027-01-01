@@ -11,6 +11,16 @@ export interface ScoreSetRequest {
   success: boolean;
 }
 
+export interface ScoreIntervalRequest {
+  roundNumber: number;
+  value: number;
+}
+
+export interface ScoreInterval {
+  roundNumber: number;
+  value: number;
+}
+
 export interface SubstitutionRequest {
   blockItemId: number | null;
   movementId: number;
@@ -30,6 +40,7 @@ export interface SaveScoreRequest {
   loadKg: number | null;
   note: string | null;
   sets: ScoreSetRequest[];
+  intervals: ScoreIntervalRequest[];
   substitutions: SubstitutionRequest[];
 }
 
@@ -73,6 +84,8 @@ export interface ScoreDto {
   sortValue: number;
   personalRecord: boolean;
   photoUrl: string | null;
+  prescriptionSnapshot: string | null;
+  intervals: ScoreInterval[];
   substitutions: Substitution[];
 }
 

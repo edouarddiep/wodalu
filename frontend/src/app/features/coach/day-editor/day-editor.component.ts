@@ -17,7 +17,17 @@ const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
 };
 const TEXT_ONLY_TYPES: BlockType[] = ['WARMUP', 'FINISHER'];
 const BLOCK_FORMATS: BlockFormat[] = ['FREE', 'FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
-const SCORE_TYPES = ['FOR_TIME', 'AMRAP', 'LOAD', 'REPS', 'CALORIES', 'NONE'] as const;
+const SCORE_TYPES = [
+  'FOR_TIME',
+  'AMRAP',
+  'LOAD',
+  'REPS',
+  'CALORIES',
+  'COMPLETION',
+  'INTERVAL_REPS',
+  'INTERVAL_CAL',
+  'NONE',
+] as const;
 
 @Component({
   selector: 'app-day-editor',

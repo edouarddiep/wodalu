@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
@@ -8,7 +8,7 @@ import { movementCategoryOf } from '../../../core/catalogue/catalogue.util';
 import { Block } from '../../../core/program/program.model';
 import { formatScoreValue } from '../../../core/score/score-format.util';
 import { composeScoreWatermark } from '../../../core/score/score-watermark.util';
-import { Level, ScoreDto, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
+import { Level, ScoreDto, ScoreIntervalRequest, ScoreSetRequest, SubstitutionRequest } from '../../../core/score/score.model';
 import { ScoreService } from '../../../core/score/score.service';
 
 interface SetEntry {
@@ -63,6 +63,8 @@ export class ScoreEntryComponent implements OnInit {
   protected readonly loadKg = signal<number | null>(null);
   protected readonly note = signal('');
   protected readonly sets = signal<SetEntry[]>([]);
+  protected readonly intervals = signal<number[]>([]);
+  protected readonly intervalsTotal = computed(() => this.intervals().reduce((sum, value) => sum + (value || 0), 0));
   protected readonly movements = signal<Movement[]>([]);
   protected readonly itemSubstitutions = signal<Record<number, ItemSubstitutionState>>({});
 
@@ -92,6 +94,15 @@ export class ScoreEntryComponent implements OnInit {
       }
     });
     this.sets.set(setEntries);
+
+    const block = this.block();
+    if (block.scoreType === 'INTERVAL_REPS' || block.scoreType === 'INTERVAL_CAL') {
+      this.intervals.set(new Array(block.rounds ?? 0).fill(0));
+    }
+  }
+
+  protected updateInterval(index: number, value: number): void {
+    this.intervals.update((current) => current.map((v, i) => (i === index ? value : v)));
   }
 
   protected updateSetLoad(index: number, value: string): void {
@@ -158,12 +169,13 @@ export class ScoreEntryComponent implements OnInit {
         rounds: block.scoreType === 'AMRAP' ? this.rounds() : null,
         reps:
           block.scoreType === 'AMRAP' || block.scoreType === 'REPS' || block.scoreType === 'CALORIES' ||
-          this.timingMode() === 'CAPPED'
+          block.scoreType === 'COMPLETION' || this.timingMode() === 'CAPPED'
             ? this.reps()
             : null,
         loadKg: this.loadKg(),
         note: this.note() || null,
         sets: this.sets().length > 0 ? this.sets() : singleItemSets,
+        intervals: this.buildIntervals(block.scoreType),
         substitutions: this.level() === 'SCALED' ? this.buildSubstitutions() : [],
       })
       .subscribe({
@@ -177,6 +189,13 @@ export class ScoreEntryComponent implements OnInit {
           this.errorMessage.set(toErrorMessage(error));
         },
       });
+  }
+
+  private buildIntervals(scoreType: Block['scoreType']): ScoreIntervalRequest[] {
+    if (scoreType !== 'INTERVAL_REPS' && scoreType !== 'INTERVAL_CAL') {
+      return [];
+    }
+    return this.intervals().map((value, index) => ({ roundNumber: index + 1, value }));
   }
 
   private buildSubstitutions(): SubstitutionRequest[] {

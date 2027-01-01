@@ -82,9 +82,16 @@ public class Score {
     @Column(name = "custom_format", length = 20)
     private BlockFormat customFormat;
 
+    @Column(name = "prescription_snapshot", columnDefinition = "text")
+    private String prescriptionSnapshot;
+
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("setNumber asc")
     private List<ScoreSet> scoreSets = new ArrayList<>();
+
+    @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("roundNumber asc")
+    private List<ScoreInterval> scoreIntervals = new ArrayList<>();
 
     @OneToMany(mappedBy = "score", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ScoreSubstitution> substitutions = new ArrayList<>();
@@ -202,6 +209,26 @@ public class Score {
             set.setScore(this);
             scoreSets.add(set);
         });
+    }
+
+    public List<ScoreInterval> getScoreIntervals() {
+        return scoreIntervals;
+    }
+
+    public void replaceScoreIntervals(List<ScoreInterval> newIntervals) {
+        scoreIntervals.clear();
+        newIntervals.forEach(interval -> {
+            interval.setScore(this);
+            scoreIntervals.add(interval);
+        });
+    }
+
+    public String getPrescriptionSnapshot() {
+        return prescriptionSnapshot;
+    }
+
+    public void setPrescriptionSnapshot(String prescriptionSnapshot) {
+        this.prescriptionSnapshot = prescriptionSnapshot;
     }
 
     public String getPhotoUrl() {

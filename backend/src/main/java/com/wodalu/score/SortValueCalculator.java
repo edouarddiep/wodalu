@@ -21,7 +21,7 @@ public class SortValueCalculator {
             case FOR_TIME -> score.isCapped() ? orZero(score.getReps()) : FOR_TIME_BASE - orZero(score.getTimeSeconds());
             case AMRAP -> orZero(score.getRounds()) * 10_000L + orZero(score.getReps());
             case LOAD -> heaviestSuccessfulSetGrams(score, block);
-            case REPS, CALORIES -> orZero(score.getReps());
+            case REPS, CALORIES, COMPLETION, INTERVAL_REPS, INTERVAL_CAL -> orZero(score.getReps());
             case NONE -> 0L;
         };
     }

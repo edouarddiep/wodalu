@@ -18,6 +18,12 @@ export function formatScoreValue(score: ScoreDto, scoreType: ScoreType): string 
     case 'REPS':
     case 'CALORIES':
       return `${score.reps ?? 0}`;
+    case 'COMPLETION':
+      return `${score.reps ?? 0} intervalles complétés`;
+    case 'INTERVAL_REPS':
+      return `${score.reps ?? 0} reps (total)`;
+    case 'INTERVAL_CAL':
+      return `${score.reps ?? 0} cal (total)`;
     default:
       return '';
   }

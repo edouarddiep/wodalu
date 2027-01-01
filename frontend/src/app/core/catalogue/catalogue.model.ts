@@ -1,6 +1,15 @@
 export type MovementCategory = 'WEIGHTLIFTING' | 'GYMNASTICS' | 'MONOSTRUCTURAL' | 'CORE' | 'OTHER';
 export type BenchmarkCategory = 'GIRL' | 'HERO' | 'CUSTOM';
-export type ScoreType = 'FOR_TIME' | 'AMRAP' | 'LOAD' | 'REPS' | 'CALORIES' | 'NONE';
+export type ScoreType =
+  | 'FOR_TIME'
+  | 'AMRAP'
+  | 'LOAD'
+  | 'REPS'
+  | 'CALORIES'
+  | 'COMPLETION'
+  | 'INTERVAL_REPS'
+  | 'INTERVAL_CAL'
+  | 'NONE';
 
 export interface Movement {
   id: number;

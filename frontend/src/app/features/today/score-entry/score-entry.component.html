@@ -95,6 +95,36 @@
         <input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
       </div>
     }
+    @case ('COMPLETION') {
+      <div class="form-field">
+        <label>Intervalles complétés @if (block().rounds) { (sur {{ block().rounds }}) }</label>
+        <input type="number" min="0" [max]="block().rounds" [ngModel]="reps()" (ngModelChange)="reps.set($event)" />
+      </div>
+    }
+    @case ('INTERVAL_REPS') {
+      <div class="score-entry__intervals">
+        <p class="score-entry__intervals-title">Répétitions max par round</p>
+        @for (value of intervals(); track $index) {
+          <div class="score-entry__interval-row">
+            <label>Round {{ $index + 1 }}</label>
+            <input type="number" min="0" [ngModel]="value" (ngModelChange)="updateInterval($index, $event)" />
+          </div>
+        }
+        <p class="score-entry__intervals-total">Total : {{ intervalsTotal() }} reps</p>
+      </div>
+    }
+    @case ('INTERVAL_CAL') {
+      <div class="score-entry__intervals">
+        <p class="score-entry__intervals-title">Calories par round</p>
+        @for (value of intervals(); track $index) {
+          <div class="score-entry__interval-row">
+            <label>Round {{ $index + 1 }}</label>
+            <input type="number" min="0" [ngModel]="value" (ngModelChange)="updateInterval($index, $event)" />
+          </div>
+        }
+        <p class="score-entry__intervals-total">Total : {{ intervalsTotal() }} cal</p>
+      </div>
+    }
   }
 
   @if (level() === 'SCALED' && block().items.length > 0) {
