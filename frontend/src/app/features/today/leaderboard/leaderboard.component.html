@@ -1,8 +1,13 @@
 <div class="leaderboard">
-  <div class="leaderboard__filters">
-    <button type="button" class="button-secondary" (click)="sexFilter.set(undefined)">Tous</button>
-    <button type="button" class="button-secondary" (click)="sexFilter.set('F')">F</button>
-    <button type="button" class="button-secondary" (click)="sexFilter.set('M')">M</button>
+  <div class="leaderboard__filter-row">
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="sexFilter() === undefined" (click)="setSexFilter(undefined)">Tous</button>
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="sexFilter() === 'F'" (click)="setSexFilter('F')">F</button>
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="sexFilter() === 'M'" (click)="setSexFilter('M')">M</button>
+  </div>
+  <div class="leaderboard__filter-row">
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="levelFilter() === undefined" (click)="setLevelFilter(undefined)">Tous</button>
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="levelFilter() === 'RX'" (click)="setLevelFilter('RX')">Rx</button>
+    <button type="button" class="leaderboard__chip" [class.leaderboard__chip--active]="levelFilter() === 'SCALED'" (click)="setLevelFilter('SCALED')">Scaled</button>
   </div>
   <ol class="leaderboard__list">
     @for (entry of entries(); track entry.score.id) {

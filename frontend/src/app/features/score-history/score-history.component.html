@@ -5,13 +5,23 @@
 @if (loading()) {
   <p class="score-history__status">Chargement…</p>
 } @else if (performance(); as profile) {
-  @if (profile.records.length > 0) {
-    <section class="score-history__section">
-      <h3>Records personnels · RM</h3>
+  <div class="score-history__heading">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" />
+      </svg>
+      Records personnels · RM
+    </h3>
+    <a class="score-history__add" routerLink="/quick-add" [queryParams]="{ mode: 'movement', from: '/scores', fromLabel: 'Scores' }">+ Ajouter</a>
+  </div>
+  @if (profile.records.length === 0) {
+    <p class="score-history__empty-hint">Aucun PR enregistré pour le moment.</p>
+  } @else {
+    <section class="record-card">
       @for (group of profile.records; track group.movementId) {
-        <div class="record-group">
-          <p class="record-group__name">
-            <span class="record-group__icon">
+        <div class="record-row">
+          <p class="record-row__name">
+            <span class="record-row__icon" [class]="'icon--' + movementIconKey(group.movementName)">
               @switch (movementIconKey(group.movementName)) {
                 @case ('squat') {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -50,11 +60,12 @@
             </span>
             {{ group.movementName }}
           </p>
-          <div class="record-group__chips">
+          <div class="record-row__chips">
             @for (rep of group.reps; track rep.reps) {
               <span class="record-chip">
-                <strong>{{ rep.loadKg }} kg</strong>
                 <small>{{ rep.reps }} RM</small>
+                <strong>{{ rep.loadKg }} <em>kg</em></strong>
+                <time>{{ shortDate(rep.performedOn) }}</time>
               </span>
             }
           </div>
@@ -63,12 +74,23 @@
     </section>
   }
 
-  @if (profile.benchmarks.length > 0) {
-    <section class="score-history__section">
-      <h3>Benchmarks</h3>
-      <div class="benchmark-grid">
-        @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
-          <div class="benchmark-card" [class]="cardColor(i)">
+  <div class="score-history__heading">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="6" /><path d="m8.5 13.5-1.5 7 5-3 5 3-1.5-7" />
+      </svg>
+      Benchmarks
+    </h3>
+    <a class="score-history__add" routerLink="/quick-add" [queryParams]="{ mode: 'benchmark', from: '/scores', fromLabel: 'Scores' }">+ Ajouter</a>
+  </div>
+  @if (profile.benchmarks.length === 0) {
+    <p class="score-history__empty-hint">Aucun benchmark enregistré pour le moment.</p>
+  } @else {
+    <div class="benchmark-grid">
+      @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
+        <div class="benchmark-card" [class]="cardColor(i)">
+          <div class="benchmark-card__top">
+            <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
             <span class="benchmark-card__icon">
               @switch (benchmarkIconKey(benchmark.scoreType)) {
                 @case ('flame') {
@@ -94,24 +116,16 @@
                 }
               }
             </span>
-            <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
-            <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
-            <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
-            @if (benchmark.score.photoUrl) {
-              <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
-                <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
-              </a>
-            }
           </div>
-        }
-      </div>
-    </section>
-  }
-
-  @if (profile.records.length === 0 && profile.benchmarks.length === 0) {
-    <app-empty-state
-      title="Aucun score pour le moment"
-      message="Tes PRs et benchmarks enregistrés depuis ton profil apparaîtront ici."
-    />
+          <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
+          <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
+          @if (benchmark.score.photoUrl) {
+            <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
+              <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
+            </a>
+          }
+        </div>
+      }
+    </div>
   }
 }

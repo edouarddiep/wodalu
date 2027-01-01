@@ -54,8 +54,9 @@ public class BenchmarkScoreController {
     @GetMapping("/leaderboard")
     public List<LeaderboardEntryDto> leaderboard(@PathVariable Long benchmarkId,
                                                   @RequestParam(required = false) Sex sex,
+                                                  @RequestParam(required = false) String levelGroup,
                                                   Authentication authentication) {
-        return scoreService.leaderboardForBenchmark(benchmarkId, sex, currentUser(authentication));
+        return scoreService.leaderboardForBenchmark(benchmarkId, sex, levelGroup, currentUser(authentication));
     }
 
     private Benchmark findBenchmark(Long id) {

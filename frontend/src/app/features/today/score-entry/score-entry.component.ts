@@ -112,8 +112,8 @@ export class ScoreEntryComponent implements OnInit {
     );
   }
 
-  protected updateSetSuccess(index: number, success: boolean): void {
-    this.sets.update((current) => current.map((set, i) => (i === index ? { ...set, success } : set)));
+  protected updateSetReps(index: number, value: number): void {
+    this.sets.update((current) => current.map((set, i) => (i === index ? { ...set, reps: value } : set)));
   }
 
   protected substitutionState(blockItemId: number): ItemSubstitutionState {

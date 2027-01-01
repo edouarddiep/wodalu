@@ -64,9 +64,8 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     rétrécissaient pas sous leur largeur de contenu dans un conteneur `flex-wrap` —
     `min-width: auto` par défaut sur les enfants flex) ; champs empilés pleine largeur au
     lieu de mini-champs côte à côte.
-- **Corrections UX membre du 2027-01-01 (non déployées en prod à ce stade, à vérifier avant
-  publication)** — refonte de la navigation membre, détaillée dans la section
-  « Navigation » plus bas. Résumé des changements de code :
+- **Corrections UX membre du 2027-01-01 (déployées)** — refonte de la navigation membre,
+  détaillée dans la section « Navigation » plus bas. Résumé des changements de code :
   - FAB « + » global du shell supprimé ; ajout de PR/complexe/benchmark/WOD personnalisé
     déplacé sous Profil → bloc « Mes records » → bouton « + » vers `/quick-add`
     (`backTo`/`from` en query param pour le retour).
@@ -90,6 +89,26 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
   - `public-profile` : affiche la photo de profil (`avatarUrl`) si présente, titre de page
     dynamique via query param `ctx` (repli « Profil »).
   - Vocabulaire « Séance » → « Classe » côté membre.
+- **Corrections UX du 2027-01-01, second lot (déployées)** :
+  - Saisie de score WOD (`score-entry`, scoreType `LOAD`) : checkbox « réussi » retirée
+    (jugée inutile) ; le nombre de reps par série devient éditable (plus seulement la
+    charge), utile notamment en Scaled où les reps prescrites peuvent être adaptées.
+    `success` reste toujours envoyé à `true` côté client.
+  - Leaderboard filtrable par niveau (Rx / Scaled) **combinable** avec le filtre sexe
+    (Tous/F/M) — deux rangées de puces indépendantes. Backend : nouveau paramètre
+    `levelGroup` (`"RX"` groupe RX_PLUS+RX, `"SCALED"` = Scaled seul) sur
+    `GET /api/blocks/{id}/leaderboard` et `GET /api/benchmarks/{id}/leaderboard`
+    (`ScoreService.rankAndFilter`), combiné en ET avec le sexe ; la ligne de l'utilisateur
+    courant reste toujours visible quel que soit le filtre (règle métier inchangée).
+  - Onglet Scores redessiné pour coller au prototype KŌA : carte unique listant les
+    mouvements (lignes séparées par un filet, badge icône carré coloré par mouvement),
+    chips de RM à 3 lignes (libellé / valeur / date courte type « 12 déc. »), cartes
+    benchmark avec icône dans un rond blanc en haut à droite et niveau en pastille.
+    Bouton « + Ajouter » par section (Records, Benchmarks), visible même à vide, vers
+    `/quick-add?mode=movement|benchmark&from=/scores&fromLabel=Scores`.
+  - `quick-add` : le query param `mode` saute directement à l'étape de saisie (plus
+    besoin de repasser par la grille de choix) ; le libellé du fil d'ariane de retour est
+    maintenant dynamique (`fromLabel`, repli « Profil ») plutôt que figé sur « Profil ».
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur

@@ -110,9 +110,10 @@ public class ScoreService {
     }
 
     @Transactional(readOnly = true)
-    public List<LeaderboardEntryDto> leaderboardForBlock(Long blockId, Sex sexFilter, AppUser currentUser) {
+    public List<LeaderboardEntryDto> leaderboardForBlock(Long blockId, Sex sexFilter, String levelGroup,
+                                                           AppUser currentUser) {
         List<Score> scores = scoreRepository.findAllByBlockIdOrderBySortValueDesc(blockId);
-        return rankAndFilter(scores, sexFilter, currentUser);
+        return rankAndFilter(scores, sexFilter, levelGroup, currentUser);
     }
 
     @Transactional
@@ -147,9 +148,10 @@ public class ScoreService {
     }
 
     @Transactional(readOnly = true)
-    public List<LeaderboardEntryDto> leaderboardForBenchmark(Long benchmarkId, Sex sexFilter, AppUser currentUser) {
+    public List<LeaderboardEntryDto> leaderboardForBenchmark(Long benchmarkId, Sex sexFilter, String levelGroup,
+                                                              AppUser currentUser) {
         List<Score> scores = scoreRepository.findAllByBenchmarkIdOrderBySortValueDesc(benchmarkId);
-        return rankAndFilter(scores, sexFilter, currentUser);
+        return rankAndFilter(scores, sexFilter, levelGroup, currentUser);
     }
 
     @Transactional(readOnly = true)
@@ -250,7 +252,8 @@ public class ScoreService {
         return substitution.getReps() != null ? substitution.getReps() : set.getReps();
     }
 
-    private List<LeaderboardEntryDto> rankAndFilter(List<Score> scores, Sex sexFilter, AppUser currentUser) {
+    private List<LeaderboardEntryDto> rankAndFilter(List<Score> scores, Sex sexFilter, String levelGroup,
+                                                      AppUser currentUser) {
         Set<Long> blockedUserIds = memberBlockRepository.findAllByBlocker_Id(currentUser.getId()).stream()
                 .map(memberBlock -> memberBlock.getBlocked().getId())
                 .collect(Collectors.toSet());
@@ -273,8 +276,11 @@ public class ScoreService {
             previous = current;
 
             boolean isMe = current.getUser().getId().equals(currentUser.getId());
-            boolean matchesFilter = sexFilter == null || current.getUser().getSex() == sexFilter;
-            if (matchesFilter || isMe) {
+            boolean matchesSex = sexFilter == null || current.getUser().getSex() == sexFilter;
+            boolean matchesLevel = levelGroup == null
+                    || ("RX".equalsIgnoreCase(levelGroup) && current.getLevel() != Level.SCALED)
+                    || ("SCALED".equalsIgnoreCase(levelGroup) && current.getLevel() == Level.SCALED);
+            if ((matchesSex && matchesLevel) || isMe) {
                 result.add(new LeaderboardEntryDto(rank, ScoreDto.from(current, false)));
             }
         }

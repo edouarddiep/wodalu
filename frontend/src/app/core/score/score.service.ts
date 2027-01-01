@@ -25,10 +25,15 @@ export class ScoreService {
     return this.http.get<ScoreDto>(`${this.baseUrl}/blocks/${blockId}/scores/me`);
   }
 
-  leaderboardForBlock(blockId: number, sex?: string): Observable<LeaderboardEntry[]> {
-    return this.http.get<LeaderboardEntry[]>(`${this.baseUrl}/blocks/${blockId}/leaderboard`, {
-      params: sex ? { sex } : {},
-    });
+  leaderboardForBlock(blockId: number, sex?: string, levelGroup?: string): Observable<LeaderboardEntry[]> {
+    const params: Record<string, string> = {};
+    if (sex) {
+      params['sex'] = sex;
+    }
+    if (levelGroup) {
+      params['levelGroup'] = levelGroup;
+    }
+    return this.http.get<LeaderboardEntry[]>(`${this.baseUrl}/blocks/${blockId}/leaderboard`, { params });
   }
 
   suggestedLoadForMovement(movementId: number, reps: number, percent?: number): Observable<SuggestedLoadResult> {

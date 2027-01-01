@@ -50,8 +50,9 @@ public class ScoreController {
     @GetMapping("/leaderboard")
     public List<LeaderboardEntryDto> leaderboard(@PathVariable Long blockId,
                                                   @RequestParam(required = false) Sex sex,
+                                                  @RequestParam(required = false) String levelGroup,
                                                   Authentication authentication) {
-        return scoreService.leaderboardForBlock(blockId, sex, currentUser(authentication));
+        return scoreService.leaderboardForBlock(blockId, sex, levelGroup, currentUser(authentication));
     }
 
     private AppUser currentUser(Authentication authentication) {

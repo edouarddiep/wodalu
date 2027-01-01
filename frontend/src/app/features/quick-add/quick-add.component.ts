@@ -33,6 +33,7 @@ export class QuickAddComponent {
   private readonly toastService = inject(ToastService);
 
   protected readonly backTo = this.route.snapshot.queryParamMap.get('from') ?? '/profile';
+  protected readonly backLabel = this.route.snapshot.queryParamMap.get('fromLabel') ?? 'Profil';
 
   protected readonly mode = signal<QuickAddMode>(null);
   protected readonly movements = signal<Movement[]>([]);
@@ -63,6 +64,13 @@ export class QuickAddComponent {
   protected readonly savedScore = signal<ScoreDto | null>(null);
   protected readonly photoSaving = signal(false);
   protected readonly photoSaved = signal(false);
+
+  constructor() {
+    const requestedMode = this.route.snapshot.queryParamMap.get('mode');
+    if (requestedMode === 'movement' || requestedMode === 'complex' || requestedMode === 'benchmark' || requestedMode === 'custom') {
+      this.selectMode(requestedMode);
+    }
+  }
 
   protected selectMode(mode: QuickAddMode): void {
     this.mode.set(mode);
