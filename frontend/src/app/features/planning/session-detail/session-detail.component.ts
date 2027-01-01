@@ -8,11 +8,16 @@ import { ToastService } from '../../../core/ui/toast/toast.service';
 import { Slot } from '../../../core/planning/planning.model';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
+import { ProgramDay } from '../../../core/program/program.model';
+import { ProgramService } from '../../../core/program/program.service';
+import { BlockComponent } from '../../today/block/block.component';
+import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
+import { TODAY_ISO } from '../day-calendar/day-calendar.component';
 
 @Component({
   selector: 'app-session-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BlockComponent, EmptyStateComponent],
   templateUrl: './session-detail.component.html',
   styleUrl: './session-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +26,7 @@ export class SessionDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly planningService = inject(PlanningService);
+  private readonly programService = inject(ProgramService);
   private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly toastService = inject(ToastService);
 
@@ -33,6 +39,10 @@ export class SessionDetailComponent {
   protected readonly initialsOf = initialsOf;
   protected readonly formatDisplayDate = formatDisplayDate;
 
+  protected readonly programDay = signal<ProgramDay | null>(null);
+  protected readonly programLoading = signal(true);
+  protected readonly programError = signal(false);
+
   constructor() {
     this.load();
   }
@@ -43,12 +53,33 @@ export class SessionDetailComponent {
       next: (slot) => {
         this.loading.set(false);
         this.slot.set(slot);
+        this.loadProgram(slot.date);
       },
       error: () => {
         this.loading.set(false);
         this.error.set('Impossible de charger cette classe');
       },
     });
+  }
+
+  private loadProgram(date: string): void {
+    this.programLoading.set(true);
+    this.programError.set(false);
+    this.programService.getDay(date).subscribe({
+      next: (day) => {
+        this.programLoading.set(false);
+        this.programDay.set(day);
+      },
+      error: () => {
+        this.programLoading.set(false);
+        this.programError.set(true);
+      },
+    });
+  }
+
+  protected isSlotDayPast(): boolean {
+    const slot = this.slot();
+    return !!slot && slot.date < TODAY_ISO;
   }
 
   protected pageTitle(): string {
@@ -105,8 +136,8 @@ export class SessionDetailComponent {
     }
     this.planningService.book(this.slotId).subscribe({
       next: () => {
-        this.load();
         this.toastService.success(waitlist ? "Inscription en liste d'attente confirmée." : 'Réservation confirmée.');
+        this.router.navigate(['/planning']);
       },
       error: (err: unknown) => this.toastService.error(toErrorMessage(err)),
     });
@@ -125,8 +156,8 @@ export class SessionDetailComponent {
     }
     this.planningService.cancelBooking(this.slotId).subscribe({
       next: () => {
-        this.load();
         this.toastService.success('Réservation annulée.');
+        this.router.navigate(['/planning']);
       },
       error: (err: unknown) => this.toastService.error(toErrorMessage(err)),
     });

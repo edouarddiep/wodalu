@@ -45,18 +45,24 @@ export class BrowseSlotsComponent {
   );
 
   protected readonly slotCards = computed<SlotCardData[]>(() =>
-    (this.vm().slots ?? []).map((slot) => ({
-      slotId: slot.id,
-      date: slot.date,
-      startTime: slot.startTime,
-      durationMinutes: slot.durationMinutes,
-      title: slot.title,
-      type: slot.type,
-      attendees: slot.attendees,
-      myStatus: slot.myStatus,
-      cancelled: slot.cancelled,
-    })),
+    (this.vm().slots ?? [])
+      .filter((slot) => !this.isPast(slot))
+      .map((slot) => ({
+        slotId: slot.id,
+        date: slot.date,
+        startTime: slot.startTime,
+        durationMinutes: slot.durationMinutes,
+        title: slot.title,
+        type: slot.type,
+        attendees: slot.attendees,
+        myStatus: slot.myStatus,
+        cancelled: slot.cancelled,
+      })),
   );
+
+  private isPast(slot: Slot): boolean {
+    return new Date(`${slot.date}T${slot.startTime}`).getTime() < Date.now();
+  }
 
   protected onSelectedDateChange(date: string): void {
     this.selectedDate.set(date);

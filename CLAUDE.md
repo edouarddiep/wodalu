@@ -168,6 +168,30 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     duplication de cette logique entre deux écrans.
   - `BlockComponent` : le bouton classement porte maintenant un libellé « Classement » à
     côté du picto trophée (`.block__icon-btn--labelled`), le bouton timer reste icône seule.
+- **Corrections UX du 2027-01-01, cinquième lot (déployées)** :
+  - Redirection après action : `quick-add` navigue vers `/scores` après l'enregistrement
+    d'un PR/complexe/benchmark/WOD personnalisé (l'étape « ajouter une photo » post-
+    sauvegarde a été retirée à cette occasion — incompatible avec une redirection
+    immédiate ; la photo reste possible depuis `score-entry`, qui ne change pas de page).
+    `session-detail` navigue vers `/planning` après réserver/annuler une réservation. Les
+    toasts sont rendus au niveau racine (`app.component`) donc restent visibles après la
+    navigation.
+  - `score-history` : date des chips de RM au format **dd.MM.yy** (`formatDisplayDateShortYear`
+    dans `date-format.util`) plutôt que « 12 déc. » qui se faisait tronquer dans la chip.
+    Le reste de l'app garde dd.MM.yyyy ; seule la carte de créneau (`slot-card`, ex-
+    « Mes réservations ») garde son affichage propre (jour + mois en gros, inchangé).
+  - `slot-card` : badge « Confirmé » → « **Inscrit** » en vert
+    (`.slot-card__status--booked`) ; le lien texte « Voir la classe › » remplacé par un
+    simple bouton flèche (`.slot-card__link`, chevron seul, `aria-label` conservé).
+  - `day-calendar` : `previousWeek()`/`nextWeek()` (flèche ou swipe, même code) sélectionnent
+    désormais automatiquement le premier jour de la nouvelle semaine affichée.
+  - `browse-slots` : les créneaux dont l'heure est déjà passée sont filtrés (plus jamais
+    affichés), y compris pour le jour courant — avant, seul un badge « Créneau passé » les
+    distinguait sans les masquer.
+  - `session-detail` affiche désormais, sous le détail de la classe, le **programme du jour**
+    de la classe (même rendu que le calendrier d'Accueil : titre « Programme du dd.MM.yyyy »
+    + `app-block` par bloc, `isPast` dérivé de la date du créneau) — la saisie de score et
+    le classement y sont donc accessibles directement, pas seulement depuis Accueil.
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur

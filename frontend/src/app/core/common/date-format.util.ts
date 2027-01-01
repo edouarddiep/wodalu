@@ -3,6 +3,11 @@ export function formatDisplayDate(iso: string): string {
   return `${day}.${month}.${year}`;
 }
 
+export function formatDisplayDateShortYear(iso: string): string {
+  const [year, month, day] = iso.split('-');
+  return `${day}.${month}.${year.slice(2)}`;
+}
+
 export function formatDisplayInstant(instant: string): string {
   return formatDisplayDate(instant.slice(0, 10));
 }

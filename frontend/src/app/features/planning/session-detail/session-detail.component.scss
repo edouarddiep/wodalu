@@ -198,3 +198,14 @@
 .session-detail__action {
   width: 100%;
 }
+
+.programme-title {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 1rem;
+}
+
+.day-coach-note {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-style: italic;
+}

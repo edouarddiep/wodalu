@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { benchmarkIconKey } from '../../core/common/benchmark-icon.util';
-import { dayNumber, monthAbbreviation } from '../../core/common/date-format.util';
+import { formatDisplayDateShortYear } from '../../core/common/date-format.util';
 import { movementIconKey } from '../../core/common/movement-icon.util';
 import { PublicProfile } from '../../core/profile/public-profile.model';
 import { PublicProfileService } from '../../core/profile/public-profile.service';
@@ -42,7 +42,5 @@ export class ScoreHistoryComponent {
     return CARD_COLORS[index % CARD_COLORS.length];
   }
 
-  protected shortDate(iso: string): string {
-    return `${Number(dayNumber(iso))} ${monthAbbreviation(iso)}`;
-  }
+  protected shortDate = formatDisplayDateShortYear;
 }

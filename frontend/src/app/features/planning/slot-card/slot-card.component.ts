@@ -46,7 +46,7 @@ export class SlotCardComponent {
   protected statusLabel(): string | null {
     const status = this.slot().myStatus;
     if (status === 'BOOKED') {
-      return 'Confirmé';
+      return 'Inscrit';
     }
     if (status === 'WAITLISTED') {
       return 'Liste d’attente';

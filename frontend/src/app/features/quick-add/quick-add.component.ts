@@ -1,16 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Benchmark, Complex, Movement, MovementCategory } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { movementCategoryOf } from '../../core/catalogue/catalogue.util';
 import { toIsoDate } from '../../core/common/date-format.util';
 import { toErrorMessage } from '../../core/common/http-error.util';
 import { BlockFormat } from '../../core/program/program.model';
-import { formatScoreValue } from '../../core/score/score-format.util';
-import { composeScoreWatermark } from '../../core/score/score-watermark.util';
-import { Level, ScoreDto, SubstitutionRequest } from '../../core/score/score.model';
+import { Level, SubstitutionRequest } from '../../core/score/score.model';
 import { ScoreService } from '../../core/score/score.service';
 import { AutocompleteComponent } from '../../core/ui/autocomplete/autocomplete.component';
 import { ToastService } from '../../core/ui/toast/toast.service';
@@ -32,6 +29,7 @@ export class QuickAddComponent {
   private readonly catalogueService = inject(CatalogueService);
   private readonly scoreService = inject(ScoreService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   protected readonly backTo = this.route.snapshot.queryParamMap.get('from') ?? '/profile';
@@ -70,10 +68,6 @@ export class QuickAddComponent {
   protected readonly customFormat = signal<BlockFormat>('FOR_TIME');
 
   protected readonly saving = signal(false);
-
-  protected readonly savedScore = signal<ScoreDto | null>(null);
-  protected readonly photoSaving = signal(false);
-  protected readonly photoSaved = signal(false);
 
   constructor() {
     const requestedMode = this.route.snapshot.queryParamMap.get('mode');
@@ -123,8 +117,6 @@ export class QuickAddComponent {
 
   protected save(): void {
     this.saving.set(true);
-    this.savedScore.set(null);
-    this.photoSaved.set(false);
 
     if (this.mode() === 'custom') {
       this.saveCustom();
@@ -157,6 +149,7 @@ export class QuickAddComponent {
       next: (result) => {
         this.saving.set(false);
         this.toastService.success(result.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'PR enregistré.');
+        this.router.navigate(['/scores']);
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -189,10 +182,10 @@ export class QuickAddComponent {
         substitutions: this.level() === 'SCALED' ? this.substitutions().filter((s) => s.movementId) : [],
       })
       .subscribe({
-        next: (score) => {
+        next: () => {
           this.saving.set(false);
           this.toastService.success('Score enregistré.');
-          this.savedScore.set(score);
+          this.router.navigate(['/scores']);
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -222,67 +215,15 @@ export class QuickAddComponent {
         note: this.note() || null,
       })
       .subscribe({
-        next: (score) => {
+        next: () => {
           this.saving.set(false);
           this.toastService.success('WOD enregistré.');
-          this.savedScore.set(score);
+          this.router.navigate(['/scores']);
         },
         error: (error: unknown) => {
           this.saving.set(false);
           this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
         },
       });
-  }
-
-  protected scoreTitleAndValue(): { title: string; value: string } | null {
-    const score = this.savedScore();
-    if (!score) {
-      return null;
-    }
-    if (score.benchmarkId) {
-      const benchmark = this.selectedBenchmark();
-      return benchmark ? { title: benchmark.name, value: formatScoreValue(score, benchmark.scoreType) } : null;
-    }
-    if (score.customTitle && score.customFormat) {
-      return { title: score.customTitle, value: formatScoreValue(score, customScoreType(score.customFormat)) };
-    }
-    return null;
-  }
-
-  protected onPhotoSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    const score = this.savedScore();
-    const titleAndValue = this.scoreTitleAndValue();
-    if (!file || !score || !titleAndValue) {
-      return;
-    }
-    this.photoSaving.set(true);
-    composeScoreWatermark(file, [titleAndValue.title, `${titleAndValue.value} · ${score.level}`])
-      .then((blob) => firstValueFrom(this.scoreService.uploadScorePhoto(score.id, blob)))
-      .then(() => {
-        this.photoSaving.set(false);
-        this.photoSaved.set(true);
-        this.toastService.success('Photo enregistrée avec le score en filigrane.');
-      })
-      .catch(() => {
-        this.photoSaving.set(false);
-        this.toastService.error("Impossible d'enregistrer la photo");
-      })
-      .finally(() => {
-        input.value = '';
-      });
-  }
-
-}
-
-function customScoreType(format: BlockFormat): ScoreType {
-  switch (format) {
-    case 'FOR_TIME':
-      return 'FOR_TIME';
-    case 'AMRAP':
-      return 'AMRAP';
-    default:
-      return 'REPS';
   }
 }

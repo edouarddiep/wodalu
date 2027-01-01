@@ -268,17 +268,6 @@
       <input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" />
     </div>
 
-    @if (savedScore() && scoreTitleAndValue()) {
-      <div class="quick-add__photo">
-        @if (!photoSaved()) {
-          <label class="quick-add__photo-label">
-            <span>Ajouter une photo à ce score (optionnel)</span>
-            <input type="file" accept="image/jpeg,image/png" [disabled]="photoSaving()" (change)="onPhotoSelected($event)" />
-          </label>
-        }
-      </div>
-    }
-
     <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer</button>
   </div>
 }

@@ -37,11 +37,13 @@ export class DayCalendarComponent {
       return prev < this.todayIso ? this.todayIso : prev;
     });
     this.emitRange();
+    this.selectDay(this.weekStart());
   }
 
   protected nextWeek(): void {
     this.weekStart.update((start) => addDays(start, 7));
     this.emitRange();
+    this.selectDay(this.weekStart());
   }
 
   protected selectDay(date: string): void {

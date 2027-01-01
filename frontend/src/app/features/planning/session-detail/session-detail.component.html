@@ -81,4 +81,24 @@
       <button type="button" class="button-primary session-detail__action" (click)="reserve()">Réserver</button>
     }
   }
+
+  <h2 class="programme-title">Programme du {{ formatDisplayDate(slot.date) }}</h2>
+
+  @if (programLoading()) {
+    <p class="session-detail__status">Chargement…</p>
+  } @else if (programError()) {
+    <app-empty-state title="Impossible de charger le programme" message="Vérifie ta connexion et réessaie." />
+  } @else if (!programDay()?.blocks?.length) {
+    <app-empty-state
+      title="Aucun WOD publié pour le moment"
+      message="La programmation de ce jour apparaîtra ici dès que le coach l'aura publiée."
+    />
+  } @else {
+    @if (programDay()?.coachNote) {
+      <p class="day-coach-note">{{ programDay()?.coachNote }}</p>
+    }
+    @for (block of programDay()?.blocks; track block.id) {
+      <app-block [block]="block" [isPast]="isSlotDayPast()" />
+    }
+  }
 }
