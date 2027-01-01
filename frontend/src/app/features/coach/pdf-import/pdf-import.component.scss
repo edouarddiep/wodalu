@@ -7,6 +7,47 @@
   color: var(--color-text-muted);
 }
 
+.editor-message--success {
+  color: var(--color-accent);
+}
+
+.draft-banner {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  margin-bottom: var(--space-4);
+
+  p {
+    margin: 0 0 var(--space-2);
+    font-size: 0.85rem;
+  }
+}
+
+.draft-banner__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.publish-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.publish-confirm {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-m);
+
+  p {
+    margin: 0 0 var(--space-2);
+    font-size: 0.85rem;
+  }
+}
+
 .file-picker {
   display: flex;
   flex-direction: column;

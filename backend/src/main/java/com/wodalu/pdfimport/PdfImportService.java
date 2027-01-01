@@ -48,7 +48,8 @@ import java.util.concurrent.locks.ReentrantLock;
 public class PdfImportService {
 
     private static final long MAX_FILE_SIZE_BYTES = 15L * 1024 * 1024;
-    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("application/pdf", "image/jpeg", "image/png");
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("application/pdf", "image/jpeg", "image/png",
+            "image/webp");
     private static final int MAX_IMPORTS_PER_DAY = 15;
     private static final long MAX_OUTPUT_TOKENS = 16_000L;
 
@@ -163,9 +164,11 @@ public class PdfImportService {
                     .source(Base64PdfSource.builder().data(base64).build())
                     .build());
         }
-        Base64ImageSource.MediaType mediaType = "image/png".equals(contentType)
-                ? Base64ImageSource.MediaType.IMAGE_PNG
-                : Base64ImageSource.MediaType.IMAGE_JPEG;
+        Base64ImageSource.MediaType mediaType = switch (contentType) {
+            case "image/png" -> Base64ImageSource.MediaType.IMAGE_PNG;
+            case "image/webp" -> Base64ImageSource.MediaType.IMAGE_WEBP;
+            default -> Base64ImageSource.MediaType.IMAGE_JPEG;
+        };
         return ContentBlockParam.ofImage(ImageBlockParam.builder()
                 .source(Base64ImageSource.builder().data(base64).mediaType(mediaType).build())
                 .build());
@@ -180,7 +183,8 @@ public class PdfImportService {
         }
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Formats acceptés : PDF, JPEG, PNG");
+            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "Formats acceptés : PDF, JPEG, PNG, WebP");
         }
     }
 

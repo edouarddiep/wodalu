@@ -5,17 +5,30 @@
 @if (!enabled()) {
   <p class="editor-message">Import PDF non configuré sur ce serveur.</p>
 } @else {
+  @if (message(); as msg) {
+    <p class="editor-message editor-message--success">{{ msg }}</p>
+  }
+  @if (errorMessage(); as error) {
+    <p class="form-error">{{ error }}</p>
+  }
+
+  @if (draft(); as d) {
+    <section class="draft-banner">
+      <p>Brouillon en cours ({{ d.days.length }} jour(s), mis à jour le {{ formatDisplayDate(d.updatedAt.slice(0, 10)) }}).</p>
+      <div class="draft-banner__actions">
+        <button type="button" class="button-primary" (click)="resumeDraft()">Reprendre le brouillon</button>
+        <button type="button" class="button-secondary" (click)="cancelDraft()">Abandonner</button>
+      </div>
+    </section>
+  }
+
   <label class="file-picker">
-    <span>Choisir un document (PDF, JPEG, PNG)</span>
-    <input type="file" accept="application/pdf,image/jpeg,image/png" (change)="onFileSelected($event)" />
+    <span>Choisir un document (PDF, JPEG, PNG, WebP)</span>
+    <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
   </label>
 
   @if (uploading()) {
     <p class="editor-message">Analyse du document en cours…</p>
-  }
-
-  @if (errorMessage(); as error) {
-    <p class="form-error">{{ error }}</p>
   }
 
   @if (preview(); as result) {
@@ -85,6 +98,32 @@
           </article>
         }
       </section>
+    }
+
+    <div class="publish-actions">
+      <button type="button" class="button-secondary" [disabled]="savingDraft()" (click)="saveDraft()">
+        Enregistrer en brouillon
+      </button>
+      @if (draft(); as d) {
+        <button type="button" class="button-primary" (click)="publish(false)">Publier la semaine</button>
+      }
+    </div>
+
+    @if (publishResult(); as result) {
+      @if (result.requiresConfirmation) {
+        <section class="publish-confirm">
+          <p>
+            {{ result.replacingDates.length }} jour(s) existent déjà et seront remplacés :
+            {{ result.replacingDates.map(formatDisplayDate).join(', ') }}
+          </p>
+          <div class="draft-banner__actions">
+            <button type="button" class="button-primary" (click)="publish(true)">
+              J'autorise le remplacement et je publie
+            </button>
+            <button type="button" class="button-secondary" (click)="publishResult.set(null)">Annuler</button>
+          </div>
+        </section>
+      }
     }
   }
 }
