@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
-    List<Invoice> findAllBySubscription_User_IdOrderByIssuedAtDesc(Long userId);
+    List<Invoice> findAllByUser_IdOrderByIssuedAtDesc(Long userId);
 }

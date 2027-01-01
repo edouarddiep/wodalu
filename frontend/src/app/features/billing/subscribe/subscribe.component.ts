@@ -35,6 +35,9 @@ export class SubscribeComponent {
     if (!plan) {
       return null;
     }
+    if (plan.nature === 'SINGLE') {
+      return plan.upfrontPriceCentimes;
+    }
     if (this.paymentOption() === 'UPFRONT' && plan.upfrontPriceCentimes != null) {
       return plan.upfrontPriceCentimes;
     }
@@ -48,7 +51,8 @@ export class SubscribeComponent {
 
   protected selectPlan(code: string): void {
     this.selectedPlanCode.set(code);
-    this.paymentOption.set('MONTHLY');
+    const plan = this.plans().find((p) => p.code === code);
+    this.paymentOption.set(plan?.nature === 'SINGLE' ? 'UPFRONT' : 'MONTHLY');
     this.errorMessage.set(null);
   }
 

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { MySubscriptions, PaymentOption, SubscriptionPlan } from '../../../core/billing/billing.model';
 import { BillingService } from '../../../core/billing/billing.service';
 import { formatDisplayDate } from '../../../core/common/date-format.util';
@@ -21,6 +22,7 @@ export class MemberBillingComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly billingService = inject(BillingService);
   private readonly memberService = inject(MemberService);
+  private readonly authService = inject(AuthService);
 
   protected readonly userId = Number(this.route.snapshot.paramMap.get('id'));
   protected readonly member = signal<Member | null>(null);
@@ -34,6 +36,10 @@ export class MemberBillingComponent {
   protected readonly formatChf = formatChf;
   protected readonly formatDisplayDate = formatDisplayDate;
 
+  protected readonly grantStart = signal('');
+  protected readonly grantEnd = signal('');
+  protected readonly grantReason = signal('');
+
   constructor() {
     this.memberService.list().subscribe((members) => {
       this.member.set(members.find((m) => m.id === this.userId) ?? null);
@@ -44,6 +50,32 @@ export class MemberBillingComponent {
 
   protected selectedPlan(): SubscriptionPlan | undefined {
     return this.plans().find((p) => p.code === this.selectedPlanCode());
+  }
+
+  protected isAdmin(): boolean {
+    return this.authService.currentUser()?.role === 'ADMIN';
+  }
+
+  protected grantAdminFree(): void {
+    this.saving.set(true);
+    this.message.set(null);
+    this.errorMessage.set(null);
+    this.billingService
+      .adminGrant(this.userId, { startDate: this.grantStart(), endDate: this.grantEnd(), reason: this.grantReason() })
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.message.set('Admin KŌA attribué.');
+          this.grantStart.set('');
+          this.grantEnd.set('');
+          this.grantReason.set('');
+          this.load();
+        },
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.errorMessage.set(toErrorMessage(error));
+        },
+      });
   }
 
   protected load(): void {

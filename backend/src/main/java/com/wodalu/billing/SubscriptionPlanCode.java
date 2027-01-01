@@ -6,7 +6,11 @@ public enum SubscriptionPlanCode {
     KOA_06,
     KOA_12,
     OPEN_GYM,
+    BASE,
+    DROP_IN,
+    PRIVATE,
     PT_12,
     PT_3,
-    PT_6
+    PT_6,
+    ADMIN_FREE
 }

@@ -1,8 +1,11 @@
 export type PaymentOption = 'MONTHLY' | 'UPFRONT';
+export type PlanNature = 'SUBSCRIPTION' | 'SINGLE' | 'SERVICE' | 'ADMIN_FREE';
 
 export interface SubscriptionPlan {
   code: string;
   name: string;
+  description: string;
+  nature: PlanNature;
   durationMonths: number;
   monthlyPriceCentimes: number | null;
   upfrontPriceCentimes: number | null;
@@ -34,7 +37,7 @@ export interface SubscribeRequest {
 }
 
 export interface SubscriptionPurchaseResult {
-  subscription: Subscription;
+  subscription: Subscription | null;
   invoiceId: number;
 }
 

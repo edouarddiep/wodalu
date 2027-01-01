@@ -47,6 +47,13 @@ public class Subscription {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    @ManyToOne
+    @JoinColumn(name = "granted_by")
+    private AppUser grantedBy;
+
+    @Column(name = "grant_reason", columnDefinition = "text")
+    private String grantReason;
+
     protected Subscription() {
     }
 
@@ -58,6 +65,11 @@ public class Subscription {
         this.priceCentimes = priceCentimes;
         this.startDate = startDate;
         this.endDate = endDate;
+    }
+
+    public void markAsAdminGrant(AppUser grantedBy, String reason) {
+        this.grantedBy = grantedBy;
+        this.grantReason = reason;
     }
 
     public Long getId() {
@@ -90,6 +102,14 @@ public class Subscription {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public AppUser getGrantedBy() {
+        return grantedBy;
+    }
+
+    public String getGrantReason() {
+        return grantReason;
     }
 
     public boolean isActiveOn(LocalDate date) {

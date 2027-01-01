@@ -1,5 +1,6 @@
 package com.wodalu.billing;
 
+import com.wodalu.billing.dto.AdminGrantRequest;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.SubscribeRequest;
 import com.wodalu.billing.dto.SubscriptionDto;
@@ -33,9 +34,17 @@ public class SubscriptionService {
         AppUser user = appUserRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
         SubscriptionPlan plan = SubscriptionPlanCatalog.get(request.planCode());
+        if (plan.nature() == PlanNature.ADMIN_FREE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette offre n'est pas achetable");
+        }
         if (plan.onRequest()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Tarif sur demande : à convenir directement avec le coach");
+        }
+
+        if (plan.nature() == PlanNature.SINGLE) {
+            Invoice invoice = invoiceRepository.save(new Invoice(user, plan.name(), plan.upfrontPriceCentimes()));
+            return new SubscriptionPurchaseResultDto(null, invoice.getId());
         }
 
         long price = request.paymentOption() == PaymentOption.UPFRONT && plan.upfrontPriceCentimes() != null
@@ -53,6 +62,25 @@ public class SubscriptionService {
                 new Subscription(user, plan.code(), request.paymentOption(), price, start, end));
         Invoice invoice = invoiceRepository.save(new Invoice(subscription, plan.name(), price));
         return new SubscriptionPurchaseResultDto(SubscriptionDto.from(subscription, today), invoice.getId());
+    }
+
+    /** Attribution gratuite réservée à l'admin : dates fixées par l'admin, montant 0, motif/auteur tracés. */
+    @Transactional
+    public SubscriptionDto adminGrant(Long userId, Long grantedByUserId, AdminGrantRequest request) {
+        AppUser user = appUserRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+        AppUser grantedBy = appUserRepository.findById(grantedByUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+        if (!request.endDate().isAfter(request.startDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La date de fin doit suivre la date de début");
+        }
+
+        SubscriptionPlan plan = SubscriptionPlanCatalog.get(SubscriptionPlanCode.ADMIN_FREE);
+        Subscription subscription = new Subscription(user, plan.code(), PaymentOption.UPFRONT, 0,
+                request.startDate(), request.endDate());
+        subscription.markAsAdminGrant(grantedBy, request.reason());
+        subscriptionRepository.save(subscription);
+        return SubscriptionDto.from(subscription, LocalDate.now());
     }
 
     @Transactional(readOnly = true)

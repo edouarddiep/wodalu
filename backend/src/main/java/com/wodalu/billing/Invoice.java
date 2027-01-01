@@ -1,5 +1,6 @@
 package com.wodalu.billing;
 
+import com.wodalu.user.AppUser;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,7 +18,8 @@ import java.time.ZoneOffset;
 
 /**
  * Copie figée des conditions tarifaires au moment de la commande : une évolution
- * du catalogue ne modifie jamais une facture déjà émise.
+ * du catalogue ne modifie jamais une facture déjà émise. `subscription` est absent
+ * pour un achat ponctuel (KŌA Base, Drop-In) qui ne crée jamais de contrat.
  */
 @Entity
 @Table(name = "invoice")
@@ -30,7 +32,11 @@ public class Invoice {
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "subscription_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @ManyToOne
+    @JoinColumn(name = "subscription_id")
     private Subscription subscription;
 
     @Column(name = "plan_name", nullable = false, length = 60)
@@ -59,7 +65,16 @@ public class Invoice {
     }
 
     public Invoice(Subscription subscription, String planName, long priceCentimes) {
+        this.user = subscription.getUser();
         this.subscription = subscription;
+        this.planName = planName;
+        this.priceCentimes = priceCentimes;
+        this.status = InvoiceStatus.ISSUED;
+    }
+
+    public Invoice(AppUser user, String planName, long priceCentimes) {
+        this.user = user;
+        this.subscription = null;
         this.planName = planName;
         this.priceCentimes = priceCentimes;
         this.status = InvoiceStatus.ISSUED;
@@ -67,6 +82,10 @@ public class Invoice {
 
     public Long getId() {
         return id;
+    }
+
+    public AppUser getUser() {
+        return user;
     }
 
     public Subscription getSubscription() {

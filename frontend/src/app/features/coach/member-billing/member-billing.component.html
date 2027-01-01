@@ -55,16 +55,19 @@
   </div>
 
   @if (selectedPlan(); as plan) {
-    @if (plan.upfrontPriceCentimes) {
+    <p class="new-subscription__description">{{ plan.description }}</p>
+    @if (plan.nature === 'SINGLE') {
+      <p class="new-subscription__price">{{ formatChf(plan.upfrontPriceCentimes!) }} · achat ponctuel, sans contrat</p>
+    } @else if (plan.monthlyPriceCentimes && plan.upfrontPriceCentimes) {
       <div class="form-field">
         <label>Mode de paiement</label>
         <select [ngModel]="paymentOption()" (ngModelChange)="paymentOption.set($event)">
-          <option value="MONTHLY">Mensuel · {{ formatChf(plan.monthlyPriceCentimes!) }} / mois</option>
+          <option value="MONTHLY">Mensuel · {{ formatChf(plan.monthlyPriceCentimes) }} / mois</option>
           <option value="UPFRONT">En une fois · {{ formatChf(plan.upfrontPriceCentimes) }}</option>
         </select>
       </div>
-    } @else {
-      <p class="new-subscription__price">{{ formatChf(plan.monthlyPriceCentimes!) }}</p>
+    } @else if (plan.monthlyPriceCentimes) {
+      <p class="new-subscription__price">{{ formatChf(plan.monthlyPriceCentimes) }}</p>
     }
   }
 
@@ -72,3 +75,25 @@
     Enregistrer l'abonnement
   </button>
 </section>
+
+@if (isAdmin()) {
+  <section class="admin-grant">
+    <h3>Admin KŌA (gratuit)</h3>
+    <p class="admin-grant__hint">Attribution exceptionnelle par l'admin uniquement, dates fixées manuellement, motif tracé.</p>
+    <div class="form-field">
+      <label>Date de début</label>
+      <input type="date" [ngModel]="grantStart()" (ngModelChange)="grantStart.set($event)" />
+    </div>
+    <div class="form-field">
+      <label>Date de fin</label>
+      <input type="date" [ngModel]="grantEnd()" (ngModelChange)="grantEnd.set($event)" />
+    </div>
+    <div class="form-field">
+      <label>Motif</label>
+      <input type="text" [ngModel]="grantReason()" (ngModelChange)="grantReason.set($event)" placeholder="Ex. geste commercial, erreur de facturation…" />
+    </div>
+    <button type="button" class="button-secondary" [disabled]="!grantStart() || !grantEnd() || !grantReason() || saving()" (click)="grantAdminFree()">
+      Attribuer gratuitement
+    </button>
+  </section>
+}

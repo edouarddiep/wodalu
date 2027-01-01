@@ -22,7 +22,7 @@ public class InvoicePdfService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.FRENCH);
 
     public byte[] generate(Invoice invoice) {
-        AppUser member = invoice.getSubscription().getUser();
+        AppUser member = invoice.getUser();
         String invoiceNumber = "KOA-%d-%05d".formatted(
                 invoice.getIssuedAt().atZone(ZoneOffset.UTC).getYear(), invoice.getId());
 

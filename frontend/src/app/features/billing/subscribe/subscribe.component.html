@@ -27,10 +27,15 @@
           (click)="selectPlan(plan.code)"
         >
           <span class="plan-card__name">{{ plan.name }}</span>
+          <span class="plan-card__description">{{ plan.description }}</span>
           <span class="plan-card__price">
-            {{ formatChf(plan.monthlyPriceCentimes!) }} / mois × {{ plan.durationMonths }}
-            @if (plan.upfrontPriceCentimes) {
-              <small>ou {{ formatChf(plan.upfrontPriceCentimes) }} en une fois</small>
+            @if (plan.nature === 'SINGLE') {
+              {{ formatChf(plan.upfrontPriceCentimes!) }} · achat ponctuel
+            } @else {
+              {{ formatChf(plan.monthlyPriceCentimes!) }} / mois × {{ plan.durationMonths }}
+              @if (plan.upfrontPriceCentimes) {
+                <small>ou {{ formatChf(plan.upfrontPriceCentimes) }} en une fois</small>
+              }
             }
           </span>
         </button>
@@ -41,9 +46,9 @@
   @if (selectedPlan(); as plan) {
     <section class="recap-card">
       <h3>Récapitulatif</h3>
-      <p class="recap-card__plan">{{ plan.name }} · {{ plan.durationMonths }} mois</p>
+      <p class="recap-card__plan">{{ plan.name }}@if (plan.nature !== 'SINGLE') { · {{ plan.durationMonths }} mois }</p>
 
-      @if (plan.upfrontPriceCentimes) {
+      @if (plan.nature !== 'SINGLE' && plan.upfrontPriceCentimes) {
         <div class="form-field">
           <label>Modalité de règlement</label>
           <select [ngModel]="paymentOption()" (ngModelChange)="paymentOption.set($event)">
@@ -54,9 +59,13 @@
       }
 
       <p class="recap-card__total">Montant dû maintenant : {{ formatChf(recapPrice()!) }}</p>
-      <p class="recap-card__hint">
-        Ton nouvel abonnement commence aujourd'hui, ou à la suite de ton abonnement en cours s'il y en a un.
-      </p>
+      @if (plan.nature === 'SINGLE') {
+        <p class="recap-card__hint">Achat ponctuel : aucun contrat créé, n'affecte pas ton abonnement en cours.</p>
+      } @else {
+        <p class="recap-card__hint">
+          Ton nouvel abonnement commence aujourd'hui, ou à la suite de ton abonnement en cours s'il y en a un.
+        </p>
+      }
 
       <button type="button" class="button-primary" [disabled]="confirming()" (click)="confirm()">
         {{ paymentEnabled() ? 'Confirmer et payer' : 'Confirmer la demande' }}

@@ -8,9 +8,16 @@ import {
   MySubscriptions,
   PaymentStatus,
   SubscribeRequest,
+  Subscription,
   SubscriptionPlan,
   SubscriptionPurchaseResult,
 } from './billing.model';
+
+export interface AdminGrantRequest {
+  startDate: string;
+  endDate: string;
+  reason: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class BillingService {
@@ -35,6 +42,10 @@ export class BillingService {
 
   subscribeMe(request: SubscribeRequest): Observable<SubscriptionPurchaseResult> {
     return this.http.post<SubscriptionPurchaseResult>(`${this.baseUrl}/me/subscriptions`, request);
+  }
+
+  adminGrant(userId: number, request: AdminGrantRequest): Observable<Subscription> {
+    return this.http.post<Subscription>(`${this.baseUrl}/members/${userId}/admin-grant`, request);
   }
 
   myInvoices(): Observable<Invoice[]> {

@@ -19,7 +19,7 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public List<InvoiceDto> myInvoices(Long userId) {
-        return invoiceRepository.findAllBySubscription_User_IdOrderByIssuedAtDesc(userId).stream()
+        return invoiceRepository.findAllByUser_IdOrderByIssuedAtDesc(userId).stream()
                 .map(InvoiceDto::from)
                 .toList();
     }
@@ -28,7 +28,7 @@ public class InvoiceService {
     public Invoice getOwned(Long invoiceId, Long userId, boolean staff) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Facture introuvable"));
-        boolean owner = invoice.getSubscription().getUser().getId().equals(userId);
+        boolean owner = invoice.getUser().getId().equals(userId);
         if (!owner && !staff) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Accès refusé à cette facture");
         }

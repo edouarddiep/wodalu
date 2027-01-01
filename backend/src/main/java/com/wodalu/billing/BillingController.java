@@ -1,11 +1,13 @@
 package com.wodalu.billing;
 
+import com.wodalu.billing.dto.AdminGrantRequest;
 import com.wodalu.billing.dto.CheckoutSessionDto;
 import com.wodalu.billing.dto.InvoiceDto;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.PaymentStatusDto;
 import com.wodalu.billing.dto.SubscribeRequest;
 import com.wodalu.billing.dto.SubscriptionPlanDto;
+import com.wodalu.billing.dto.SubscriptionDto;
 import com.wodalu.billing.dto.SubscriptionPurchaseResultDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -43,7 +45,7 @@ public class BillingController {
 
     @GetMapping("/plans")
     public List<SubscriptionPlanDto> plans() {
-        return SubscriptionPlanCatalog.all().stream().map(SubscriptionPlanDto::from).toList();
+        return SubscriptionPlanCatalog.purchasable().stream().map(SubscriptionPlanDto::from).toList();
     }
 
     @GetMapping("/subscriptions/me")
@@ -67,6 +69,13 @@ public class BillingController {
     @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
     public SubscriptionPurchaseResultDto subscribe(@PathVariable Long userId, @Valid @RequestBody SubscribeRequest request) {
         return subscriptionService.subscribe(userId, request);
+    }
+
+    @PostMapping("/members/{userId}/admin-grant")
+    @PreAuthorize("hasRole('ADMIN')")
+    public SubscriptionDto adminGrant(@PathVariable Long userId, @Valid @RequestBody AdminGrantRequest request,
+                                       Authentication authentication) {
+        return subscriptionService.adminGrant(userId, Long.valueOf(authentication.getName()), request);
     }
 
     @GetMapping("/payment-status")
