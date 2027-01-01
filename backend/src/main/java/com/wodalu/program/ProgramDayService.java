@@ -48,7 +48,9 @@ public class ProgramDayService {
                     boolean published = day != null && day.getStatus() == ProgramDayStatus.PUBLISHED;
                     boolean scored = published
                             && scoreRepository.existsByBlock_ProgramDay_IdAndUser_Id(day.getId(), userId);
-                    return new DayStatusDto(date, published, scored);
+                    boolean draftWithContent = day != null && day.getStatus() == ProgramDayStatus.DRAFT
+                            && !day.getBlocks().isEmpty();
+                    return new DayStatusDto(date, published, scored, draftWithContent);
                 })
                 .toList();
     }

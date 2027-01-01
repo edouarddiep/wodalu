@@ -59,3 +59,26 @@ export interface CheckoutSession {
 export interface PaymentStatus {
   enabled: boolean;
 }
+
+export interface BillingSummary {
+  activeSubscriptions: number;
+  expiringSoonCount: number;
+  unpaidInvoices: number;
+}
+
+export interface MemberSubscriptionSummary {
+  userId: number;
+  planName: string | null;
+  status: 'ACTIVE' | 'UPCOMING' | 'EXPIRED' | 'NONE';
+}
+
+export interface AdminInvoice {
+  id: number;
+  invoiceNumber: string;
+  memberName: string;
+  planName: string;
+  priceCentimes: number;
+  status: 'ISSUED' | 'PAID' | 'CANCELLED';
+  issuedAt: string;
+  dueDate: string;
+}

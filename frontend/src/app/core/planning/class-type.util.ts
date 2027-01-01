@@ -17,3 +17,14 @@ export const CLASS_TYPE_LABELS: Record<ClassType, string> = {
   HYROX: 'Hyrox',
   PERSONAL_TRAINING: 'Personal Training',
 };
+
+export type ClassTypeCategory = 'default' | 'open' | 'strength';
+
+export const CLASS_TYPE_CATEGORIES: Record<ClassType, ClassTypeCategory> = {
+  CROSSFIT_WOD: 'default',
+  OPEN_GYM: 'open',
+  WEIGHTLIFTING: 'strength',
+  GYMNASTICS: 'default',
+  HYROX: 'default',
+  PERSONAL_TRAINING: 'default',
+};

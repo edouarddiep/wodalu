@@ -1,0 +1,37 @@
+<section class="day-strip-calendar">
+  <div class="day-strip-calendar__top">
+    <button type="button" class="day-strip-calendar__arrow" (click)="weekDelta.emit(-1)" aria-label="Semaine précédente">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+    <strong>{{ weekRangeLabel() }}</strong>
+    <button type="button" class="day-strip-calendar__arrow" (click)="weekDelta.emit(1)" aria-label="Semaine suivante">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="day-strip-calendar__strip">
+    @for (day of days(); track day.date) {
+      <button
+        type="button"
+        class="day-strip-calendar__chip"
+        [class.day-strip-calendar__chip--chosen]="day.date === selectedDate()"
+        [class.day-strip-calendar__chip--today]="day.date === todayIso"
+        [attr.aria-pressed]="day.date === selectedDate()"
+        (click)="dateSelected.emit(day.date)"
+      >
+        <span>{{ dayAbbreviationUpper(day.date) }}</span>
+        <strong>{{ dayNumber(day.date) }}</strong>
+        <i class="day-strip-calendar__dot" [class.day-strip-calendar__dot--visible]="day.hasEvents"></i>
+      </button>
+    }
+  </div>
+
+  <div class="day-strip-calendar__bottom">
+    <span>{{ selectedDayLabel() }}</span>
+    <button type="button" class="day-strip-calendar__today-btn" (click)="backToToday.emit()">Revenir à aujourd'hui</button>
+  </div>
+</section>

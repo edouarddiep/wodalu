@@ -115,6 +115,18 @@ export const routes: Routes = [
         loadChildren: () => import('./features/staff/team/team.routes').then((m) => m.TEAM_ROUTES),
       },
       {
+        path: 'subscriptions',
+        loadChildren: () =>
+          import('./features/staff/club-subscriptions/club-subscriptions.routes').then(
+            (m) => m.CLUB_SUBSCRIPTIONS_ROUTES,
+          ),
+      },
+      {
+        path: 'billing',
+        loadChildren: () =>
+          import('./features/staff/club-invoices/club-invoices.routes').then((m) => m.CLUB_INVOICES_ROUTES),
+      },
+      {
         path: 'reports',
         canActivate: [roleGuard(['ADMIN'])],
         loadChildren: () => import('./features/staff/reports/reports.routes').then((m) => m.REPORTS_ROUTES),

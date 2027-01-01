@@ -1,5 +1,6 @@
 package com.wodalu.billing;
 
+import com.wodalu.billing.dto.AdminInvoiceDto;
 import com.wodalu.billing.dto.InvoiceDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,11 @@ public class InvoiceService {
         return invoiceRepository.findAllByUser_IdOrderByIssuedAtDesc(userId).stream()
                 .map(InvoiceDto::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminInvoiceDto> allInvoices() {
+        return invoiceRepository.findAllByOrderByIssuedAtDesc().stream().map(AdminInvoiceDto::from).toList();
     }
 
     @Transactional(readOnly = true)

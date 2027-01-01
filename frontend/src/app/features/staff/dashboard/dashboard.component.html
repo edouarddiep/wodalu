@@ -1,48 +1,156 @@
-<header class="page-header">
-  <h1>Tableau de bord</h1>
-  @if (currentUser(); as user) {
-    <p>{{ formatDisplayDate(today) }} · {{ user.role === 'ADMIN' ? 'Admin' : 'Coach' }}</p>
-  }
+<header class="page-head">
+  <div>
+    <h1>Tableau de bord</h1>
+    @if (currentUser(); as user) {
+      <p>{{ formatDisplayDate(today) }} · {{ user.role === 'ADMIN' ? 'Admin' : 'Coach' }}</p>
+    }
+  </div>
+  <a class="button-primary" routerLink="/staff/planning">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+    Nouvelle classe
+  </a>
 </header>
 
 @if (currentUser()?.role === 'ADMIN') {
   <a class="import-entry" routerLink="/staff/wod/pdf-import">
+    <span class="import-entry__icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" /></svg>
+    </span>
     <span>
       <strong>Importer la programmation</strong>
       <small>Une semaine en une seule opération</small>
     </span>
-    <span aria-hidden="true">→</span>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
   </a>
 }
 
 <div class="metric-grid">
   <a class="metric" routerLink="/staff/planning">
-    <span class="metric-value">{{ todaySlots().length }}</span>
-    <span class="metric-name">Classes aujourd'hui</span>
+    <div class="metric__top">
+      <span class="metric__icon metric__icon--blue">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>
+      </span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </div>
+    <span class="metric__value">{{ todaySlots().length }}</span>
+    <span class="metric__name">Classes aujourd'hui</span>
+    <span class="metric__detail">Voir les classes</span>
   </a>
+
   <a class="metric" routerLink="/staff/planning">
-    <span class="metric-value">{{ bookedTotal() }}/{{ capacityTotal() }}</span>
-    <span class="metric-name">Places réservées</span>
+    <div class="metric__top">
+      <span class="metric__icon metric__icon--green">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+      </span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </div>
+    <span class="metric__value">{{ bookedTotal() }}/{{ capacityTotal() }}</span>
+    <span class="metric__name">Places réservées</span>
+    <span class="metric__detail">Aujourd'hui</span>
   </a>
-  <a class="metric" routerLink="/staff/messages">
-    <span class="metric-value">{{ unreadMessages() }}</span>
-    <span class="metric-name">Messages non lus</span>
-  </a>
+
+  @if (billingSummary(); as summary) {
+    <a class="metric" routerLink="/staff/more">
+      <div class="metric__top">
+        <span class="metric__icon metric__icon--purple">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
+        </span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </div>
+      <span class="metric__value">{{ summary.activeSubscriptions }}</span>
+      <span class="metric__name">Abonnements actifs</span>
+      <span class="metric__detail">{{ summary.expiringSoonCount }} à renouveler</span>
+    </a>
+
+    <a class="metric" routerLink="/staff/more">
+      <div class="metric__top">
+        <span class="metric__icon metric__icon--orange">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1c.5 0 .7.2 1.7.8a1.3 1.3 0 0 0 1.4 0L10 2a1.3 1.3 0 0 1 1.4 0l.9.6a1.3 1.3 0 0 0 1.4 0L15 2a1.3 1.3 0 0 1 1.4 0l.9.6a1.3 1.3 0 0 0 1.4 0L20 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1c-.5 0-.7-.2-1.7-.8a1.3 1.3 0 0 0-1.4 0L16 22a1.3 1.3 0 0 1-1.4 0l-.9-.6a1.3 1.3 0 0 0-1.4 0L11 22a1.3 1.3 0 0 1-1.4 0l-.9-.6a1.3 1.3 0 0 0-1.4 0L6 22a1 1 0 0 1-1-1z" /></svg>
+        </span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </div>
+      <span class="metric__value">{{ summary.unpaidInvoices }}</span>
+      <span class="metric__name">Factures à payer</span>
+      <span class="metric__detail">Voir la facturation</span>
+    </a>
+  }
 </div>
 
-<section class="panel">
-  <h2>Classes d'aujourd'hui</h2>
-  @if (todaySlots().length === 0) {
-    <p class="empty">Aucune classe aujourd'hui</p>
-  } @else {
-    <ul class="today-list">
-      @for (slot of todaySlots(); track slot.id) {
-        <li>
-          <span>{{ slot.startTime.slice(0, 5) }} · {{ slot.title }}</span>
-          <span class="today-list__type">{{ classTypeLabels[slot.type] }}</span>
-          <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
-        </li>
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-title">
+      <h2>Classes d'aujourd'hui</h2>
+      <a class="text-btn" routerLink="/staff/planning">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>
+        Planning
+      </a>
+    </div>
+    @if (todaySlots().length === 0) {
+      <p class="empty">Aucune classe aujourd'hui</p>
+    } @else {
+      <ul class="today-list">
+        @for (slot of todaySlots(); track slot.id) {
+          <li>
+            <span>{{ slot.startTime.slice(0, 5) }} · {{ slot.title }}</span>
+            <span class="today-list__type">{{ classTypeLabels[slot.type] }}</span>
+            <span>{{ slot.bookedCount }}/{{ slot.capacity }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (currentUser()?.role === 'ADMIN') {
+    <section class="panel">
+      <div class="panel-title">
+        <h2>À traiter</h2>
+      </div>
+
+      @if (billingSummary(); as summary) {
+        <a class="todo" routerLink="/staff/more">
+          <span class="todo__icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
+          </span>
+          <span class="todo__text">
+            <strong>Abonnements bientôt expirés</strong>
+            <small>{{ summary.expiringSoonCount }} membre(s) à relancer</small>
+          </span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </a>
       }
-    </ul>
+
+      <a class="todo" routerLink="/staff/wod">
+        <span class="todo__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+        </span>
+        <span class="todo__text">
+          <strong>WOD en brouillon</strong>
+          <small>{{ draftCount() }} à publier</small>
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </a>
+
+      <a class="todo" routerLink="/staff/messages">
+        <span class="todo__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>
+        </span>
+        <span class="todo__text">
+          <strong>Messages au responsable</strong>
+          <small>{{ unreadMessages() }} non lu(s)</small>
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </a>
+
+      <a class="todo" routerLink="/staff/planning">
+        <span class="todo__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="m14 14-4 4" /><path d="m10 14 4 4" /></svg>
+        </span>
+        <span class="todo__text">
+          <strong>Créneaux annulés</strong>
+          <small>{{ cancelledSlotsCount() }} créneau(x) cette semaine</small>
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </a>
+    </section>
   }
-</section>
+</div>

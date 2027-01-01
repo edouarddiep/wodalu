@@ -1,12 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { formatDisplayDate } from '../../../core/common/date-format.util';
+import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
+import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/day-strip.component';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
-import { CLASS_TYPES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
+import { CLASS_TYPES, CLASS_TYPE_CATEGORIES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
 import { Member } from '../../../core/user/member.model';
 import { MemberService } from '../../../core/user/member.service';
+
+const TODAY_ISO = toIsoDate(new Date());
 
 const DAYS = [
   { value: 1, label: 'Lundi' },
@@ -21,7 +24,7 @@ const DAYS = [
 @Component({
   selector: 'app-planning-admin',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DayStripComponent],
   templateUrl: './planning-admin.component.html',
   styleUrl: './planning-admin.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +37,7 @@ export class PlanningAdminComponent {
   protected readonly days = DAYS;
   protected readonly classTypes = CLASS_TYPES;
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
+  protected readonly classTypeCategories = CLASS_TYPE_CATEGORIES;
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
@@ -50,19 +54,20 @@ export class PlanningAdminComponent {
 
   protected readonly templates: FormArray = this.fb.array([]);
   protected readonly newTemplate: FormGroup = this.buildTemplateGroup();
+  protected readonly settingsOpen = signal(false);
+  protected readonly showNewSlotForm = signal(false);
+
+  protected readonly weekStart = signal(mondayOf(TODAY_ISO));
+  protected readonly selectedDate = signal(TODAY_ISO);
+  protected readonly todayIso = TODAY_ISO;
 
   protected readonly generateForm: FormGroup = this.fb.group({
-    from: [toIsoDate(new Date()), Validators.required],
-    to: [toIsoDate(addDays(new Date(), 6)), Validators.required],
-  });
-
-  protected readonly slotsRangeForm: FormGroup = this.fb.group({
-    from: [toIsoDate(new Date()), Validators.required],
-    to: [toIsoDate(addDays(new Date(), 6)), Validators.required],
+    from: [TODAY_ISO, Validators.required],
+    to: [addDays(TODAY_ISO, 6), Validators.required],
   });
 
   protected readonly newSlot: FormGroup = this.fb.group({
-    date: [toIsoDate(new Date()), Validators.required],
+    date: [TODAY_ISO, Validators.required],
     startTime: ['18:00', Validators.required],
     durationMinutes: [60, Validators.required],
     capacity: [12, Validators.required],
@@ -71,10 +76,45 @@ export class PlanningAdminComponent {
     coachName: [''],
   });
 
+  protected readonly dayStripDays = computed<DayStripDay[]>(() => {
+    const start = this.weekStart();
+    const slotDates = new Set(this.slots().map((slot) => slot.date));
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = addDays(start, i);
+      return { date, hasEvents: slotDates.has(date) };
+    });
+  });
+
+  protected readonly daySlots = computed(() =>
+    this.slots()
+      .filter((slot) => slot.date === this.selectedDate())
+      .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+  );
+
   constructor() {
     this.loadTemplates();
     this.loadSlots();
     this.memberService.list().subscribe((members) => this.members.set(members));
+  }
+
+  protected onWeekDelta(delta: number): void {
+    this.weekStart.update((start) => addDays(start, delta * 7));
+    this.loadSlots();
+  }
+
+  protected selectDay(date: string): void {
+    this.selectedDate.set(date);
+  }
+
+  protected backToToday(): void {
+    this.weekStart.set(mondayOf(TODAY_ISO));
+    this.selectedDate.set(TODAY_ISO);
+    this.loadSlots();
+  }
+
+  protected openNewSlotForm(): void {
+    this.newSlot.patchValue({ date: this.selectedDate() });
+    this.showNewSlotForm.set(true);
   }
 
   protected templateGroupAt(index: number): FormGroup {
@@ -167,8 +207,8 @@ export class PlanningAdminComponent {
   }
 
   protected loadSlots(): void {
-    const raw = this.slotsRangeForm.getRawValue();
-    this.planningService.listSlots(raw.from, raw.to).subscribe((slots) => this.slots.set(slots));
+    const start = this.weekStart();
+    this.planningService.listSlots(start, addDays(start, 6)).subscribe((slots) => this.slots.set(slots));
   }
 
   protected createSlot(): void {
@@ -177,6 +217,7 @@ export class PlanningAdminComponent {
       next: () => {
         this.message.set('Créneau créé.');
         this.newSlot.patchValue({ title: '' });
+        this.showNewSlotForm.set(false);
         this.loadSlots();
       },
       error: (error: unknown) => this.errorMessage.set(toErrorMessage(error)),
@@ -306,16 +347,6 @@ export class PlanningAdminComponent {
       coachName: [''],
     });
   }
-}
-
-function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(date: Date, offset: number): Date {
-  const copy = new Date(date);
-  copy.setDate(copy.getDate() + offset);
-  return copy;
 }
 
 function toErrorMessage(error: unknown): string {

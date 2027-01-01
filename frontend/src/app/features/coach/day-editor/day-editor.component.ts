@@ -1,12 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogueService } from '../../../core/catalogue/catalogue.service';
 import { Benchmark, Complex, Movement } from '../../../core/catalogue/catalogue.model';
+import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
+import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/day-strip.component';
 import { PdfImportStagingService } from '../../../core/pdfimport/pdfimport-staging.service';
 import { ProgramService } from '../../../core/program/program.service';
-import { BlockFormat, BlockType, ProgramDay } from '../../../core/program/program.model';
+import { BlockFormat, BlockType, DayStatus, ProgramDay } from '../../../core/program/program.model';
+
+const TODAY_ISO = toIsoDate(new Date());
 
 const BLOCK_TYPE_ORDER: BlockType[] = ['WARMUP', 'STRENGTH_SKILL', 'WOD_METCON', 'FINISHER'];
 const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
@@ -32,7 +36,7 @@ const SCORE_TYPES = [
 @Component({
   selector: 'app-day-editor',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DayStripComponent],
   templateUrl: './day-editor.component.html',
   styleUrl: './day-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +48,7 @@ export class DayEditorComponent {
   private readonly stagingService = inject(PdfImportStagingService);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly blockTypeOrder = BLOCK_TYPE_ORDER;
   protected readonly blockTypeLabels = BLOCK_TYPE_LABELS;
   protected readonly blockFormats = BLOCK_FORMATS;
@@ -61,6 +66,19 @@ export class DayEditorComponent {
   protected readonly message = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
+  protected readonly todayIso = TODAY_ISO;
+  protected readonly weekStart = signal(mondayOf(this.date()));
+  protected readonly weekStatuses = signal<DayStatus[]>([]);
+
+  protected readonly dayStripDays = computed<DayStripDay[]>(() => {
+    const start = this.weekStart();
+    const statuses = this.weekStatuses();
+    return Array.from({ length: 7 }, (_, i) => {
+      const day = addDays(start, i);
+      return { date: day, hasEvents: statuses.find((s) => s.date === day)?.published ?? false };
+    });
+  });
+
   protected readonly form: FormGroup = this.fb.group({
     coachNote: [''],
     blocks: this.fb.array([]),
@@ -75,6 +93,7 @@ export class DayEditorComponent {
       this.date.set(queryDate);
     }
     this.loadDay();
+    this.loadWeekStatuses();
   }
 
   protected get blocks(): FormArray {
@@ -92,6 +111,28 @@ export class DayEditorComponent {
   protected onDateChange(value: string): void {
     this.date.set(value);
     this.loadDay();
+  }
+
+  protected onWeekDelta(delta: number): void {
+    this.weekStart.update((start) => addDays(start, delta * 7));
+    this.loadWeekStatuses();
+  }
+
+  protected selectDay(value: string): void {
+    this.date.set(value);
+    this.loadDay();
+  }
+
+  protected backToToday(): void {
+    this.weekStart.set(mondayOf(TODAY_ISO));
+    this.date.set(TODAY_ISO);
+    this.loadDay();
+    this.loadWeekStatuses();
+  }
+
+  protected loadWeekStatuses(): void {
+    const start = this.weekStart();
+    this.programService.weekStatus(start, addDays(start, 6)).subscribe((statuses) => this.weekStatuses.set(statuses));
   }
 
   protected loadDay(): void {
@@ -185,6 +226,7 @@ export class DayEditorComponent {
         this.saving.set(false);
         this.dayStatus.set(day.status);
         this.message.set('Publié.');
+        this.loadWeekStatuses();
       },
       error: (error: unknown) => {
         this.saving.set(false);

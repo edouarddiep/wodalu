@@ -3,8 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  AdminInvoice,
+  BillingSummary,
   CheckoutSession,
   Invoice,
+  MemberSubscriptionSummary,
   MySubscriptions,
   PaymentStatus,
   SubscribeRequest,
@@ -26,6 +29,18 @@ export class BillingService {
 
   plans(): Observable<SubscriptionPlan[]> {
     return this.http.get<SubscriptionPlan[]>(`${this.baseUrl}/plans`);
+  }
+
+  summary(): Observable<BillingSummary> {
+    return this.http.get<BillingSummary>(`${this.baseUrl}/summary`);
+  }
+
+  membersSummary(): Observable<MemberSubscriptionSummary[]> {
+    return this.http.get<MemberSubscriptionSummary[]>(`${this.baseUrl}/members-summary`);
+  }
+
+  allInvoices(): Observable<AdminInvoice[]> {
+    return this.http.get<AdminInvoice[]>(`${this.baseUrl}/invoices`);
   }
 
   mySubscriptions(): Observable<MySubscriptions> {

@@ -1,14 +1,24 @@
-<header class="page-header">
-  <h1>Éditeur de semaine</h1>
+<header class="page-head">
+  <div>
+    <h1>Programmation</h1>
+    <p>Warm-up, Strength / Skill, WOD / Metcon et Finisher</p>
+  </div>
 </header>
 
-<div class="editor-toolbar">
-  <label class="mini-field">
-    <span>Jour</span>
-    <input type="date" [value]="date()" (change)="onDateChange($any($event.target).value)" />
-  </label>
+<app-day-strip
+  [days]="dayStripDays()"
+  [selectedDate]="date()"
+  (weekDelta)="onWeekDelta($event)"
+  (dateSelected)="selectDay($event)"
+  (backToToday)="backToToday()"
+/>
+
+<div class="mobile-day-title">
+  <h2>{{ formatDisplayDate(date()) }}</h2>
   @if (dayStatus(); as status) {
-    <span class="editor-status">{{ status === 'PUBLISHED' ? 'Publié' : 'Brouillon' }}</span>
+    <span class="badge" [class.badge--green]="status === 'PUBLISHED'" [class.badge--amber]="status === 'DRAFT'">
+      {{ status === 'PUBLISHED' ? 'Publié' : 'Brouillon' }}
+    </span>
   }
 </div>
 
@@ -31,16 +41,23 @@
   <div formArrayName="blocks" class="blocks">
     @for (type of blockTypeOrder; track type) {
       <section class="block-category">
-        <h2 class="block-category__title">{{ blockTypeLabels[type] }}</h2>
+        <div class="block-category__heading">
+          <h2 class="block-category__title">{{ blockTypeLabels[type] }}</h2>
+          <span class="block-category__count">{{ blocksOfType(type).length }}</span>
+        </div>
 
         @for (block of blocksOfType(type); track block) {
           <fieldset [formGroupName]="blockIndex(block)" class="block-editor">
             <div class="block-editor__header">
+              <span class="block-editor__part-label">{{ blockTypeLabels[type] }}</span>
               <label class="mini-field mini-field--grow">
                 <span>Titre</span>
                 <input type="text" formControlName="title" />
               </label>
-              <button type="button" class="button-secondary" (click)="removeBlock(blockIndex(block))">Supprimer</button>
+              <button type="button" class="button-secondary small-btn" (click)="removeBlock(blockIndex(block))">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                Supprimer
+              </button>
             </div>
 
             <label class="mini-field mini-field--full">
@@ -145,7 +162,8 @@
           </fieldset>
         }
 
-        <button type="button" class="button-secondary" (click)="addBlockOfType(type)">
+        <button type="button" class="koa-add-block" (click)="addBlockOfType(type)">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
           Ajouter un {{ blockTypeLabels[type] }}
         </button>
       </section>

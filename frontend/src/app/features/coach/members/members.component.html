@@ -1,33 +1,80 @@
-<header class="page-header">
-  <h1>Membres</h1>
+<header class="page-head">
+  <div>
+    <h1>Membres</h1>
+    <p>Fiches adhérents, accès et suivi individuel</p>
+  </div>
+  <button type="button" class="button-primary" (click)="inviteNewMember()">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg>
+    Ajouter un membre
+  </button>
 </header>
 
 @if (errorMessage(); as err) {
   <p class="form-error">{{ err }}</p>
 }
 
-<input
-  class="members-search"
-  type="text"
-  placeholder="Rechercher un membre…"
-  [ngModel]="search()"
-  (ngModelChange)="search.set($event)"
-/>
+@if (newMemberCode(); as code) {
+  <p class="editor-message editor-message--success">
+    Code d'invitation généré : <strong>{{ code }}</strong> (valable 72 h, usage unique) — à transmettre au nouveau membre pour qu'il s'inscrive.
+  </p>
+}
 
-<ul class="members-list">
+<form class="filters" (submit)="$event.preventDefault()">
+  <input
+    type="text"
+    placeholder="Rechercher un nom…"
+    aria-label="Rechercher un membre"
+    [ngModel]="search()"
+    (ngModelChange)="search.set($event)"
+    name="query"
+  />
+  <button class="button-secondary" type="submit">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+    Rechercher
+  </button>
+</form>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>Adhérents</h2>
+    <span class="muted">{{ filteredMembers().length }} membre(s)</span>
+  </div>
+
+  <div class="table-row table-row--header">
+    <span>Membre</span>
+    <span>Abonnement</span>
+    <span class="hide-small">Validité</span>
+    <span class="hide-small">Rôle</span>
+    <span>Fiche</span>
+  </div>
+
   @for (member of filteredMembers(); track member.id) {
-    <li class="member-row" [class.member-row--inactive]="!member.active">
-      <div class="member-row__info">
-        <span class="member-row__name">{{ member.displayName }}</span>
-        <span class="member-row__email">{{ member.email }}</span>
+    <div class="table-row" [class.table-row--inactive]="!member.active">
+      <div class="person">
+        <span class="avatar">{{ initialsOf(member.displayName) }}</span>
+        <span class="person-name">
+          <strong>{{ member.displayName }}</strong>
+          <small>{{ member.email }}</small>
+        </span>
       </div>
-      <span class="member-row__role">{{ member.role }}</span>
-      <a class="button-secondary" [routerLink]="['/staff/members', member.id, 'billing']">Abonnement</a>
-      @if (member.role !== 'ADMIN') {
-        <button type="button" class="button-secondary" (click)="toggleActive(member)">
-          {{ member.active ? 'Désactiver' : 'Activer' }}
-        </button>
-      }
-    </li>
+      <span>{{ member.planName ?? '—' }}</span>
+      <span class="hide-small">
+        @switch (member.subscriptionStatus) {
+          @case ('ACTIVE') { <span class="badge badge--green">Actif</span> }
+          @case ('UPCOMING') { <span class="badge badge--amber">À venir</span> }
+          @case ('EXPIRED') { <span class="badge badge--red">Expiré</span> }
+          @default { <span class="badge">—</span> }
+        }
+      </span>
+      <span class="member-row__role hide-small">{{ member.role }}</span>
+      <div class="table-row__actions">
+        <a class="button-secondary small-btn" [routerLink]="['/staff/members', member.id, 'billing']">Abonnement</a>
+        @if (member.role !== 'ADMIN') {
+          <button type="button" class="button-secondary small-btn" (click)="toggleActive(member)">
+            {{ member.active ? 'Désactiver' : 'Activer' }}
+          </button>
+        }
+      </div>
+    </div>
   }
-</ul>
+</section>

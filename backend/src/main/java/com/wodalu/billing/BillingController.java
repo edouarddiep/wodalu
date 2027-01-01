@@ -1,7 +1,10 @@
 package com.wodalu.billing;
 
 import com.wodalu.billing.dto.AdminGrantRequest;
+import com.wodalu.billing.dto.AdminInvoiceDto;
+import com.wodalu.billing.dto.BillingSummaryDto;
 import com.wodalu.billing.dto.CheckoutSessionDto;
+import com.wodalu.billing.dto.MemberSubscriptionSummaryDto;
 import com.wodalu.billing.dto.InvoiceDto;
 import com.wodalu.billing.dto.MySubscriptionsDto;
 import com.wodalu.billing.dto.PaymentStatusDto;
@@ -78,6 +81,18 @@ public class BillingController {
         return subscriptionService.adminGrant(userId, Long.valueOf(authentication.getName()), request);
     }
 
+    @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public BillingSummaryDto summary() {
+        return subscriptionService.clubSummary();
+    }
+
+    @GetMapping("/members-summary")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public List<MemberSubscriptionSummaryDto> membersSummary() {
+        return subscriptionService.memberSummaries();
+    }
+
     @GetMapping("/payment-status")
     public PaymentStatusDto paymentStatus() {
         return new PaymentStatusDto(stripePaymentService.isEnabled());
@@ -86,6 +101,12 @@ public class BillingController {
     @GetMapping("/invoices/me")
     public List<InvoiceDto> myInvoices(Authentication authentication) {
         return invoiceService.myInvoices(Long.valueOf(authentication.getName()));
+    }
+
+    @GetMapping("/invoices")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COACH')")
+    public List<AdminInvoiceDto> allInvoices() {
+        return invoiceService.allInvoices();
     }
 
     @GetMapping("/invoices/{id}/pdf")

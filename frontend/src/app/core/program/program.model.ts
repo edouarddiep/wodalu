@@ -54,4 +54,5 @@ export interface DayStatus {
   date: string;
   published: boolean;
   scored: boolean;
+  draftWithContent: boolean;
 }

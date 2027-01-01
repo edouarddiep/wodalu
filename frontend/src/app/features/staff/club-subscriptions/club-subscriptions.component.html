@@ -1,0 +1,37 @@
+<header class="page-head">
+  <div>
+    <h1>Abonnements</h1>
+    <p>Statut des contrats par membre</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>Membres</h2>
+    <span class="muted">{{ rows().length }} membre(s)</span>
+  </div>
+
+  <div class="table-row table-row--header">
+    <span>Membre</span>
+    <span>Offre</span>
+    <span>Statut</span>
+    <span>Fiche</span>
+  </div>
+
+  @for (row of rows(); track row.member.id) {
+    <div class="table-row">
+      <div class="person">
+        <span class="avatar">{{ initialsOf(row.member.displayName) }}</span>
+        <strong>{{ row.member.displayName }}</strong>
+      </div>
+      <span>{{ row.planName ?? '—' }}</span>
+      @switch (row.status) {
+        @case ('ACTIVE') { <span class="badge badge--green">Actif</span> }
+        @case ('UPCOMING') { <span class="badge badge--amber">À venir</span> }
+        @case ('EXPIRED') { <span class="badge badge--red">Expiré</span> }
+        @default { <span class="badge">Aucun</span> }
+      }
+      <a class="button-secondary small-btn" [routerLink]="['/staff/members', row.member.id, 'billing']">Ouvrir</a>
+    </div>
+  }
+</section>
