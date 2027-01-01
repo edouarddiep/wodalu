@@ -19,6 +19,76 @@ L'identité (nom, identifiant, sous-titre) est centralisée dans une seule confi
 plateforme : `backend/src/main/resources/application.yml` (`wodalu.app.*`),
 `frontend/src/environments/*` et `frontend/capacitor.config.ts`.
 
+## État actuel du projet (mis à jour 2027-01-01)
+
+Lots du plan initial réalisés : 1 (socle) à 6 (social et TV), puis 6 bis (identité KŌA ·
+Wodalu). Le brief KŌA v2 (2026-12-31) a élargi le périmètre hors plan initial : profil
+(photo, édition, profil public), abonnements/facturation/paiement Stripe (gated par clé
+API), messagerie privée membre ↔ coach. Les lots numérotés 7 à 12 qui suivent dans
+l'historique git **ne correspondent plus au plan initial** (qui prévoyait 7 mobile,
+8 publication) mais à ce nouveau périmètre staff : 7 socle staff, 8 catalogue/facturation
+étendus, 9 équipe & accès + journal d'activité, 10 rapports admin, 11 pipeline d'import
+persisté, 12 `scoreKind` complétion/intervalles + snapshot de prescription. **Les lots 7
+(mobile, build Capacitor réel sur iOS/Android) et 8 (publication stores) du plan original
+n'ont pas encore été entamés.**
+
+Depuis, plusieurs passes de correctifs et de retours utilisateur (non numérotées en lots) :
+- Audit qualité, perf (index DB, cache mémoire, correctifs N+1 Hibernate sur `Score`), fix
+  NPE sur tout score sans reps (FOR_TIME, LOAD/strength).
+- Conformité visuelle stricte au prototype KŌA (jour-strip, dashboard, membres, plus).
+- Toasts/snackbar + confirmation (`ConfirmDialogService`/`ToastService`) sur toute action
+  métier destructive.
+- **Corrections UX du 2027-01-01 (commit `0cfe9d2`)** :
+  - Vue coach « Membres » passée en lecture seule (plus d'édition ni d'activation/
+    désactivation d'abonnement pour le COACH) ; clic sur une ligne déroule un accordion
+    avec une table de PRs condensée (colonnes 5RM/3RM/1RM, une ligne par mouvement).
+    L'activation/désactivation du compte reste possible mais uniquement pour l'ADMIN,
+    tuckée dans ce même accordion (plus de gros bouton sous le profil).
+  - Suppression des liens « Comptes bloqués » / « Mode TV » du profil membre (distincts du
+    blocage social entre membres, qui reste inchangé et toujours en base).
+  - Suppression de la section « Coaching personnel » / demande de devis du profil.
+  - Planning coach/admin refondu : liste de classes → détail (nouvelle route
+    `/staff/planning/:id`, composant `ClassDetailComponent`) avec roster des inscrits,
+    ajout de participant en accordion (membre via autocomplete client ou drop-in invité via
+    nom/prénom, endpoint `addGuest` déjà existant), réservé ADMIN. Le COACH ne peut plus
+    créer ni modifier de classe ni gérer les inscrits — uniquement consulter le roster et
+    écrire à un adhérent via un bouton message discret. Autorisation resserrée **côté
+    serveur** sur `PlanningController`/`ClassTemplateController` : toutes les mutations
+    (`create`, `update`, `cancel`, `book-member`, `guests`, ...) exigent désormais
+    `hasRole('ADMIN')` (avant : `hasAnyRole('ADMIN','COACH')`) ; les `GET` restent ouverts
+    ADMIN+COACH.
+  - Fil d'ariane ajouté sur tous les sous-menus de « Plus » (Abonnements, Factures,
+    Messages, Réglages) ; lignes de liste sans bouton inline, toute la ligne cliquable.
+  - Formulaire de l'éditeur de jour/WOD entièrement réorganisé en accordions (bloc → item →
+    séries) pour corriger un débordement horizontal sur mobile (les `<select>` ne
+    rétrécissaient pas sous leur largeur de contenu dans un conteneur `flex-wrap` —
+    `min-width: auto` par défaut sur les enfants flex) ; champs empilés pleine largeur au
+    lieu de mini-champs côte à côte.
+
+### État du déploiement (VPS Oracle Cloud)
+Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
+`wodalu-preview`) le 2027-01-01 : conteneur redémarré, `Started WodaluApplication` confirmé
+dans les logs, accueil et login en `curl` OK. Procédure de déploiement utilisée (à
+reproduire tant qu'un build à froid sur `wodalu-app-vps` n'est pas souhaité) :
+`git push` → `git pull` sur la VM (`~/app`) → build Docker local `--platform linux/amd64` →
+`docker save wodalu-app:latest | gzip | ssh ... "gunzip | sudo docker load"` →
+`docker stop/rm/run` du conteneur `wodalu-preview` → attendre `Started WodaluApplication`
+dans les logs → smoke test `curl` (accueil + login).
+
+Comptes de test créés en production le 2027-01-01 (mots de passe communiqués à l'oral/au
+owner, **jamais committés ici** conformément à « aucun secret dans le dépôt ») :
+- `coach@wodalu.test` — ADMIN, compte bootstrap via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. Mot de
+  passe simplifié le 2027-01-01 via le flux « mot de passe oublié » existant
+  (`POST /api/auth/reset-codes` puis `/api/auth/reset-password`), sans redémarrage de
+  conteneur ni édition de `ADMIN_PASSWORD` sur la VM.
+- `admin2@wodalu.test` — ADMIN, créé via une invitation `role=ADMIN` (seul un ADMIN peut
+  inviter un ADMIN ou un COACH, `InviteController`).
+- `membre1@wodalu.test` — MEMBER, créé via une invitation `role=MEMBER`.
+
+### Prochaines étapes possibles
+Lot 7 (mobile, `npx cap sync` + build iOS/Android réel) et lot 8 (publication stores) du
+plan initial, toujours pas commencés. Aucune autre demande du owner en attente à ce jour.
+
 ## Structure du monorepo
 
 ```
