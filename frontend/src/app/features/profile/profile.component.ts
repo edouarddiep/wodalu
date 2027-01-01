@@ -4,25 +4,17 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { MySubscriptions } from '../../core/billing/billing.model';
 import { BillingService } from '../../core/billing/billing.service';
-import { benchmarkIconKey } from '../../core/common/benchmark-icon.util';
 import { formatChf } from '../../core/common/money.util';
 import { formatDisplayDate } from '../../core/common/date-format.util';
 import { toErrorMessage } from '../../core/common/http-error.util';
 import { initialsOf } from '../../core/common/initials.util';
-import { movementIconKey } from '../../core/common/movement-icon.util';
-import { PublicProfile } from '../../core/profile/public-profile.model';
-import { PublicProfileService } from '../../core/profile/public-profile.service';
-import { formatScoreValue } from '../../core/score/score-format.util';
-import { EmptyStateComponent } from '../../core/ui/empty-state/empty-state.component';
 import { ToastService } from '../../core/ui/toast/toast.service';
 import { UserProfileService } from '../../core/user/user-profile.service';
-
-const CARD_COLORS = ['card--rose', 'card--amber', 'card--mint', 'card--violet', 'card--sky'];
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [EmptyStateComponent, RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +22,6 @@ const CARD_COLORS = ['card--rose', 'card--amber', 'card--mint', 'card--violet', 
 export class ProfileComponent {
   private readonly authService = inject(AuthService);
   private readonly userProfileService = inject(UserProfileService);
-  private readonly publicProfileService = inject(PublicProfileService);
   private readonly billingService = inject(BillingService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -39,14 +30,10 @@ export class ProfileComponent {
   protected readonly currentUser = this.authService.currentUser;
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
-  protected readonly performance = signal<PublicProfile | null>(null);
   protected readonly subscriptions = signal<MySubscriptions | null>(null);
   protected readonly initialsOf = initialsOf;
-  protected readonly formatScoreValue = formatScoreValue;
   protected readonly formatChf = formatChf;
   protected readonly formatDisplayDate = formatDisplayDate;
-  protected readonly movementIconKey = movementIconKey;
-  protected readonly benchmarkIconKey = benchmarkIconKey;
 
   protected readonly editForm: FormGroup = this.fb.group({
     displayName: ['', Validators.required],
@@ -57,7 +44,6 @@ export class ProfileComponent {
   constructor() {
     const user = this.currentUser();
     if (user) {
-      this.publicProfileService.get(user.id).subscribe((profile) => this.performance.set(profile));
       this.billingService.mySubscriptions().subscribe((subscriptions) => this.subscriptions.set(subscriptions));
     }
   }
@@ -110,10 +96,6 @@ export class ProfileComponent {
         input.value = '';
       },
     });
-  }
-
-  protected cardColor(index: number): string {
-    return CARD_COLORS[index % CARD_COLORS.length];
   }
 
   protected logout(): void {

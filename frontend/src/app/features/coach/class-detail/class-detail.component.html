@@ -16,7 +16,7 @@
     <p class="class-card__type">{{ classTypeLabels[slot.type] }}</p>
     <p class="class-card__row">{{ formatDisplayDate(slot.date) }} · {{ timeRange() }}</p>
     @if (slot.coachName) {
-      <p class="class-card__row">Coach {{ slot.coachName }}</p>
+      <p class="class-card__row">{{ slot.coachName }}</p>
     }
     <div class="class-card__capacity">
       <div class="class-card__capacity-labels">

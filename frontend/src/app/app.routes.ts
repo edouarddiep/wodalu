@@ -11,14 +11,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', canActivate: [landingGuard], children: [] },
-      { path: 'today', loadChildren: () => import('./features/today/today.routes').then((m) => m.TODAY_ROUTES) },
       {
         path: 'planning',
         loadChildren: () => import('./features/planning/planning.routes').then((m) => m.PLANNING_ROUTES),
       },
       {
         path: 'scores',
-        loadChildren: () => import('./features/today/today.routes').then((m) => m.TODAY_ROUTES),
+        loadChildren: () =>
+          import('./features/score-history/score-history.routes').then((m) => m.SCORE_HISTORY_ROUTES),
       },
       {
         path: 'activity',

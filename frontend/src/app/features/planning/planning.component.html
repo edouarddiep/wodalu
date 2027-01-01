@@ -1,19 +1,53 @@
 <header class="page-header">
-  <h1>Mes réservations</h1>
+  <h1>Accueil</h1>
 </header>
 
-<section class="promo-card">
-  <span class="promo-card__eyebrow">{{ boxName() }}</span>
-  <h2 class="promo-card__title">Réserve ton prochain WOD</h2>
-  <a class="promo-card__cta" routerLink="/planning/browse">
-    <span class="promo-card__cta-icon">+</span>
-    Nouvelle réservation
-  </a>
-</section>
+<nav class="week-nav">
+  <button type="button" class="week-nav__button" (click)="previousWeek()" aria-label="Semaine précédente">‹</button>
+  <span class="week-nav__label">{{ weekRangeLabel() }}</span>
+  <button type="button" class="week-nav__button" (click)="nextWeek()" aria-label="Semaine suivante">›</button>
+</nav>
+
+<div class="day-strip">
+  @for (day of weekDays(); track day.date) {
+    <button
+      type="button"
+      class="day-strip__day"
+      [class.day-strip__day--selected]="day.date === selectedDate()"
+      [class.day-strip__day--today]="day.date === todayIso"
+      (click)="selectDay(day.date)"
+    >
+      <span class="day-strip__abbr">{{ dayAbbreviation(day.date) }}</span>
+      <span class="day-strip__number">{{ dayNumber(day.date) }}</span>
+      <span class="day-strip__dot" [class.day-strip__dot--scored]="day.status?.scored"
+            [class.day-strip__dot--hidden]="!day.status?.published"></span>
+    </button>
+  }
+</div>
+
+@if (dayVm(); as vm) {
+  @if (vm.loading) {
+    <p class="planning__status">Chargement…</p>
+  } @else if (vm.error) {
+    <app-empty-state title="Impossible de charger le programme" message="Vérifie ta connexion et réessaie." />
+  } @else if (!vm.day?.blocks?.length) {
+    <app-empty-state
+      title="Aucun WOD publié pour le moment"
+      message="La programmation du jour apparaîtra ici dès que le coach l'aura publiée."
+    />
+  } @else {
+    @if (vm.day?.coachNote) {
+      <p class="day-coach-note">{{ vm.day?.coachNote }}</p>
+    }
+    @for (block of vm.day?.blocks; track block.id) {
+      <app-block [block]="block" [isPast]="isSelectedDayPast()" />
+    }
+  }
+}
 
 <div class="upcoming-header">
-  <h2>À venir</h2>
-  <span class="upcoming-header__count">{{ bookings().length }} réservation{{ bookings().length > 1 ? 's' : '' }}</span>
+  <h2>Mes réservations</h2>
+  <span class="upcoming-header__count">{{ bookings().length }} à venir</span>
 </div>
 
 @if (loading()) {
@@ -57,17 +91,18 @@
           <span class="booking-card__count">{{ booking.attendees.length }} inscrit{{ booking.attendees.length > 1 ? 's' : '' }}</span>
         </div>
         <a class="booking-card__link" [routerLink]="['/planning/session', booking.slotId]">
-          Voir la séance ›
+          Voir la classe ›
         </a>
       </div>
     </article>
   }
 }
 
-<a class="score-banner" routerLink="/quick-add">
-  <div>
-    <p class="score-banner__title">Entraînement terminé ?</p>
-    <p class="score-banner__subtitle">Enregistre ton score du jour.</p>
-  </div>
-  <span class="score-banner__arrow">→</span>
+<a class="promo-card" routerLink="/planning/browse">
+  <span class="promo-card__eyebrow">{{ boxName() }}</span>
+  <h2 class="promo-card__title">Réserve ton prochain WOD</h2>
+  <span class="promo-card__cta">
+    <span class="promo-card__cta-icon">+</span>
+    Nouvelle réservation
+  </span>
 </a>

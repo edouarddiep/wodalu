@@ -1,6 +1,6 @@
 <header class="page-header profile-header">
-  <a class="profile-header__back" [routerLink]="backTo" aria-label="Retour">‹</a>
-  <h1>Profil</h1>
+  <a class="profile-header__back" [routerLink]="backTo" aria-label="Retour">‹ {{ backLabel }}</a>
+  <h1>{{ pageTitle }}</h1>
 </header>
 
 @if (loading()) {
@@ -9,7 +9,13 @@
   <app-empty-state title="Impossible de charger ce profil" message="Vérifie ta connexion et réessaie." />
 } @else if (profile(); as profile) {
   <section class="public-profile__identity">
-    <span class="public-profile__avatar">{{ initialsOf(profile.displayName) }}</span>
+    <span class="public-profile__avatar" [class.public-profile__avatar--placeholder]="!profile.avatarUrl">
+      @if (profile.avatarUrl) {
+        <img [src]="profile.avatarUrl" [alt]="profile.displayName" />
+      } @else {
+        {{ initialsOf(profile.displayName) }}
+      }
+    </span>
     <h2>{{ profile.displayName }}</h2>
   </section>
 

@@ -83,114 +83,24 @@
     <a class="button-secondary" routerLink="/messages">Contacter KŌA</a>
   </div>
 
-  @if (performance(); as profile) {
-    @if (profile.records.length > 0) {
-      <section class="public-profile__section">
-        <h3>Records personnels · RM</h3>
-        @for (group of profile.records; track group.movementId) {
-          <div class="record-group">
-            <p class="record-group__name">
-              <span class="record-group__icon">
-                @switch (movementIconKey(group.movementName)) {
-                  @case ('squat') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" />
-                      <path d="M8 8l8 8" />
-                    </svg>
-                  }
-                  @case ('hinge') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="10" width="4" height="4" /><rect x="17" y="10" width="4" height="4" />
-                      <path d="M7 12h10" />
-                    </svg>
-                  }
-                  @case ('clean') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
-                    </svg>
-                  }
-                  @case ('snatch') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 20V4M6 10l6-6 6 6" />
-                    </svg>
-                  }
-                  @case ('press') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 12h16" /><rect x="2" y="9" width="3" height="6" /><rect x="19" y="9" width="3" height="6" />
-                    </svg>
-                  }
-                  @default {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
-                      <path d="M6 12h12" />
-                    </svg>
-                  }
-                }
-              </span>
-              {{ group.movementName }}
-            </p>
-            <div class="record-group__chips">
-              @for (rep of group.reps; track rep.reps) {
-                <span class="record-chip">
-                  <strong>{{ rep.loadKg }} kg</strong>
-                  <small>{{ rep.reps }} RM</small>
-                </span>
-              }
-            </div>
-          </div>
-        }
-      </section>
-    }
-
-    @if (profile.benchmarks.length > 0) {
-      <section class="public-profile__section">
-        <h3>Benchmarks</h3>
-        <div class="benchmark-grid">
-          @for (benchmark of profile.benchmarks; track benchmark.benchmarkId; let i = $index) {
-            <div class="benchmark-card" [class]="cardColor(i)">
-              <span class="benchmark-card__icon">
-                @switch (benchmarkIconKey(benchmark.scoreType)) {
-                  @case ('flame') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 2c2 4-2 5-2 9a4 4 0 0 0 8 0c0-2-1-3-1-3 1 3-1 4-1 4 1-5-4-6-4-10z" />
-                    </svg>
-                  }
-                  @case ('repeat') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 4v5h5M20 20v-5h-5" /><path d="M4.5 15a8 8 0 0 0 14.1 3M19.5 9a8 8 0 0 0-14.1-3" />
-                    </svg>
-                  }
-                  @case ('weight') {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
-                      <path d="M6 12h12" />
-                    </svg>
-                  }
-                  @default {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
-                    </svg>
-                  }
-                }
-              </span>
-              <span class="benchmark-card__name">{{ benchmark.benchmarkName }}</span>
-              <span class="benchmark-card__value">{{ formatScoreValue(benchmark.score, benchmark.scoreType) }}</span>
-              <span class="benchmark-card__level">{{ benchmark.score.level }}</span>
-              @if (benchmark.score.photoUrl) {
-                <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
-                  <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
-                </a>
-              }
-            </div>
-          }
-        </div>
-      </section>
-    }
-
-    @if (profile.records.length === 0 && profile.benchmarks.length === 0) {
-      <app-empty-state title="Aucun record pour le moment" message="Tes PRs et benchmarks apparaîtront ici." />
-    }
-  }
+  <a class="records-entry" routerLink="/quick-add" [queryParams]="{ from: '/profile' }">
+    <span class="records-entry__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
+        <path d="M6 12h12" />
+      </svg>
+    </span>
+    <span class="records-entry__text">
+      <span class="records-entry__title">Mes records</span>
+      <span class="records-entry__hint">PR, complexe, benchmark ou WOD personnalisé</span>
+    </span>
+    <span class="records-entry__add" aria-label="Ajouter un record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </span>
+  </a>
+  <p class="records-entry__link-to-scores">Retrouve l'historique complet dans l'onglet « Scores ».</p>
 
   @if (user.role === 'ADMIN' || user.role === 'COACH') {
     <section class="coach-links">

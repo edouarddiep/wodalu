@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Benchmark, Complex, Movement, MovementCategory, ScoreType } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
@@ -21,7 +21,7 @@ const CUSTOM_FORMATS: BlockFormat[] = ['FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
 @Component({
   selector: 'app-quick-add',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './quick-add.component.html',
   styleUrl: './quick-add.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,8 +29,10 @@ const CUSTOM_FORMATS: BlockFormat[] = ['FOR_TIME', 'AMRAP', 'EMOM', 'TABATA'];
 export class QuickAddComponent {
   private readonly catalogueService = inject(CatalogueService);
   private readonly scoreService = inject(ScoreService);
-  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toastService = inject(ToastService);
+
+  protected readonly backTo = this.route.snapshot.queryParamMap.get('from') ?? '/profile';
 
   protected readonly mode = signal<QuickAddMode>(null);
   protected readonly movements = signal<Movement[]>([]);
@@ -254,9 +256,6 @@ export class QuickAddComponent {
       });
   }
 
-  protected close(): void {
-    this.router.navigate(['/planning']);
-  }
 }
 
 function customScoreType(format: BlockFormat): ScoreType {

@@ -64,6 +64,32 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     rétrécissaient pas sous leur largeur de contenu dans un conteneur `flex-wrap` —
     `min-width: auto` par défaut sur les enfants flex) ; champs empilés pleine largeur au
     lieu de mini-champs côte à côte.
+- **Corrections UX membre du 2027-01-01 (non déployées en prod à ce stade, à vérifier avant
+  publication)** — refonte de la navigation membre, détaillée dans la section
+  « Navigation » plus bas. Résumé des changements de code :
+  - FAB « + » global du shell supprimé ; ajout de PR/complexe/benchmark/WOD personnalisé
+    déplacé sous Profil → bloc « Mes records » → bouton « + » vers `/quick-add`
+    (`backTo`/`from` en query param pour le retour).
+  - Nouveau feature `features/score-history` (route `/scores`) : reprend l'affichage
+    records/benchmarks qui était dans `profile.component`. `features/today/today.component.*`
+    et sa route supprimés ; sa logique (day-strip + blocs WOD) fusionnée dans
+    `features/planning/planning.component` (Accueil), les sous-composants
+    `today/block`, `today/leaderboard`, `today/score-entry` restent en place et sont
+    importés depuis `planning`.
+  - `BlockComponent` : nouvel input `isPast`, remplace les boutons texte « Saisir mon
+    score »/« Voir le classement » par une bande accordéon à picto « + » (score) et une
+    icône classement désactivée/grisée tant que le jour sélectionné n'est pas passé
+    (`selectedDate() < todayIso`).
+  - Fil d'ariane visible (texte, pas juste une flèche) ajouté sur `quick-add`,
+    `billing/invoices`, `billing/subscribe`, `messaging/member-thread`,
+    `planning/session-detail`, `public-profile`.
+  - `session-detail` : titre = date formatée de la classe (plus de « Détails de la
+    séance ») ; préfixe « Coach » retiré devant le nom du coach (membre et staff,
+    `class-detail` compris) ; `openProfile()` passe `ctx`/`fromLabel` pour un titre et un
+    libellé de retour contextuels sur le profil public visité.
+  - `public-profile` : affiche la photo de profil (`avatarUrl`) si présente, titre de page
+    dynamique via query param `ctx` (repli « Profil »).
+  - Vocabulaire « Séance » → « Classe » côté membre.
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
@@ -221,16 +247,28 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
 - Timer calculé sur l'horloge (`Date.now()`), jamais sur un compteur de ticks.
 
 ### Navigation
-Conforme à la lettre au prototype de référence KŌA (lien fourni par le owner, non répété
-ici). 3 onglets en bas : **Accueil** (`/planning`, réservations du membre — écran par
-défaut), **Scores** (`/scores`, calendrier hebdomadaire lundi-dimanche + WOD du jour
-sélectionné + saisie de score — **pas** un fil social), **Profil** (`/profile`, identité,
-coordonnées privées, abonnement/factures/contact owner, RM, benchmarks). Le navigateur de
-créneaux (`/planning/browse`, réservation d'un nouveau créneau) et le détail d'une séance
-(`/today`) restent des écrans accessibles en profondeur depuis Accueil, pas des onglets.
-Le fil social du lot 6 (likes/commentaires entre membres) reste en base mais n'est plus
-exposé dans la navigation principale : le brief KŌA liste explicitement le « réseau social »
-comme non demandé à ce stade.
+Révisée le 2027-01-01 suite aux retours utilisateur (divergence assumée par rapport au
+prototype KŌA d'origine sur ce point précis — le reste du prototype fait toujours foi).
+3 onglets en bas : **Accueil** (`/planning`, écran par défaut) fusionne désormais le
+calendrier hebdomadaire lundi-dimanche + le WOD du jour sélectionné (ex-contenu de
+`/scores`) **et** la liste des réservations du membre + l'accès au réservateur de créneaux
+(`/planning/browse`) ; **Scores** (`/scores`) n'est plus un calendrier mais un bookmark
+exclusif de l'historique des PRs/benchmarks saisis par l'utilisateur pour lui-même (même
+agrégat que l'ancien bloc « Records » du profil, déplacé ici) ; **Profil** (`/profile`,
+identité, coordonnées privées, abonnement/factures/contact owner) ne garde de ses anciens
+blocs « Records » qu'une entrée compacte avec un bouton « + » vers `/quick-add` (ajout de
+PR/complexe/benchmark/WOD personnalisé) — c'est le **seul** point d'entrée de cet ajout,
+le FAB global « + » du shell a été supprimé. Le détail d'une classe réservée
+(`/planning/session/:id`) reste un écran accessible en profondeur depuis Accueil ; son
+titre affiche la date (dd.MM.yyyy) de la classe plutôt qu'un libellé générique, et le
+classement du bloc WOD n'est consultable que si la classe est passée (bouton grisé sinon).
+L'ancienne route `/today` a été supprimée (plus rien ne la référençait). Toutes les pages
+de second niveau portent désormais un fil d'ariane visible (« ‹ Profil », « ‹ Accueil », …)
+au lieu d'une simple flèche muette, et la consultation du profil public d'un membre affiche
+sa photo ainsi qu'un titre contextuel (« Classe du dd.MM.yyyy ») reflétant l'écran d'où l'on
+vient. Le fil social du lot 6 (likes/commentaires entre membres) reste en base mais n'est
+pas exposé dans la navigation principale : le brief KŌA liste explicitement le « réseau
+social » comme non demandé à ce stade.
 
 ### Design
 Fidèle au prototype KŌA : **bleu dominant** partout (en-têtes, boutons pleins, cartes,

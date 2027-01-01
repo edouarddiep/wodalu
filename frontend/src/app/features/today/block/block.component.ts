@@ -22,6 +22,7 @@ const BLOCK_TYPE_LABELS: Record<Block['type'], string> = {
 })
 export class BlockComponent {
   readonly block = input.required<Block>();
+  readonly isPast = input<boolean>(false);
 
   protected readonly showTimer = signal(false);
   protected readonly showScoreEntry = signal(false);
@@ -52,6 +53,9 @@ export class BlockComponent {
   }
 
   protected toggleLeaderboard(): void {
+    if (!this.isPast()) {
+      return;
+    }
     this.showLeaderboard.update((value) => !value);
   }
 }

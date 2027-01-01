@@ -26,6 +26,8 @@ export class PublicProfileComponent {
   protected readonly initialsOf = initialsOf;
   protected readonly formatScoreValue = formatScoreValue;
   protected readonly backTo = this.route.snapshot.queryParamMap.get('from') ?? '/planning';
+  protected readonly backLabel = this.route.snapshot.queryParamMap.get('fromLabel') ?? 'Accueil';
+  protected readonly pageTitle = this.route.snapshot.queryParamMap.get('ctx') ?? 'Profil';
 
   constructor() {
     const userId = Number(this.route.snapshot.paramMap.get('id'));

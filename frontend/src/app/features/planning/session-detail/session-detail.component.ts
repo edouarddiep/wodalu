@@ -46,9 +46,14 @@ export class SessionDetailComponent {
       },
       error: () => {
         this.loading.set(false);
-        this.error.set('Impossible de charger cette séance');
+        this.error.set('Impossible de charger cette classe');
       },
     });
+  }
+
+  protected pageTitle(): string {
+    const slot = this.slot();
+    return slot ? this.formatDisplayDate(slot.date) : 'Classe';
   }
 
   protected dayLabel(): string {
@@ -75,7 +80,13 @@ export class SessionDetailComponent {
   }
 
   protected openProfile(userId: number): void {
-    this.router.navigate(['/members', userId], { queryParams: { from: `/planning/session/${this.slotId}` } });
+    this.router.navigate(['/members', userId], {
+      queryParams: {
+        from: `/planning/session/${this.slotId}`,
+        fromLabel: this.pageTitle(),
+        ctx: `Classe du ${this.pageTitle()}`,
+      },
+    });
   }
 
   protected async reserve(): Promise<void> {

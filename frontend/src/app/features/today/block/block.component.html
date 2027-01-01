@@ -37,18 +37,34 @@
     }
   </ul>
 
-  <div class="block__actions">
+  <div class="block__icon-row">
     @if (block().format !== 'FREE') {
-      <button type="button" class="button-secondary" (click)="toggleTimer()">
-        {{ showTimer() ? 'Masquer le timer' : 'Afficher le timer' }}
+      <button
+        type="button"
+        class="block__icon-btn"
+        [class.block__icon-btn--active]="showTimer()"
+        (click)="toggleTimer()"
+        [attr.aria-label]="showTimer() ? 'Masquer le timer' : 'Afficher le timer'"
+        [attr.aria-pressed]="showTimer()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" />
+        </svg>
       </button>
     }
     @if (block().scoreType !== 'NONE') {
-      <button type="button" class="button-secondary" (click)="toggleScoreEntry()">
-        {{ showScoreEntry() ? 'Masquer la saisie' : 'Saisir mon score' }}
-      </button>
-      <button type="button" class="button-secondary" (click)="toggleLeaderboard()">
-        {{ showLeaderboard() ? 'Masquer le classement' : 'Voir le classement' }}
+      <button
+        type="button"
+        class="block__icon-btn"
+        [class.block__icon-btn--active]="showLeaderboard()"
+        [disabled]="!isPast()"
+        (click)="toggleLeaderboard()"
+        [attr.aria-label]="isPast() ? (showLeaderboard() ? 'Masquer le classement' : 'Voir le classement') : 'Classement disponible une fois la classe passée'"
+        [attr.aria-pressed]="showLeaderboard()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" />
+        </svg>
       </button>
     }
   </div>
@@ -56,10 +72,21 @@
   @if (showTimer()) {
     <app-timer [config]="timerConfig" />
   }
-  @if (showScoreEntry() && block().id) {
-    <app-score-entry [block]="block()" />
-  }
   @if (showLeaderboard() && block().id) {
     <app-leaderboard [blockId]="block().id!" [scoreType]="block().scoreType" />
+  }
+
+  @if (block().scoreType !== 'NONE') {
+    <button type="button" class="block__score-strip" (click)="toggleScoreEntry()" [attr.aria-expanded]="showScoreEntry()">
+      <span class="block__score-strip-icon" [class.block__score-strip-icon--open]="showScoreEntry()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+      <span>Mon score</span>
+    </button>
+    @if (showScoreEntry() && block().id) {
+      <app-score-entry [block]="block()" />
+    }
   }
 </article>
