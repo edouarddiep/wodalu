@@ -88,7 +88,7 @@ public class ScoreService {
         List<ScoreInterval> newIntervals = buildScoreIntervals(block.getScoreType(), request.intervals());
         score.replaceScoreIntervals(newIntervals);
         score.setReps(isIntervalType(block.getScoreType())
-                ? newIntervals.stream().mapToInt(ScoreInterval::getValue).sum()
+                ? Integer.valueOf(newIntervals.stream().mapToInt(ScoreInterval::getValue).sum())
                 : request.reps());
 
         boolean personalRecord = detectPersonalRecords(user, newSets, newSubstitutions);
