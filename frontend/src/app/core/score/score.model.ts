@@ -65,6 +65,13 @@ export interface Substitution {
   note: string | null;
 }
 
+export interface ScoreSetDto {
+  blockItemId: number;
+  setNumber: number;
+  reps: number;
+  loadKg: number | null;
+}
+
 export interface ScoreDto {
   id: number;
   userId: number;
@@ -87,6 +94,7 @@ export interface ScoreDto {
   prescriptionSnapshot: string | null;
   intervals: ScoreInterval[];
   substitutions: Substitution[];
+  sets: ScoreSetDto[];
 }
 
 export interface LeaderboardEntry {

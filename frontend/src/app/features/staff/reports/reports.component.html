@@ -13,12 +13,7 @@
 
 <label class="mini-field">
   <span>Type de classe</span>
-  <select [ngModel]="typeFilter() ?? ''" (ngModelChange)="onTypeChange($event)">
-    <option value="">Toutes</option>
-    @for (type of classTypes; track type) {
-      <option [value]="type">{{ classTypeLabels[type] }}</option>
-    }
-  </select>
+  <app-autocomplete [options]="classTypeOptions" placeholder="Toutes" [ngModel]="typeFilter()" (ngModelChange)="onTypeChange($event)" />
 </label>
 
 @if (report(); as report) {

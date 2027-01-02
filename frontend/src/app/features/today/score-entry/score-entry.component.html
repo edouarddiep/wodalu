@@ -207,5 +207,5 @@
     <p class="score-entry__total">Volume total : {{ totalVolume() }} kg</p>
   }
 
-  <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">Enregistrer mon score</button>
+  <button type="button" class="button-primary" [disabled]="saving()" (click)="save()">{{ isEditing() ? 'Modifier mon score' : 'Enregistrer mon score' }}</button>
 </div>

@@ -30,12 +30,20 @@ public record ScoreDto(
         String photoUrl,
         String prescriptionSnapshot,
         List<ScoreIntervalDto> intervals,
-        List<SubstitutionDto> substitutions) {
+        List<SubstitutionDto> substitutions,
+        List<ScoreSetDto> sets) {
 
     public record ScoreIntervalDto(int roundNumber, int value) {
 
         public static ScoreIntervalDto from(ScoreInterval interval) {
             return new ScoreIntervalDto(interval.getRoundNumber(), interval.getValue());
+        }
+    }
+
+    public record ScoreSetDto(Long blockItemId, int setNumber, int reps, BigDecimal loadKg) {
+
+        public static ScoreSetDto from(com.wodalu.score.ScoreSet set) {
+            return new ScoreSetDto(set.getBlockItem().getId(), set.getSetNumber(), set.getReps(), set.getLoadKg());
         }
     }
 
@@ -61,6 +69,7 @@ public record ScoreDto(
                 score.getPhotoUrl(),
                 score.getPrescriptionSnapshot(),
                 score.getScoreIntervals().stream().map(ScoreIntervalDto::from).toList(),
-                score.getSubstitutions().stream().map(SubstitutionDto::from).toList());
+                score.getSubstitutions().stream().map(SubstitutionDto::from).toList(),
+                score.getScoreSets().stream().map(ScoreSetDto::from).toList());
     }
 }

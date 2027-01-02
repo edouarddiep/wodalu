@@ -66,19 +66,11 @@
                 @if (!isTextOnly(block)) {
                   <label class="field">
                     <span>Format</span>
-                    <select formControlName="format">
-                      @for (format of blockFormats; track format) {
-                        <option [value]="format">{{ format }}</option>
-                      }
-                    </select>
+                    <app-autocomplete [options]="blockFormatOptions" placeholder="Format…" formControlName="format" />
                   </label>
                   <label class="field">
                     <span>Type de score</span>
-                    <select formControlName="scoreType">
-                      @for (scoreType of scoreTypes; track scoreType) {
-                        <option [value]="scoreType">{{ scoreType }}</option>
-                      }
-                    </select>
+                    <app-autocomplete [options]="scoreTypeOptions" placeholder="Type de score…" formControlName="scoreType" />
                   </label>
                   <label class="field">
                     <span>Benchmark</span>
@@ -107,10 +99,10 @@
                           <div class="item-accordion__body">
                             <label class="field">
                               <span>Cible</span>
-                              <select formControlName="targetType">
-                                <option value="movement">Mouvement</option>
-                                <option value="complex">Complexe</option>
-                              </select>
+                              <div class="segment">
+                                <button type="button" class="segment__btn" [class.segment__btn--active]="item.get('targetType')?.value === 'movement'" (click)="item.get('targetType')?.setValue('movement')">Mouvement</button>
+                                <button type="button" class="segment__btn" [class.segment__btn--active]="item.get('targetType')?.value === 'complex'" (click)="item.get('targetType')?.setValue('complex')">Complexe</button>
+                              </div>
                             </label>
                             @if (item.get('targetType')?.value === 'movement') {
                               <label class="field">

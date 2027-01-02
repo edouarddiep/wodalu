@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -7,6 +7,7 @@ import { BillingService } from '../../../core/billing/billing.service';
 import { formatDisplayDate } from '../../../core/common/date-format.util';
 import { toErrorMessage } from '../../../core/common/http-error.util';
 import { formatChf } from '../../../core/common/money.util';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '../../../core/ui/toast/toast.service';
 import { Member } from '../../../core/user/member.model';
@@ -15,7 +16,7 @@ import { MemberService } from '../../../core/user/member.service';
 @Component({
   selector: 'app-member-billing',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AutocompleteComponent],
   templateUrl: './member-billing.component.html',
   styleUrl: './member-billing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,12 @@ export class MemberBillingComponent {
   protected readonly grantStart = signal('');
   protected readonly grantEnd = signal('');
   protected readonly grantReason = signal('');
+
+  protected readonly planOptions = computed(() =>
+    this.plans()
+      .filter((plan) => !plan.onRequest)
+      .map((plan) => ({ id: plan.code, label: plan.name })),
+  );
 
   constructor() {
     this.memberService.list().subscribe((members) => {

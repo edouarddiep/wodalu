@@ -58,6 +58,8 @@ export class DayEditorComponent {
   protected readonly blockTypeLabels = BLOCK_TYPE_LABELS;
   protected readonly blockFormats = BLOCK_FORMATS;
   protected readonly scoreTypes = SCORE_TYPES;
+  protected readonly blockFormatOptions = BLOCK_FORMATS.map((f) => ({ id: f, label: f }));
+  protected readonly scoreTypeOptions = SCORE_TYPES.map((t) => ({ id: t, label: t }));
 
   protected readonly movements = signal<Movement[]>([]);
   protected readonly complexes = signal<Complex[]>([]);

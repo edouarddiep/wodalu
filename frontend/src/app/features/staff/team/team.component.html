@@ -20,10 +20,10 @@
         <div class="team-row__edit">
           <label class="mini-field">
             <span>Rôle</span>
-            <select [ngModel]="editRole()" (ngModelChange)="editRole.set($event)">
-              <option value="COACH">Coach</option>
-              <option value="ADMIN">Admin</option>
-            </select>
+            <div class="segment">
+              <button type="button" class="segment__btn" [class.segment__btn--active]="editRole() === 'COACH'" (click)="editRole.set('COACH')">Coach</button>
+              <button type="button" class="segment__btn" [class.segment__btn--active]="editRole() === 'ADMIN'" (click)="editRole.set('ADMIN')">Admin</button>
+            </div>
           </label>
           <button type="button" class="button-primary" (click)="saveRole(member)">Enregistrer le rôle</button>
           <button type="button" class="button-secondary" (click)="toggleActive(member)">
@@ -44,10 +44,10 @@
   </p>
   <label class="mini-field">
     <span>Rôle</span>
-    <select [ngModel]="inviteRole()" (ngModelChange)="inviteRole.set($event)">
-      <option value="COACH">Coach</option>
-      <option value="ADMIN">Admin</option>
-    </select>
+    <div class="segment">
+      <button type="button" class="segment__btn" [class.segment__btn--active]="inviteRole() === 'COACH'" (click)="inviteRole.set('COACH')">Coach</button>
+      <button type="button" class="segment__btn" [class.segment__btn--active]="inviteRole() === 'ADMIN'" (click)="inviteRole.set('ADMIN')">Admin</button>
+    </div>
   </label>
   <button type="button" class="button-primary" [disabled]="creatingInvite()" (click)="createInvite()">
     Générer le code d'invitation

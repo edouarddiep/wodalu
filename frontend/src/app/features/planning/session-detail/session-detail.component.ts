@@ -77,11 +77,6 @@ export class SessionDetailComponent {
     });
   }
 
-  protected isSlotDayPast(): boolean {
-    const slot = this.slot();
-    return !!slot && slot.date < TODAY_ISO;
-  }
-
   protected isSlotDayFuture(): boolean {
     const slot = this.slot();
     return !!slot && slot.date > TODAY_ISO;

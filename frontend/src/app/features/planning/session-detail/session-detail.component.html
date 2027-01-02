@@ -84,7 +84,7 @@
       <p class="day-coach-note">{{ programDay()?.coachNote }}</p>
     }
     @for (block of programDay()?.blocks; track block.id) {
-      <app-block [block]="block" [isPast]="isSlotDayPast()" [isFuture]="isSlotDayFuture()" />
+      <app-block [block]="block" [day]="slot.date" [isFuture]="isSlotDayFuture()" />
     }
   }
 

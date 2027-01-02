@@ -38,14 +38,7 @@
   <h3>Nouvel abonnement</h3>
   <div class="form-field">
     <label>Formule</label>
-    <select [ngModel]="selectedPlanCode()" (ngModelChange)="selectedPlanCode.set($event)">
-      <option [ngValue]="null">—</option>
-      @for (plan of plans(); track plan.code) {
-        <option [ngValue]="plan.code" [disabled]="plan.onRequest">
-          {{ plan.name }}@if (plan.onRequest) { (tarif sur demande) }
-        </option>
-      }
-    </select>
+    <app-autocomplete [options]="planOptions()" placeholder="Choisir une formule…" [ngModel]="selectedPlanCode()" (ngModelChange)="selectedPlanCode.set($event)" />
   </div>
 
   @if (selectedPlan(); as plan) {
@@ -55,10 +48,14 @@
     } @else if (plan.monthlyPriceCentimes && plan.upfrontPriceCentimes) {
       <div class="form-field">
         <label>Mode de paiement</label>
-        <select [ngModel]="paymentOption()" (ngModelChange)="paymentOption.set($event)">
-          <option value="MONTHLY">Mensuel · {{ formatChf(plan.monthlyPriceCentimes) }} / mois</option>
-          <option value="UPFRONT">En une fois · {{ formatChf(plan.upfrontPriceCentimes) }}</option>
-        </select>
+        <div class="segment">
+          <button type="button" class="segment__btn" [class.segment__btn--active]="paymentOption() === 'MONTHLY'" (click)="paymentOption.set('MONTHLY')">
+            Mensuel · {{ formatChf(plan.monthlyPriceCentimes) }} / mois
+          </button>
+          <button type="button" class="segment__btn" [class.segment__btn--active]="paymentOption() === 'UPFRONT'" (click)="paymentOption.set('UPFRONT')">
+            En une fois · {{ formatChf(plan.upfrontPriceCentimes) }}
+          </button>
+        </div>
       </div>
     } @else if (plan.monthlyPriceCentimes) {
       <p class="new-subscription__price">{{ formatChf(plan.monthlyPriceCentimes) }}</p>

@@ -5,7 +5,8 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { formatDisplayDate } from '../../../core/common/date-format.util';
 import { toErrorMessage } from '../../../core/common/http-error.util';
 import { initialsOf } from '../../../core/common/initials.util';
-import { CLASS_TYPES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
+import { CLASS_TYPE_LABELS, CLASS_TYPE_OPTIONS } from '../../../core/planning/class-type.util';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 import { Slot } from '../../../core/planning/planning.model';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ConfirmDialogService } from '../../../core/ui/confirm-dialog/confirm-dialog.service';
@@ -18,7 +19,7 @@ type AddMode = 'member' | 'guest';
 @Component({
   selector: 'app-class-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, AutocompleteComponent],
   templateUrl: './class-detail.component.html',
   styleUrl: './class-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,8 +37,8 @@ export class ClassDetailComponent {
   private readonly slotId = Number(this.route.snapshot.paramMap.get('id'));
 
   protected readonly isAdmin = computed(() => this.authService.currentUser()?.role === 'ADMIN');
-  protected readonly classTypes = CLASS_TYPES;
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
+  protected readonly classTypeOptions = CLASS_TYPE_OPTIONS;
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly initialsOf = initialsOf;
 

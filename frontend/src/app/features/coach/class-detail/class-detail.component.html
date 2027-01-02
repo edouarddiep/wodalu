@@ -134,11 +134,7 @@
           <label class="field"><span>Titre</span><input type="text" formControlName="title" /></label>
           <label class="field">
             <span>Type</span>
-            <select formControlName="type">
-              @for (type of classTypes; track type) {
-                <option [value]="type">{{ classTypeLabels[type] }}</option>
-              }
-            </select>
+            <app-autocomplete [options]="classTypeOptions" placeholder="Type…" formControlName="type" />
           </label>
           <div class="field-row">
             <label class="field"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" /></label>

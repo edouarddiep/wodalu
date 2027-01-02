@@ -18,6 +18,8 @@ export const CLASS_TYPE_LABELS: Record<ClassType, string> = {
   PERSONAL_TRAINING: 'Personal Training',
 };
 
+export const CLASS_TYPE_OPTIONS = CLASS_TYPES.map((type) => ({ id: type, label: CLASS_TYPE_LABELS[type] }));
+
 export type ClassTypeCategory = 'default' | 'open' | 'strength';
 
 export const CLASS_TYPE_CATEGORIES: Record<ClassType, ClassTypeCategory> = {

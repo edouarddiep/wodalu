@@ -19,7 +19,7 @@ L'identité (nom, identifiant, sous-titre) est centralisée dans une seule confi
 plateforme : `backend/src/main/resources/application.yml` (`wodalu.app.*`),
 `frontend/src/environments/*` et `frontend/capacitor.config.ts`.
 
-## État actuel du projet (mis à jour 2027-01-01)
+## État actuel du projet (mis à jour 2027-01-02)
 
 Lots du plan initial réalisés : 1 (socle) à 6 (social et TV), puis 6 bis (identité KŌA ·
 Wodalu). Le brief KŌA v2 (2026-12-31) a élargi le périmètre hors plan initial : profil
@@ -262,6 +262,43 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     les écrans staff/coach (`day-editor`, `planning-admin`, `class-detail`, `team`,
     `reports`, `member-billing`) gardent des `<select>` natifs — non traités faute de
     demande explicite sur ce périmètre, à confirmer si le owner le souhaite aussi.
+- **Corrections UX du 2027-01-02, huitième lot (déployées)** — uniformisation des dropdown
+  staff/coach (suite du lot précédent) + correctif de bug sur l'édition de score et sur le
+  classement :
+  - **Bug d'édition de score corrigé** : `score-entry` ne rechargeait jamais le score déjà
+    enregistré pour le bloc (`GET /api/blocks/{id}/scores/me` existait côté backend mais
+    n'était jamais appelé) — en pratique, rouvrir le formulaire après une première saisie
+    affichait des champs vides, et ré-enregistrer **écrasait silencieusement** les valeurs
+    déjà saisies par des valeurs par défaut/nulles au lieu de les modifier. `ScoreDto`
+    gagne un champ `sets` (nouveau `ScoreSetDto` : `blockItemId`/`setNumber`/`reps`/
+    `loadKg`), absent jusqu'ici alors que c'est la seule donnée qui permet de reconstruire
+    l'état exact d'un score LOAD déjà soumis. `score-entry.component.ts` appelle désormais
+    `myScoreForBlock` au chargement et préremplit tous les types de score
+    (FOR_TIME/AMRAP/LOAD/REPS/CALORIES/COMPLETION/INTERVAL_*) à partir du score existant ;
+    le bouton affiche « Modifier mon score » au lieu de « Enregistrer mon score » dès
+    qu'un score existe.
+  - **Bug de date corrigé** : `performedOn` était systématiquement envoyé avec la date du
+    jour réelle (`toIsoDate(new Date())`) au moment de la sauvegarde, sans lien avec le
+    jour du programme réellement affiché — scorer un jour passé (permis depuis un lot
+    précédent) tagait donc le score avec la mauvaise date. Nouvel input requis `day` sur
+    `BlockComponent`/`ScoreEntryComponent`, alimenté par la date sélectionnée du calendrier
+    (`planning.component`) ou la date du créneau (`session-detail.component`), utilisé
+    comme `performedOn` à la sauvegarde.
+  - **Classement à jour dès aujourd'hui** : le bouton classement et la saisie de score
+    avaient deux règles de disponibilité différentes (`isPast` strictement avant
+    aujourd'hui pour le classement, `isFuture` pour la saisie) — un score du jour même
+    n'apparaissait donc jamais dans son propre classement. Les deux sont unifiées sur
+    `isFuture` (disponible aujourd'hui et dans le passé, jamais à l'avance) ; `isPast`
+    supprimé de `BlockComponent`.
+  - **Podium** : les 3 premiers rangs du classement (`leaderboard.component`) affichent
+    désormais une icône de médaille à la place du numéro de rang, avec un fond teinté
+    or/argent/bronze par rangée ; basé sur `entry.rank` (gère correctement les ex aequo).
+  - Dropdown staff/coach restants uniformisés selon la règle établie au lot précédent
+    (2 options → `.segment`, 3+ → `app-autocomplete`) : `reports` (filtre type de classe,
+    la valeur « Toutes » devient l'état vide/effacé de l'autocomplete plutôt qu'une option
+    dédiée), `member-billing` (formule d'abonnement → autocomplete, en filtrant les offres
+    « tarif sur demande » qui n'étaient de toute façon pas sélectionnables ; mode de
+    paiement mensuel/en une fois → segment).
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur

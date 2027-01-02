@@ -81,11 +81,7 @@
       <div class="template-card__row">
         <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
         <label class="mini-field"><span>Type</span>
-          <select formControlName="type">
-            @for (type of classTypes; track type) {
-              <option [value]="type">{{ classTypeLabels[type] }}</option>
-            }
-          </select>
+          <app-autocomplete [options]="classTypeOptions" placeholder="Type…" formControlName="type" />
         </label>
         <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
       </div>
@@ -106,11 +102,7 @@
         <form [formGroup]="$any(group)" class="template-card">
           <div class="template-card__row">
             <label class="mini-field"><span>Jour</span>
-              <select formControlName="dayOfWeek">
-                @for (day of days; track day.value) {
-                  <option [value]="day.value">{{ day.label }}</option>
-                }
-              </select>
+              <app-autocomplete [options]="dayOptions" placeholder="Jour…" formControlName="dayOfWeek" />
             </label>
             <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
             <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
@@ -119,11 +111,7 @@
           <div class="template-card__row">
             <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
             <label class="mini-field"><span>Type</span>
-              <select formControlName="type">
-                @for (type of classTypes; track type) {
-                  <option [value]="type">{{ classTypeLabels[type] }}</option>
-                }
-              </select>
+              <app-autocomplete [options]="classTypeOptions" placeholder="Type…" formControlName="type" />
             </label>
             <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
             <label class="template-row__active">
@@ -141,11 +129,7 @@
       <form [formGroup]="newTemplate" class="template-card template-card--new">
         <div class="template-card__row">
           <label class="mini-field"><span>Jour</span>
-            <select formControlName="dayOfWeek">
-              @for (day of days; track day.value) {
-                <option [value]="day.value">{{ day.label }}</option>
-              }
-            </select>
+            <app-autocomplete [options]="dayOptions" placeholder="Jour…" formControlName="dayOfWeek" />
           </label>
           <label class="mini-field"><span>Début</span><input type="time" formControlName="startTime" /></label>
           <label class="mini-field mini-field--narrow"><span>Durée (min)</span><input type="number" formControlName="durationMinutes" min="1" /></label>
@@ -154,11 +138,7 @@
         <div class="template-card__row">
           <label class="mini-field mini-field--grow"><span>Titre</span><input type="text" formControlName="title" /></label>
           <label class="mini-field"><span>Type</span>
-            <select formControlName="type">
-              @for (type of classTypes; track type) {
-                <option [value]="type">{{ classTypeLabels[type] }}</option>
-              }
-            </select>
+            <app-autocomplete [options]="classTypeOptions" placeholder="Type…" formControlName="type" />
           </label>
           <label class="mini-field mini-field--grow"><span>Coach (optionnel)</span><input type="text" formControlName="coachName" /></label>
         </div>

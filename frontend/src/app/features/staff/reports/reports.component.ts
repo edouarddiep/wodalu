@@ -3,15 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { addDays, formatDisplayDate, mondayOf, toIsoDate } from '../../../core/common/date-format.util';
-import { CLASS_TYPES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
+import { CLASS_TYPE_LABELS, CLASS_TYPE_OPTIONS } from '../../../core/planning/class-type.util';
 import { ClassType } from '../../../core/planning/planning.model';
 import { ClassReport, WeeklyReport } from '../../../core/reports/report.model';
 import { ReportService } from '../../../core/reports/report.service';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [FormsModule, RouterLink, DecimalPipe],
+  imports: [FormsModule, RouterLink, DecimalPipe, AutocompleteComponent],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,8 +20,8 @@ import { ReportService } from '../../../core/reports/report.service';
 export class ReportsComponent {
   private readonly reportService = inject(ReportService);
 
-  protected readonly classTypes = CLASS_TYPES;
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
+  protected readonly classTypeOptions = CLASS_TYPE_OPTIONS;
   protected readonly formatDisplayDate = formatDisplayDate;
 
   protected readonly weekStart = signal(mondayOf(toIsoDate(new Date())));
@@ -66,8 +67,8 @@ export class ReportsComponent {
     this.load();
   }
 
-  protected onTypeChange(value: string): void {
-    this.typeFilter.set(value === '' ? null : (value as ClassType));
+  protected onTypeChange(value: ClassType | null): void {
+    this.typeFilter.set(value);
     this.load();
   }
 }

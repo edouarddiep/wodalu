@@ -8,7 +8,8 @@ import { DayStripComponent, DayStripDay } from '../../../core/layout/day-strip/d
 import { ToastService } from '../../../core/ui/toast/toast.service';
 import { PlanningService } from '../../../core/planning/planning.service';
 import { ClassTemplate, Slot } from '../../../core/planning/planning.model';
-import { CLASS_TYPES, CLASS_TYPE_CATEGORIES, CLASS_TYPE_LABELS } from '../../../core/planning/class-type.util';
+import { CLASS_TYPE_CATEGORIES, CLASS_TYPE_LABELS, CLASS_TYPE_OPTIONS } from '../../../core/planning/class-type.util';
+import { AutocompleteComponent } from '../../../core/ui/autocomplete/autocomplete.component';
 
 const TODAY_ISO = toIsoDate(new Date());
 
@@ -25,7 +26,7 @@ const DAYS = [
 @Component({
   selector: 'app-planning-admin',
   standalone: true,
-  imports: [ReactiveFormsModule, DayStripComponent],
+  imports: [ReactiveFormsModule, DayStripComponent, AutocompleteComponent],
   templateUrl: './planning-admin.component.html',
   styleUrl: './planning-admin.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,9 +39,9 @@ export class PlanningAdminComponent {
   private readonly router = inject(Router);
 
   protected readonly isAdmin = computed(() => this.authService.currentUser()?.role === 'ADMIN');
-  protected readonly days = DAYS;
-  protected readonly classTypes = CLASS_TYPES;
+  protected readonly dayOptions = DAYS.map((d) => ({ id: d.value, label: d.label }));
   protected readonly classTypeLabels = CLASS_TYPE_LABELS;
+  protected readonly classTypeOptions = CLASS_TYPE_OPTIONS;
   protected readonly classTypeCategories = CLASS_TYPE_CATEGORIES;
   protected readonly formatDisplayDate = formatDisplayDate;
   protected readonly slots = signal<Slot[]>([]);

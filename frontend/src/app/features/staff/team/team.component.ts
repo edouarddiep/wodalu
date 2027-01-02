@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Role } from '../../../core/auth/auth.model';
 import { InviteService } from '../../../core/auth/invite.service';
@@ -13,7 +12,7 @@ import { MemberService } from '../../../core/user/member.service';
 @Component({
   selector: 'app-team',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './team.component.html',
   styleUrl: './team.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

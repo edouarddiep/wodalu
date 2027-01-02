@@ -119,10 +119,6 @@ export class PlanningComponent {
     return `Programme du ${formatDisplayDate(this.selectedDate())}`;
   }
 
-  protected isSelectedDayPast(): boolean {
-    return this.selectedDate() < this.todayIso;
-  }
-
   protected isSelectedDayFuture(): boolean {
     return this.selectedDate() > this.todayIso;
   }

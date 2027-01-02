@@ -11,8 +11,21 @@
   </div>
   <ol class="leaderboard__list">
     @for (entry of entries(); track entry.score.id) {
-      <li class="leaderboard__row">
-        <span class="leaderboard__rank">{{ entry.rank }}</span>
+      <li
+        class="leaderboard__row"
+        [class.leaderboard__row--gold]="entry.rank === 1"
+        [class.leaderboard__row--silver]="entry.rank === 2"
+        [class.leaderboard__row--bronze]="entry.rank === 3"
+      >
+        <span class="leaderboard__rank">
+          @if (entry.rank <= 3) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="9" r="6" /><path d="m8.5 14.5-1.5 7 5-3 5 3-1.5-7" />
+            </svg>
+          } @else {
+            {{ entry.rank }}
+          }
+        </span>
         <span class="leaderboard__name">{{ entry.score.userDisplayName }}</span>
         <span class="leaderboard__level">{{ entry.score.level }}</span>
         <span class="leaderboard__value">{{ formatValue(entry) }}</span>
