@@ -225,6 +225,43 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     vers `/scores`, donc n'offre plus cette étape (cf. lot précédent). La photo est composée
     en fond d'écran avec le score en filigrane par-dessus (`composeScoreWatermark` :
     dégradé sombre en bas de l'image, titre + valeur + niveau écrits en blanc par-dessus).
+- **Corrections UX du 2027-01-02, septième lot (déployées)** — refonte majeure de l'ajout
+  de score et nettoyage de la navigation :
+  - **`quick-add` supprimé en tant que page/route séparée.** Les 4 formulaires (PR
+    mouvement, PR complexe, benchmark, WOD personnalisé) sont désormais des accordions
+    **inline dans `score-history`** (`/scores`), un par catégorie déjà affichée, ouverts
+    par un bouton « + Ajouter » (devient « Fermer ») directement dans l'en-tête de
+    section — plus de sous-page, plus de lien « Changer le type ». `openSection` (signal)
+    remplace l'ancien `mode` ; à la sauvegarde, la section se referme, le profil est
+    rafraîchi sur place (pas de redirection, on est déjà sur Scores) et le toast s'affiche.
+  - **Agrégat profil étendu** pour que les PRs de complexe et les scores de WOD
+    personnalisé soient enfin visibles (ils ne l'étaient nulle part avant) :
+    `PublicProfileDto` gagne `complexRecords` (`LiftRecordRepository.findAllByUser_IdAndComplexIsNotNull`,
+    même logique de regroupement best-par-reps que les records de mouvement) et
+    `customScores` (`ScoreRepository.findAllByUser_IdAndCustomTitleIsNotNullOrderByPerformedOnDesc`,
+    dédupliqué par `customTitle` en gardant la plus récente entrée, même logique que les
+    benchmarks). Nouveau DTO `ComplexRecordGroupDto` ; `customScores` réutilise `ScoreDto`
+    tel quel (porte déjà `customTitle`/`customFormat`).
+  - Profil : section « Mes records » retirée (tout se passe dans Scores désormais).
+    Abonnement simplifié : plus de gestion d'achat/renouvellement par le membre — liste
+    des offres en lecture seule (`billingService.plans()`) + bouton « Contacter KŌA pour
+    un abonnement » vers `/messages`. Écran `/billing/subscribe` et `billingService.subscribeMe`
+    supprimés (le flux de vente/renouvellement côté staff, `member-billing`, est
+    inchangé). Bouton « Revenir à la gestion du club » retiré du bas du profil.
+  - **Lien de bascule de vue** dans la barre du haut (`brand-bar`, à côté de l'avatar,
+    jamais ailleurs) : le shell membre affiche désormais « Vue coach » ou « Vue admin »
+    (selon le rôle) vers `/staff`, uniquement si `ADMIN`/`COACH` ; le shell staff
+    renomme son lien existant « Mode adhérent » → « Vue adhérent » pour la cohérence du
+    vocabulaire.
+  - Timer retiré du bloc WOD (`BlockComponent` et tout le module `core/timer`
+    supprimés) — jugé inutile.
+  - Niveau Rx/Scaled dans le formulaire benchmark : passé d'un `<select>` à des boutons
+    segmentés (même motif que `score-entry`) pour supprimer une divergence visuelle.
+    `customFormat` (FOR_TIME/AMRAP/EMOM/TABATA) passé à `app-autocomplete` pour la même
+    raison. **Portée assumée** : seuls les `<select>` côté membre ont été uniformisés ;
+    les écrans staff/coach (`day-editor`, `planning-admin`, `class-detail`, `team`,
+    `reports`, `member-billing`) gardent des `<select>` natifs — non traités faute de
+    demande explicite sur ce périmètre, à confirmer si le owner le souhaite aussi.
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
@@ -379,7 +416,6 @@ Aucun secret dans le dépôt. Aucun token ni donnée personnelle dans les logs.
   optimistes avec retour arrière en cas d'échec.
 - Respect de « réduire les animations », safe areas, cibles tactiles 44 px minimum,
   contraste AA, thèmes sombre et clair.
-- Timer calculé sur l'horloge (`Date.now()`), jamais sur un compteur de ticks.
 
 ### Navigation
 Révisée le 2027-01-01 suite aux retours utilisateur (divergence assumée par rapport au
@@ -393,12 +429,16 @@ du jour sélectionné sous le titre « Programme du dd.MM.yyyy » (ex-contenu de
 `/planning/browse` (réservation d'un nouveau créneau) reprend le même calendrier et affiche
 les créneaux du jour sélectionné (et non plus groupés par semaine) sous la même carte que
 celles d'Accueil. **Scores** (`/scores`) n'est plus un calendrier mais un bookmark
-exclusif de l'historique des PRs/benchmarks saisis par l'utilisateur pour lui-même (même
-agrégat que l'ancien bloc « Records » du profil, déplacé ici) ; **Profil** (`/profile`,
-identité, coordonnées privées, abonnement/factures/contact owner) ne garde de ses anciens
-blocs « Records » qu'une entrée compacte avec un bouton « + » vers `/quick-add` (ajout de
-PR/complexe/benchmark/WOD personnalisé) — c'est le **seul** point d'entrée de cet ajout,
-le FAB global « + » du shell a été supprimé. Le détail d'une classe réservée
+exclusif de l'historique des PRs/benchmarks/complexes/WOD personnalisés de l'utilisateur
+pour lui-même, organisé en 4 catégories (Records personnels, Complexes, Benchmarks, WOD
+personnalisés), chacune avec son propre bouton « + Ajouter » qui ouvre un **formulaire en
+accordion directement sur place** (plus de page `/quick-add` séparée, supprimée — voir
+journal de corrections ci-dessus) ; **Profil** (`/profile`, identité, coordonnées privées,
+abonnement en lecture seule/factures/contact owner) ne contient plus aucun ajout de record
+(tout se passe dans Scores) ni aucune gestion d'achat d'abonnement ni de retour vers la
+gestion du club (remplacé par le lien de bascule de vue dans la barre du haut, voir
+journal). Le FAB global « + » du shell a été supprimé (lot précédent). Le détail d'une
+classe réservée
 (`/planning/session/:id`) reste un écran accessible en profondeur depuis Accueil ; son
 titre affiche la date (dd.MM.yyyy) de la classe plutôt qu'un libellé générique, et le
 classement du bloc WOD n'est consultable que si le jour sélectionné dans le calendrier est

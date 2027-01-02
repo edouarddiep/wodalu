@@ -55,10 +55,6 @@ export class BillingService {
     return this.http.post<SubscriptionPurchaseResult>(`${this.baseUrl}/members/${userId}/subscriptions`, request);
   }
 
-  subscribeMe(request: SubscribeRequest): Observable<SubscriptionPurchaseResult> {
-    return this.http.post<SubscriptionPurchaseResult>(`${this.baseUrl}/me/subscriptions`, request);
-  }
-
   adminGrant(userId: number, request: AdminGrantRequest): Observable<Subscription> {
     return this.http.post<Subscription>(`${this.baseUrl}/members/${userId}/admin-grant`, request);
   }

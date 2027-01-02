@@ -34,10 +34,6 @@ export const routes: Routes = [
           import('./features/blocked-members/blocked-members.routes').then((m) => m.BLOCKED_MEMBERS_ROUTES),
       },
       {
-        path: 'quick-add',
-        loadChildren: () => import('./features/quick-add/quick-add.routes').then((m) => m.QUICK_ADD_ROUTES),
-      },
-      {
         path: 'members/:id',
         loadChildren: () =>
           import('./features/public-profile/public-profile.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
@@ -45,10 +41,6 @@ export const routes: Routes = [
       {
         path: 'billing/invoices',
         loadChildren: () => import('./features/billing/invoices/invoices.routes').then((m) => m.INVOICES_ROUTES),
-      },
-      {
-        path: 'billing/subscribe',
-        loadChildren: () => import('./features/billing/subscribe/subscribe.routes').then((m) => m.SUBSCRIBE_ROUTES),
       },
       {
         path: 'messages',

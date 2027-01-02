@@ -5,6 +5,7 @@
 @if (loading()) {
   <p class="score-history__status">Chargement…</p>
 } @else if (performance(); as profile) {
+  <!-- Records personnels -->
   <div class="score-history__heading">
     <h3>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -12,8 +13,26 @@
       </svg>
       Records personnels · RM
     </h3>
-    <a class="score-history__add" routerLink="/quick-add" [queryParams]="{ mode: 'movement', from: '/scores', fromLabel: 'Scores' }">+ Ajouter</a>
+    <button type="button" class="score-history__add" (click)="toggleSection('movement')">
+      {{ openSection() === 'movement' ? 'Fermer' : '+ Ajouter' }}
+    </button>
   </div>
+
+  @if (openSection() === 'movement') {
+    <div class="add-form">
+      <label class="field">
+        <span>Mouvement</span>
+        <app-autocomplete [options]="movementOptions()" placeholder="Rechercher un mouvement…" [ngModel]="movementId()" (ngModelChange)="movementId.set($event)" />
+      </label>
+      <div class="field-row">
+        <label class="field"><span>Répétitions</span><input type="number" min="1" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+        <label class="field"><span>Charge (kg)</span><input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" /></label>
+      </div>
+      <label class="field"><span>Date</span><input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" /></label>
+      <button type="button" class="button-primary" [disabled]="saving()" (click)="saveMovement()">Enregistrer</button>
+    </div>
+  }
+
   @if (profile.records.length === 0) {
     <p class="score-history__empty-hint">Aucun PR enregistré pour le moment.</p>
   } @else {
@@ -74,15 +93,156 @@
     </section>
   }
 
-  <div class="score-history__heading">
+  <!-- Complexes -->
+  <div class="score-history__heading score-history__heading--spaced">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+      </svg>
+      Complexes
+    </h3>
+    <button type="button" class="score-history__add" (click)="toggleSection('complex')">
+      {{ openSection() === 'complex' ? 'Fermer' : '+ Ajouter' }}
+    </button>
+  </div>
+
+  @if (openSection() === 'complex') {
+    <div class="add-form">
+      <span class="field__label">Mouvements du complexe, dans l'ordre</span>
+      <div class="add-form__chain">
+        @for (movementId of complexMovementIds(); track $index; let i = $index) {
+          @if (i > 0) {
+            <span class="add-form__plus" aria-hidden="true">+</span>
+          }
+          <div class="add-form__chain-step">
+            <app-autocomplete [options]="movementOptions()" placeholder="Mouvement…" [ngModel]="movementId" (ngModelChange)="updateComplexMovementSlot(i, $event)" />
+            @if (complexMovementIds().length > 2) {
+              <button type="button" class="add-form__chain-remove" (click)="removeComplexMovementSlot(i)" aria-label="Retirer ce mouvement">×</button>
+            }
+          </div>
+        }
+      </div>
+      <button type="button" class="score-history__add score-history__add--inline" (click)="addComplexMovementSlot()">+ Ajouter un mouvement</button>
+      <label class="field"><span>Charge (kg)</span><input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" /></label>
+      <label class="field"><span>Date</span><input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" /></label>
+      <button type="button" class="button-primary" [disabled]="saving()" (click)="saveComplex()">Enregistrer</button>
+    </div>
+  }
+
+  @if (profile.complexRecords.length === 0) {
+    <p class="score-history__empty-hint">Aucun complexe enregistré pour le moment.</p>
+  } @else {
+    <section class="record-card">
+      @for (group of profile.complexRecords; track group.complexId) {
+        <div class="record-row">
+          <p class="record-row__name">
+            <span class="record-row__icon icon--default">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+              </svg>
+            </span>
+            {{ group.complexName }}
+          </p>
+          <div class="record-row__chips">
+            @for (rep of group.reps; track rep.reps) {
+              <span class="record-chip">
+                <small>{{ rep.reps }} RM</small>
+                <strong>{{ rep.loadKg }} <em>kg</em></strong>
+                <time>{{ shortDate(rep.performedOn) }}</time>
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Benchmarks -->
+  <div class="score-history__heading score-history__heading--spaced">
     <h3>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="8" r="6" /><path d="m8.5 13.5-1.5 7 5-3 5 3-1.5-7" />
       </svg>
       Benchmarks
     </h3>
-    <a class="score-history__add" routerLink="/quick-add" [queryParams]="{ mode: 'benchmark', from: '/scores', fromLabel: 'Scores' }">+ Ajouter</a>
+    <button type="button" class="score-history__add" (click)="toggleSection('benchmark')">
+      {{ openSection() === 'benchmark' ? 'Fermer' : '+ Ajouter' }}
+    </button>
   </div>
+
+  @if (openSection() === 'benchmark') {
+    <div class="add-form">
+      <label class="field">
+        <span>Benchmark</span>
+        <app-autocomplete [options]="benchmarkOptions()" placeholder="Rechercher un benchmark…" [ngModel]="benchmarkId()" (ngModelChange)="benchmarkId.set($event)" />
+      </label>
+
+      @if (selectedBenchmark(); as benchmark) {
+        @switch (benchmark.scoreType) {
+          @case ('FOR_TIME') {
+            <div class="add-form__segment">
+              <button type="button" [class.add-form__segment-btn--active]="timingMode() === 'TIMED'" class="add-form__segment-btn" (click)="timingMode.set('TIMED')">Chronométré</button>
+              <button type="button" [class.add-form__segment-btn--active]="timingMode() === 'NOT_TIMED'" class="add-form__segment-btn" (click)="timingMode.set('NOT_TIMED')">Non chronométré</button>
+              <button type="button" [class.add-form__segment-btn--active]="timingMode() === 'CAPPED'" class="add-form__segment-btn" (click)="timingMode.set('CAPPED')">Temps limite atteint</button>
+            </div>
+            @if (timingMode() === 'TIMED') {
+              <div class="add-form__time">
+                <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+                <span>:</span>
+                <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+                <span>:</span>
+                <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+              </div>
+            } @else if (timingMode() === 'CAPPED') {
+              <label class="field"><span>Répétitions effectuées (temps limite atteint)</span><input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+            }
+          }
+          @case ('AMRAP') {
+            <div class="field-row">
+              <label class="field"><span>Tours</span><input type="number" min="0" [ngModel]="rounds()" (ngModelChange)="rounds.set($event)" /></label>
+              <label class="field"><span>Répétitions en plus</span><input type="number" min="0" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+            </div>
+          }
+          @case ('LOAD') {
+            <label class="field"><span>Charge (kg)</span><input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" /></label>
+          }
+          @default {
+            <label class="field"><span>Répétitions / calories</span><input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+          }
+        }
+      }
+
+      <div class="add-form__segment">
+        <button type="button" class="add-form__segment-btn" [class.add-form__segment-btn--active]="level() === 'RX'" (click)="level.set('RX')">Rx</button>
+        <button type="button" class="add-form__segment-btn" [class.add-form__segment-btn--active]="level() === 'SCALED'" (click)="level.set('SCALED')">Scaled</button>
+      </div>
+
+      @if (level() === 'SCALED') {
+        <div class="add-form__substitutions">
+          <p class="add-form__substitutions-title">Mouvements modifiés</p>
+          @for (substitution of substitutions(); track $index) {
+            <div class="add-form__substitution-row">
+              <app-autocomplete [options]="movementOptions()" placeholder="Mouvement substitué…" [ngModel]="substitution.movementId" (ngModelChange)="updateSubstitution($index, { movementId: $event ?? 0 })" />
+              @if (movementCategory(substitution.movementId) === 'MONOSTRUCTURAL') {
+                <input type="number" placeholder="distance (m)" [ngModel]="substitution.distanceMeters" (ngModelChange)="updateSubstitution($index, { distanceMeters: $event === '' ? null : $event })" />
+              } @else {
+                <input type="number" placeholder="répétitions" [ngModel]="substitution.reps" (ngModelChange)="updateSubstitution($index, { reps: $event === '' ? null : $event })" />
+              }
+              <input type="number" placeholder="kg" [ngModel]="substitution.loadKg" (ngModelChange)="updateSubstitution($index, { loadKg: $event === '' ? null : $event })" />
+              <input type="text" placeholder="Note (ex. bandes assistées)" [ngModel]="substitution.note" (ngModelChange)="updateSubstitution($index, { note: $event || null })" />
+              <button type="button" class="add-form__substitution-remove" (click)="removeSubstitution($index)">✕</button>
+            </div>
+          }
+          <button type="button" class="add-form__substitution-add" (click)="addSubstitution()">+ Ajouter un mouvement substitué</button>
+        </div>
+      }
+
+      <label class="field"><span>Note (optionnel)</span><input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" /></label>
+      <label class="field"><span>Date</span><input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" /></label>
+      <button type="button" class="button-primary" [disabled]="saving()" (click)="saveBenchmark()">Enregistrer</button>
+    </div>
+  }
+
   @if (profile.benchmarks.length === 0) {
     <p class="score-history__empty-hint">Aucun benchmark enregistré pour le moment.</p>
   } @else {
@@ -122,6 +282,104 @@
           @if (benchmark.score.photoUrl) {
             <a [href]="benchmark.score.photoUrl" target="_blank" rel="noopener">
               <img class="benchmark-card__photo" [src]="benchmark.score.photoUrl" alt="Photo du score" />
+            </a>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- WOD personnalisés -->
+  <div class="score-history__heading score-history__heading--spaced">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4v5h5M20 20v-5h-5" /><path d="M4.5 15a8 8 0 0 0 14.1 3M19.5 9a8 8 0 0 0-14.1-3" />
+      </svg>
+      WOD personnalisés
+    </h3>
+    <button type="button" class="score-history__add" (click)="toggleSection('custom')">
+      {{ openSection() === 'custom' ? 'Fermer' : '+ Ajouter' }}
+    </button>
+  </div>
+
+  @if (openSection() === 'custom') {
+    <div class="add-form">
+      <label class="field"><span>Nom du WOD</span><input type="text" [ngModel]="customTitle()" (ngModelChange)="customTitle.set($event)" placeholder="Mon WOD du jour" /></label>
+      <label class="field">
+        <span>Type</span>
+        <app-autocomplete [options]="customFormatOptions" placeholder="Format…" [ngModel]="customFormat()" (ngModelChange)="customFormat.set($event)" />
+      </label>
+
+      @switch (customFormat()) {
+        @case ('FOR_TIME') {
+          <div class="add-form__segment">
+            <button type="button" class="add-form__segment-btn" [class.add-form__segment-btn--active]="timingMode() === 'TIMED'" (click)="timingMode.set('TIMED')">Chronométré</button>
+            <button type="button" class="add-form__segment-btn" [class.add-form__segment-btn--active]="timingMode() === 'NOT_TIMED'" (click)="timingMode.set('NOT_TIMED')">Non chronométré</button>
+            <button type="button" class="add-form__segment-btn" [class.add-form__segment-btn--active]="timingMode() === 'CAPPED'" (click)="timingMode.set('CAPPED')">Temps limite atteint</button>
+          </div>
+          @if (timingMode() === 'TIMED') {
+            <div class="add-form__time">
+              <input type="number" min="0" placeholder="h" [ngModel]="hours()" (ngModelChange)="hours.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="min" [ngModel]="minutes()" (ngModelChange)="minutes.set($event)" />
+              <span>:</span>
+              <input type="number" min="0" max="59" placeholder="s" [ngModel]="seconds()" (ngModelChange)="seconds.set($event)" />
+            </div>
+          } @else if (timingMode() === 'CAPPED') {
+            <label class="field"><span>Répétitions effectuées (temps limite atteint)</span><input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+          }
+        }
+        @case ('AMRAP') {
+          <div class="field-row">
+            <label class="field"><span>Tours</span><input type="number" min="0" [ngModel]="rounds()" (ngModelChange)="rounds.set($event)" /></label>
+            <label class="field"><span>Répétitions en plus</span><input type="number" min="0" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+          </div>
+        }
+        @default {
+          <label class="field"><span>Répétitions</span><input type="number" [ngModel]="reps()" (ngModelChange)="reps.set($event)" /></label>
+        }
+      }
+
+      <label class="field"><span>Note (optionnel)</span><input type="text" [ngModel]="note()" (ngModelChange)="note.set($event)" /></label>
+      <label class="field"><span>Date</span><input type="date" [ngModel]="performedOn()" (ngModelChange)="performedOn.set($event)" /></label>
+      <button type="button" class="button-primary" [disabled]="saving()" (click)="saveCustom()">Enregistrer</button>
+    </div>
+  }
+
+  @if (profile.customScores.length === 0) {
+    <p class="score-history__empty-hint">Aucun WOD personnalisé enregistré pour le moment.</p>
+  } @else {
+    <div class="benchmark-grid">
+      @for (score of profile.customScores; track score.id; let i = $index) {
+        <div class="benchmark-card" [class]="cardColor(i)">
+          <div class="benchmark-card__top">
+            <span class="benchmark-card__name">{{ score.customTitle }}</span>
+            <span class="benchmark-card__icon">
+              @switch (customFormatIconKey(score.customFormat)) {
+                @case ('flame') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2c2 4-2 5-2 9a4 4 0 0 0 8 0c0-2-1-3-1-3 1 3-1 4-1 4 1-5-4-6-4-10z" />
+                  </svg>
+                }
+                @case ('repeat') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4v5h5M20 20v-5h-5" /><path d="M4.5 15a8 8 0 0 0 14.1 3M19.5 9a8 8 0 0 0-14.1-3" />
+                  </svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
+                    <path d="M6 12h12" />
+                  </svg>
+                }
+              }
+            </span>
+          </div>
+          <span class="benchmark-card__value">{{ formatScoreValue(score, customScoreType(score.customFormat)) }}</span>
+          <span class="benchmark-card__level">{{ score.level }}</span>
+          @if (score.photoUrl) {
+            <a [href]="score.photoUrl" target="_blank" rel="noopener">
+              <img class="benchmark-card__photo" [src]="score.photoUrl" alt="Photo du score" />
             </a>
           }
         </div>

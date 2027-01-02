@@ -38,20 +38,6 @@
   </ul>
 
   <div class="block__icon-row">
-    @if (block().format !== 'FREE') {
-      <button
-        type="button"
-        class="block__icon-btn"
-        [class.block__icon-btn--active]="showTimer()"
-        (click)="toggleTimer()"
-        [attr.aria-label]="showTimer() ? 'Masquer le timer' : 'Afficher le timer'"
-        [attr.aria-pressed]="showTimer()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" />
-        </svg>
-      </button>
-    }
     @if (block().scoreType !== 'NONE') {
       <button
         type="button"
@@ -70,9 +56,6 @@
     }
   </div>
 
-  @if (showTimer()) {
-    <app-timer [config]="timerConfig" />
-  }
   @if (showLeaderboard() && block().id) {
     <app-leaderboard [blockId]="block().id!" [scoreType]="block().scoreType" />
   }

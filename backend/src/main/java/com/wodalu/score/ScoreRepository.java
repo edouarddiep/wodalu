@@ -38,6 +38,8 @@ public interface ScoreRepository extends JpaRepository<Score, Long> {
 
     List<Score> findAllByUser_IdAndBenchmarkIsNotNullOrderByPerformedOnDesc(Long userId);
 
+    List<Score> findAllByUser_IdAndCustomTitleIsNotNullOrderByPerformedOnDesc(Long userId);
+
     Optional<Score> findByBenchmark_IdAndUserAndPerformedOn(Long benchmarkId, AppUser user, LocalDate performedOn);
 
     Optional<Score> findByCustomTitleAndUserAndPerformedOn(String customTitle, AppUser user, LocalDate performedOn);

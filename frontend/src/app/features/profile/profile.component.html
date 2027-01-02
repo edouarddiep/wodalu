@@ -74,39 +74,34 @@
       } @else {
         <p class="placeholder-card__hint">Aucun abonnement actif.</p>
       }
-      <a class="button-secondary subscription__cta" routerLink="/billing/subscribe">Acheter / renouveler un abonnement</a>
     }
+
+    @if (plans().length > 0) {
+      <ul class="plan-list">
+        @for (plan of plans(); track plan.code) {
+          <li class="plan-row">
+            <span class="plan-row__name">{{ plan.name }}</span>
+            <span class="plan-row__price">
+              @if (plan.onRequest) {
+                Sur demande
+              } @else if (plan.nature === 'SINGLE') {
+                {{ formatChf(plan.upfrontPriceCentimes!) }}
+              } @else {
+                {{ formatChf(plan.monthlyPriceCentimes!) }} / mois
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    <a class="button-secondary subscription__cta" routerLink="/messages">Contacter KŌA pour un abonnement</a>
   </section>
 
   <div class="action-row">
     <a class="button-secondary" routerLink="/billing/invoices">Mes factures</a>
     <a class="button-secondary" routerLink="/messages">Contacter KŌA</a>
   </div>
-
-  <a class="records-entry" routerLink="/quick-add" [queryParams]="{ from: '/profile' }">
-    <span class="records-entry__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="9" width="4" height="6" rx="1" /><rect x="18" y="9" width="4" height="6" rx="1" />
-        <path d="M6 12h12" />
-      </svg>
-    </span>
-    <span class="records-entry__text">
-      <span class="records-entry__title">Mes records</span>
-      <span class="records-entry__hint">PR, complexe, benchmark ou WOD personnalisé</span>
-    </span>
-    <span class="records-entry__add" aria-label="Ajouter un record">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
-    </span>
-  </a>
-  <p class="records-entry__link-to-scores">Retrouve l'historique complet dans l'onglet « Scores ».</p>
-
-  @if (user.role === 'ADMIN' || user.role === 'COACH') {
-    <section class="coach-links">
-      <a class="button-primary coach-link" routerLink="/staff">Revenir à la gestion du club</a>
-    </section>
-  }
 }
 
 <button type="button" class="button-secondary logout-button" (click)="logout()">Se déconnecter</button>

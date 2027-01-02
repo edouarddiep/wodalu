@@ -15,5 +15,7 @@ public interface LiftRecordRepository extends JpaRepository<LiftRecord, Long> {
 
     List<LiftRecord> findAllByUser_IdAndMovementIsNotNull(Long userId);
 
+    List<LiftRecord> findAllByUser_IdAndComplexIsNotNull(Long userId);
+
     void deleteAllByScoreSet_Score_Id(Long scoreId);
 }

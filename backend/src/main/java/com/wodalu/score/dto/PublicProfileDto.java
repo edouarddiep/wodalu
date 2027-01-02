@@ -7,5 +7,7 @@ public record PublicProfileDto(
         String displayName,
         String avatarUrl,
         List<MovementRecordGroupDto> records,
-        List<BenchmarkResultDto> benchmarks) {
+        List<ComplexRecordGroupDto> complexRecords,
+        List<BenchmarkResultDto> benchmarks,
+        List<ScoreDto> customScores) {
 }

@@ -4,7 +4,7 @@
       <img class="brand-bar__mark" src="/brand/koa-icon.png" alt="" />
       <span class="brand-bar__name">KŌA <span class="brand-bar__dot">·</span> Wodalu</span>
     </a>
-    <a class="brand-bar__personal" routerLink="/planning">Mode adhérent</a>
+    <a class="brand-bar__personal" routerLink="/planning">Vue adhérent</a>
     @if (currentUser(); as user) {
       <a class="brand-bar__avatar" routerLink="/profile" [attr.aria-label]="'Profil de ' + user.displayName">
         {{ initialsOf(user.displayName) }}

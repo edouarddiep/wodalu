@@ -1,6 +1,7 @@
 package com.wodalu.score;
 
 import com.wodalu.score.dto.BenchmarkResultDto;
+import com.wodalu.score.dto.ComplexRecordGroupDto;
 import com.wodalu.score.dto.MovementRecordGroupDto;
 import com.wodalu.score.dto.PublicProfileDto;
 import com.wodalu.score.dto.RepRecordDto;
@@ -46,6 +47,15 @@ public class PublicProfileService {
                 .sorted(Comparator.comparing(MovementRecordGroupDto::movementName))
                 .toList();
 
+        List<LiftRecord> complexRecordsRaw = liftRecordRepository.findAllByUser_IdAndComplexIsNotNull(userId);
+        Map<Long, List<LiftRecord>> byComplex = complexRecordsRaw.stream()
+                .collect(Collectors.groupingBy(r -> r.getComplex().getId(), LinkedHashMap::new, Collectors.toList()));
+
+        List<ComplexRecordGroupDto> complexGroups = byComplex.values().stream()
+                .map(this::toComplexGroup)
+                .sorted(Comparator.comparing(ComplexRecordGroupDto::complexName))
+                .toList();
+
         List<BenchmarkResultDto> benchmarks = scoreRepository
                 .findAllByUser_IdAndBenchmarkIsNotNullOrderByPerformedOnDesc(userId)
                 .stream()
@@ -55,7 +65,16 @@ public class PublicProfileService {
                         s.getBenchmark().getScoreType(), ScoreDto.from(s, false)))
                 .toList();
 
-        return new PublicProfileDto(user.getId(), user.getDisplayName(), user.getAvatarUrl(), recordGroups, benchmarks);
+        List<ScoreDto> customScores = scoreRepository
+                .findAllByUser_IdAndCustomTitleIsNotNullOrderByPerformedOnDesc(userId)
+                .stream()
+                .collect(Collectors.toMap(Score::getCustomTitle, s -> s, (a, b) -> a, LinkedHashMap::new))
+                .values().stream()
+                .map(s -> ScoreDto.from(s, false))
+                .toList();
+
+        return new PublicProfileDto(user.getId(), user.getDisplayName(), user.getAvatarUrl(), recordGroups,
+                complexGroups, benchmarks, customScores);
     }
 
     private MovementRecordGroupDto toMovementGroup(List<LiftRecord> records) {
@@ -72,5 +91,21 @@ public class PublicProfileService {
                 .toList();
         LiftRecord any = records.get(0);
         return new MovementRecordGroupDto(any.getMovement().getId(), any.getMovement().getName(), reps);
+    }
+
+    private ComplexRecordGroupDto toComplexGroup(List<LiftRecord> records) {
+        Map<Integer, LiftRecord> bestByReps = new LinkedHashMap<>();
+        for (LiftRecord record : records) {
+            LiftRecord current = bestByReps.get(record.getReps());
+            if (current == null || record.getLoadKg().compareTo(current.getLoadKg()) > 0) {
+                bestByReps.put(record.getReps(), record);
+            }
+        }
+        List<RepRecordDto> reps = bestByReps.values().stream()
+                .sorted(Comparator.comparingInt(LiftRecord::getReps))
+                .map(r -> new RepRecordDto(r.getReps(), r.getLoadKg(), r.getPerformedOn()))
+                .toList();
+        LiftRecord any = records.get(0);
+        return new ComplexRecordGroupDto(any.getComplex().getId(), any.getComplex().getName(), reps);
     }
 }

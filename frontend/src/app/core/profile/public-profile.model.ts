@@ -13,6 +13,12 @@ export interface MovementRecordGroup {
   reps: RepRecord[];
 }
 
+export interface ComplexRecordGroup {
+  complexId: number;
+  complexName: string;
+  reps: RepRecord[];
+}
+
 export interface BenchmarkResult {
   benchmarkId: number;
   benchmarkName: string;
@@ -25,5 +31,7 @@ export interface PublicProfile {
   displayName: string;
   avatarUrl: string | null;
   records: MovementRecordGroup[];
+  complexRecords: ComplexRecordGroup[];
   benchmarks: BenchmarkResult[];
+  customScores: ScoreDto[];
 }
