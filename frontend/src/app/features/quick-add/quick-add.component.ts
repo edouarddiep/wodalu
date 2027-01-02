@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Benchmark, Complex, Movement, MovementCategory } from '../../core/catalogue/catalogue.model';
+import { switchMap } from 'rxjs';
+import { Benchmark, Movement, MovementCategory } from '../../core/catalogue/catalogue.model';
 import { CatalogueService } from '../../core/catalogue/catalogue.service';
 import { movementCategoryOf } from '../../core/catalogue/catalogue.util';
 import { toIsoDate } from '../../core/common/date-format.util';
@@ -37,20 +38,18 @@ export class QuickAddComponent {
 
   protected readonly mode = signal<QuickAddMode>(null);
   protected readonly movements = signal<Movement[]>([]);
-  protected readonly complexes = signal<Complex[]>([]);
   protected readonly benchmarks = signal<Benchmark[]>([]);
   protected readonly customFormats = CUSTOM_FORMATS;
 
   protected readonly movementOptions = computed(() =>
     this.movements().map((m) => ({ id: m.id, label: m.name })),
   );
-  protected readonly complexOptions = computed(() => this.complexes().map((c) => ({ id: c.id, label: c.name })));
   protected readonly benchmarkOptions = computed(() =>
     this.benchmarks().map((b) => ({ id: b.id, label: b.name })),
   );
 
   protected readonly movementId = signal<number | null>(null);
-  protected readonly complexId = signal<number | null>(null);
+  protected readonly complexMovementIds = signal<(number | null)[]>([null, null]);
   protected readonly benchmarkId = signal<number | null>(null);
   protected readonly reps = signal(1);
   protected readonly loadKg = signal<number | null>(null);
@@ -78,13 +77,7 @@ export class QuickAddComponent {
 
   protected selectMode(mode: QuickAddMode): void {
     this.mode.set(mode);
-    if (mode === 'movement' && this.movements().length === 0) {
-      this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
-    }
-    if (mode === 'complex' && this.complexes().length === 0) {
-      this.catalogueService.listComplexes().subscribe((page) => this.complexes.set(page.content));
-    }
-    if ((mode === 'benchmark' || mode === 'custom') && this.movements().length === 0) {
+    if (mode !== 'custom' && this.movements().length === 0) {
       this.catalogueService.searchMovements('', 200).subscribe((page) => this.movements.set(page.content));
     }
     if (mode === 'benchmark' && this.benchmarks().length === 0) {
@@ -94,6 +87,18 @@ export class QuickAddComponent {
 
   protected selectedBenchmark(): Benchmark | undefined {
     return this.benchmarks().find((b) => b.id === this.benchmarkId());
+  }
+
+  protected addComplexMovementSlot(): void {
+    this.complexMovementIds.update((current) => [...current, null]);
+  }
+
+  protected removeComplexMovementSlot(index: number): void {
+    this.complexMovementIds.update((current) => current.filter((_, i) => i !== index));
+  }
+
+  protected updateComplexMovementSlot(index: number, movementId: number | null): void {
+    this.complexMovementIds.update((current) => current.map((id, i) => (i === index ? movementId : id)));
   }
 
   protected addSubstitution(): void {
@@ -128,24 +133,17 @@ export class QuickAddComponent {
       return;
     }
 
-    if (!this.loadKg()) {
+    if (this.mode() === 'complex') {
+      this.saveComplex();
+      return;
+    }
+
+    if (!this.loadKg() || this.mode() !== 'movement' || !this.movementId()) {
       this.saving.set(false);
       return;
     }
 
-    const request$ =
-      this.mode() === 'movement' && this.movementId()
-        ? this.scoreService.addMovementPr(this.movementId()!, this.reps(), this.loadKg()!, this.performedOn())
-        : this.mode() === 'complex' && this.complexId()
-          ? this.scoreService.addComplexPr(this.complexId()!, this.loadKg()!, this.performedOn())
-          : null;
-
-    if (!request$) {
-      this.saving.set(false);
-      return;
-    }
-
-    request$.subscribe({
+    this.scoreService.addMovementPr(this.movementId()!, this.reps(), this.loadKg()!, this.performedOn()).subscribe({
       next: (result) => {
         this.saving.set(false);
         this.toastService.success(result.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'PR enregistré.');
@@ -156,6 +154,30 @@ export class QuickAddComponent {
         this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
       },
     });
+  }
+
+  private saveComplex(): void {
+    const movementIds = this.complexMovementIds().filter((id): id is number => id !== null);
+    if (movementIds.length < 2 || !this.loadKg()) {
+      this.saving.set(false);
+      return;
+    }
+    this.catalogueService
+      .findOrCreateComplex(movementIds)
+      .pipe(
+        switchMap((complex) => this.scoreService.addComplexPr(complex.id, this.loadKg()!, this.performedOn())),
+      )
+      .subscribe({
+        next: (result) => {
+          this.saving.set(false);
+          this.toastService.success(result.personalRecord ? 'Imua ! Nouveau record enregistré.' : 'PR enregistré.');
+          this.router.navigate(['/scores']);
+        },
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.toastService.error(toErrorMessage(error, "Impossible d'enregistrer"));
+        },
+      });
   }
 
   private saveBenchmark(): void {

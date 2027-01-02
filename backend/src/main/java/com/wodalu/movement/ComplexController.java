@@ -1,6 +1,7 @@
 package com.wodalu.movement;
 
 import com.wodalu.movement.dto.ComplexDto;
+import com.wodalu.movement.dto.FindOrCreateComplexRequest;
 import com.wodalu.movement.dto.SaveComplexRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -44,6 +45,12 @@ public class ComplexController {
     @ResponseStatus(HttpStatus.CREATED)
     public ComplexDto create(@Valid @RequestBody SaveComplexRequest request) {
         return ComplexDto.from(complexService.create(request));
+    }
+
+    @PostMapping("/find-or-create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ComplexDto findOrCreate(@Valid @RequestBody FindOrCreateComplexRequest request) {
+        return ComplexDto.from(complexService.findOrCreate(request.movementIds()));
     }
 
     @PutMapping("/{id}")

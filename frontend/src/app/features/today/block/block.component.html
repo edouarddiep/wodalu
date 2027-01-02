@@ -77,7 +77,7 @@
     <app-leaderboard [blockId]="block().id!" [scoreType]="block().scoreType" />
   }
 
-  @if (block().scoreType !== 'NONE') {
+  @if (block().scoreType !== 'NONE' && !isFuture()) {
     <button type="button" class="block__score-strip" (click)="toggleScoreEntry()" [attr.aria-expanded]="showScoreEntry()">
       <span class="block__score-strip-icon" [class.block__score-strip-icon--open]="showScoreEntry()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

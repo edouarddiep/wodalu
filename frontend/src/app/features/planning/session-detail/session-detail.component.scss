@@ -191,12 +191,14 @@
 
 .session-detail__cancel {
   width: 100%;
+  margin-top: var(--space-4);
   color: var(--color-danger);
   border-color: var(--color-danger);
 }
 
 .session-detail__action {
   width: 100%;
+  margin-top: var(--space-4);
 }
 
 .programme-title {

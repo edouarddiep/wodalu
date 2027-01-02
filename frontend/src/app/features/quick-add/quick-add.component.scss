@@ -67,6 +67,48 @@
   min-height: 0;
 }
 
+.quick-add__complex-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.quick-add__complex-chain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.quick-add__complex-plus {
+  align-self: center;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.quick-add__complex-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  app-autocomplete {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.quick-add__complex-remove {
+  flex-shrink: 0;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  min-height: 0;
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 1.1rem;
+}
+
 .quick-add__form {
   display: flex;
   flex-direction: column;

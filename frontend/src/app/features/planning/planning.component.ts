@@ -123,6 +123,10 @@ export class PlanningComponent {
     return this.selectedDate() < this.todayIso;
   }
 
+  protected isSelectedDayFuture(): boolean {
+    return this.selectedDate() > this.todayIso;
+  }
+
   private isPastBooking(booking: MyBooking): boolean {
     return new Date(`${booking.date}T${booking.startTime}`).getTime() < Date.now();
   }

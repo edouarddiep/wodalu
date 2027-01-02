@@ -192,6 +192,39 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     de la classe (même rendu que le calendrier d'Accueil : titre « Programme du dd.MM.yyyy »
     + `app-block` par bloc, `isPast` dérivé de la date du créneau) — la saisie de score et
     le classement y sont donc accessibles directement, pas seulement depuis Accueil.
+- **Corrections UX du 2027-01-02, sixième lot (déployées)** :
+  - PR de complexe en libre-service : la dropdown de complexe pré-existant (catalogue
+    coach, `GET /api/complexes`) n'avait pas de sens pour un membre qui vient de faire une
+    combinaison de mouvements ad hoc. Nouveau endpoint **ouvert à tout membre authentifié**
+    `POST /api/complexes/find-or-create` (`FindOrCreateComplexRequest.movementIds`, min 2,
+    reps fixées à 1 par mouvement) qui retrouve un complexe existant par signature
+    (`Complex.computeSignature`, désormais package-private pour être réutilisée par
+    `ComplexService.findOrCreate`) ou en crée un avec un nom auto-généré (noms des
+    mouvements joints par « + »). La création/modification/suppression d'un complexe
+    nommé par le coach (`POST`/`PUT`/`DELETE /api/complexes`) reste `ADMIN`/`COACH` comme
+    avant — seul ce nouvel endpoint de détection/création ad hoc est ouvert aux membres.
+    Côté `quick-add`, le mode « complexe » devient une chaîne de sélecteurs de mouvement
+    (même autocomplete que le PR simple) avec un « + » entre chaque étape, un lien
+    « + Ajouter un mouvement » pour en rajouter, et un bouton « × » pour en retirer
+    (minimum 2 mouvements) ; à l'enregistrement : `findOrCreateComplex` puis
+    `addComplexPr` sur l'id retourné. **Limite connue, signalée à l'utilisateur, pas
+    encore traitée** : une fois enregistré, un PR de complexe n'apparaît nulle part dans
+    l'onglet Scores (`PublicProfile` n'a pas de section dédiée aux complexes, seulement
+    `records` par mouvement et `benchmarks`) — à construire si demandé.
+  - `BlockComponent` : nouvel input `isFuture`. La bande « Mon score » est masquée pour un
+    jour dans le futur (`selectedDate > todayIso` / `slot.date > TODAY_ISO`) — on ne peut
+    saisir un score que pour aujourd'hui ou un jour déjà passé, jamais à l'avance. Branché
+    depuis `planning.component` (`isSelectedDayFuture`) et `session-detail`
+    (`isSlotDayFuture`). Le bouton classement garde sa règle séparée (passé strict
+    uniquement, via `isPast`).
+  - `session-detail` : le bouton réserver/annuler est descendu après le programme du jour
+    (auparavant entre la liste des participants et le programme).
+  - Redirection post-action confirmée : l'ajout d'une photo au score reste possible
+    **uniquement depuis `score-entry`** (saisie de score d'un WOD publié, qui ne change pas
+    de page) — `quick-add` (PR/complexe/benchmark/WOD personnalisé) redirige immédiatement
+    vers `/scores`, donc n'offre plus cette étape (cf. lot précédent). La photo est composée
+    en fond d'écran avec le score en filigrane par-dessus (`composeScoreWatermark` :
+    dégradé sombre en bas de l'image, titre + valeur + niveau écrits en blanc par-dessus).
 
 ### État du déploiement (VPS Oracle Cloud)
 Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur

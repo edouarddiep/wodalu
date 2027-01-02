@@ -21,6 +21,10 @@ export class CatalogueService {
     return this.http.get<Page<Complex>>(`${this.baseUrl}/complexes`, { params: { size } });
   }
 
+  findOrCreateComplex(movementIds: number[]): Observable<Complex> {
+    return this.http.post<Complex>(`${this.baseUrl}/complexes/find-or-create`, { movementIds });
+  }
+
   listBenchmarks(size = 50): Observable<Page<Benchmark>> {
     return this.http.get<Page<Benchmark>>(`${this.baseUrl}/benchmarks`, { params: { size } });
   }

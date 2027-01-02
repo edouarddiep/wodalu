@@ -58,7 +58,7 @@
       <p class="day-coach-note">{{ vm.day?.coachNote }}</p>
     }
     @for (block of vm.day?.blocks; track block.id) {
-      <app-block [block]="block" [isPast]="isSelectedDayPast()" />
+      <app-block [block]="block" [isPast]="isSelectedDayPast()" [isFuture]="isSelectedDayFuture()" />
     }
   }
 }

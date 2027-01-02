@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ComplexService {
@@ -45,6 +47,25 @@ public class ComplexService {
         applyParts(complex, request);
         ensureSignatureIsUnique(complex, id);
         return complex;
+    }
+
+    @Transactional
+    public Complex findOrCreate(List<Long> movementIds) {
+        List<ComplexPart> candidateParts = new ArrayList<>();
+        for (int i = 0; i < movementIds.size(); i++) {
+            candidateParts.add(new ComplexPart(i, findMovement(movementIds.get(i)), 1));
+        }
+        String signature = Complex.computeSignature(candidateParts);
+        return complexRepository.findBySignature(signature)
+                .orElseGet(() -> {
+                    Complex complex = new Complex(buildAutoName(candidateParts));
+                    complex.replaceParts(candidateParts);
+                    return complexRepository.save(complex);
+                });
+    }
+
+    private String buildAutoName(List<ComplexPart> parts) {
+        return parts.stream().map(p -> p.getMovement().getName()).collect(Collectors.joining(" + "));
     }
 
     private void applyParts(Complex complex, SaveComplexRequest request) {

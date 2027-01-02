@@ -82,6 +82,11 @@ export class SessionDetailComponent {
     return !!slot && slot.date < TODAY_ISO;
   }
 
+  protected isSlotDayFuture(): boolean {
+    const slot = this.slot();
+    return !!slot && slot.date > TODAY_ISO;
+  }
+
   protected pageTitle(): string {
     const slot = this.slot();
     return slot ? this.formatDisplayDate(slot.date) : 'Classe';

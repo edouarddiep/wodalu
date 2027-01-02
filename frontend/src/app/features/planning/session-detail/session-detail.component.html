@@ -68,20 +68,6 @@
     </div>
   </section>
 
-  @if (!slot.cancelled) {
-    @if (slot.myStatus === 'BOOKED' || slot.myStatus === 'WAITLISTED') {
-      <button type="button" class="button-secondary session-detail__cancel" (click)="cancel()">
-        Annuler ma réservation
-      </button>
-    } @else if (slot.bookedCount >= slot.capacity) {
-      <button type="button" class="button-primary session-detail__action" (click)="reserve()">
-        Rejoindre la liste d'attente
-      </button>
-    } @else {
-      <button type="button" class="button-primary session-detail__action" (click)="reserve()">Réserver</button>
-    }
-  }
-
   <h2 class="programme-title">Programme du {{ formatDisplayDate(slot.date) }}</h2>
 
   @if (programLoading()) {
@@ -98,7 +84,21 @@
       <p class="day-coach-note">{{ programDay()?.coachNote }}</p>
     }
     @for (block of programDay()?.blocks; track block.id) {
-      <app-block [block]="block" [isPast]="isSlotDayPast()" />
+      <app-block [block]="block" [isPast]="isSlotDayPast()" [isFuture]="isSlotDayFuture()" />
+    }
+  }
+
+  @if (!slot.cancelled) {
+    @if (slot.myStatus === 'BOOKED' || slot.myStatus === 'WAITLISTED') {
+      <button type="button" class="button-secondary session-detail__cancel" (click)="cancel()">
+        Annuler ma réservation
+      </button>
+    } @else if (slot.bookedCount >= slot.capacity) {
+      <button type="button" class="button-primary session-detail__action" (click)="reserve()">
+        Rejoindre la liste d'attente
+      </button>
+    } @else {
+      <button type="button" class="button-primary session-detail__action" (click)="reserve()">Réserver</button>
     }
   }
 }

@@ -69,7 +69,7 @@ public class Complex {
         this.signature = computeSignature(parts);
     }
 
-    private static String computeSignature(List<ComplexPart> parts) {
+    static String computeSignature(List<ComplexPart> parts) {
         return parts.stream()
                 .map(p -> p.getMovement().getId() + "x" + p.getReps())
                 .collect(Collectors.joining("+"));

@@ -54,15 +54,27 @@
     }
 
     @if (mode() === 'complex') {
-      <div class="form-field">
-        <label>Complexe</label>
-        <app-autocomplete
-          [options]="complexOptions()"
-          placeholder="Rechercher un complexe…"
-          [ngModel]="complexId()"
-          (ngModelChange)="complexId.set($event)"
-        />
+      <label class="quick-add__complex-label">Mouvements du complexe, dans l'ordre</label>
+      <div class="quick-add__complex-chain">
+        @for (movementId of complexMovementIds(); track $index; let i = $index) {
+          @if (i > 0) {
+            <span class="quick-add__complex-plus" aria-hidden="true">+</span>
+          }
+          <div class="quick-add__complex-step">
+            <app-autocomplete
+              [options]="movementOptions()"
+              placeholder="Mouvement…"
+              [ngModel]="movementId"
+              (ngModelChange)="updateComplexMovementSlot(i, $event)"
+            />
+            @if (complexMovementIds().length > 2) {
+              <button type="button" class="quick-add__complex-remove" (click)="removeComplexMovementSlot(i)" aria-label="Retirer ce mouvement">×</button>
+            }
+          </div>
+        }
       </div>
+      <button type="button" class="quick-add__change-mode" (click)="addComplexMovementSlot()">+ Ajouter un mouvement</button>
+
       <div class="form-field">
         <label>Charge (kg)</label>
         <input type="number" [ngModel]="loadKg()" (ngModelChange)="loadKg.set($event)" />
