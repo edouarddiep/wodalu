@@ -301,10 +301,18 @@ Depuis, plusieurs passes de correctifs et de retours utilisateur (non numéroté
     paiement mensuel/en une fois → segment).
 
 ### État du déploiement (VPS Oracle Cloud)
-Commit `0cfe9d2` déployé et vérifié en production (`http://152.67.67.103`, conteneur
-`wodalu-preview`) le 2027-01-01 : conteneur redémarré, `Started WodaluApplication` confirmé
-dans les logs, accueil et login en `curl` OK. Procédure de déploiement utilisée (à
-reproduire tant qu'un build à froid sur `wodalu-app-vps` n'est pas souhaité) :
+Commit `642b18b` déployé et vérifié en production (`http://152.67.67.103`, conteneur
+`wodalu-preview`) le 2027-01-02 : conteneur redémarré, `Started WodaluApplication` confirmé
+dans les logs, accueil en `curl` OK (200), endpoint de login répondant correctement
+(`ProblemDetail` 401 propre sur mauvais identifiants — pas de test avec les vrais
+identifiants, jamais committés). Le conteneur `wodalu-preview` n'étant pas géré par
+`docker-compose.app.yml` (lancé manuellement en `docker run`, sans Caddy ni HTTPS — `DOMAIN`
+vide dans `~/app/.env`), l'a recréé à la main cette fois : `docker run -d --name
+wodalu-preview --restart unless-stopped --memory 700m -p 80:8080 --env-file
+~/app/.env -e DB_PORT=5432 -e DB_NAME=wodalu -e DB_USER=wodalu -e
+UPLOAD_DIR=/app/uploads -v wodalu_uploads_data:/app/uploads wodalu-app:latest` (ajout d'un
+volume nommé pour les uploads, absent jusqu'ici). Procédure de transfert d'image utilisée
+(à reproduire tant qu'un build à froid sur `wodalu-app-vps` n'est pas souhaité) :
 `git push` → `git pull` sur la VM (`~/app`) → build Docker local `--platform linux/amd64` →
 `docker save wodalu-app:latest | gzip | ssh ... "gunzip | sudo docker load"` →
 `docker stop/rm/run` du conteneur `wodalu-preview` → attendre `Started WodaluApplication`
